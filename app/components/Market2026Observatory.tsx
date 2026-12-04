@@ -224,9 +224,9 @@ export default function Market2026Observatory({ data, formatINR }: Market2026Obs
     const range = maxVal - minVal || 1;
 
     const width = 920;
-    const height = 270;
-    const padX = 16;
-    const padY = 26;
+    const height = 278;
+    const padX = 18;
+    const padY = 30;
     const innerW = width - padX * 2;
     const innerH = height - padY * 2;
     const stepX = innerW / (pts.length - 1);
@@ -457,12 +457,14 @@ export default function Market2026Observatory({ data, formatINR }: Market2026Obs
               {chartGeometry.markers.map((m) => {
                 const cx = chartGeometry.toX(m.idx);
                 const cy = chartGeometry.toY(chartGeometry.vals[m.idx]);
+                const placeBelow = m.label === "2026 Low" || cy < 48;
+                const labelY = placeBelow ? Math.min(chartGeometry.height - 8, cy + 16) : cy - 13;
                 return (
                   <g key={m.label}>
                     <circle cx={cx} cy={cy} r="5" fill={m.color} stroke="#080A0F" strokeWidth="2" />
                     <text
                       x={cx}
-                      y={cy > 45 ? cy - 12 : cy + 18}
+                      y={labelY}
                       textAnchor={m.idx > chartGeometry.pts.length - 10 ? "end" : m.idx < 8 ? "start" : "middle"}
                       fill={m.color}
                       fontSize="11"

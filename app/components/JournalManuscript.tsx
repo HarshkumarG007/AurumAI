@@ -391,13 +391,13 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
             <div className="parchment-box">
               <ul className="parchment-list">
                 <li>
-                  <strong>Augmented Dickey-Fuller (ADF) Test on Raw Prices:</strong> Produced a test statistic of $-0.32$ and a $p$-value of <strong>0.9705</strong>. The raw price series is emphatically non-stationary and exhibits a random walk with drift.
+                  <strong>Augmented Dickey-Fuller (ADF) Test on Raw Prices:</strong> Produced a test statistic of -0.32 and a <em>p</em>-value of <strong>0.9705</strong> (further validated at <em>t</em> = -1.593 over 781 multi-asset sessions). The raw price series is emphatically non-stationary and exhibits a random walk with drift.
                 </li>
                 <li>
-                  <strong>ADF on Differenced Returns:</strong> Produced a test statistic of $-8.41$ and a $p$-value of <strong>$1.02 \times 10^{-13}$</strong>, proving stationarity only after first-differencing.
+                  <strong>ADF on Differenced Returns:</strong> Produced a test statistic of -8.41 and a <em>p</em>-value of <strong>1.02 &times; 10<sup>-13</sup></strong> (log returns <em>t</em> = -25.692), proving stationarity only after first-differencing.
                 </li>
                 <li>
-                  <strong>Excess Kurtosis (Fat Tails):</strong> Gold returns yielded an excess kurtosis of <strong>8.04</strong> (far exceeding the normal distribution threshold of 3.0), mathematically proving that extreme multi-sigma volatility spikes occur far more frequently than naive Gaussian models predict.
+                  <strong>Excess Kurtosis (Fat Tails):</strong> Gold returns yielded extreme leptokurtic fat tails (excess kurtosis 8.04 in isolated 2026 burst tests; 5.07 over the 3-year window), mathematically proving that extreme multi-sigma volatility spikes occur far more frequently than naive Gaussian models predict.
                 </li>
               </ul>
             </div>
@@ -415,10 +415,10 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
               This chapter represents the intellectual heart of Aurum AI’s engineering integrity. Many amateur algorithmic traders publish flashy backtests boasting &ldquo;65% predictive accuracy&rdquo; and &ldquo;massive profits.&rdquo; Almost invariably, these backtests suffer from lookahead bias and ignore real-world physical friction.
             </p>
             <p>
-              We built four distinct walk-forward machine learning models: Regularized Logistic Regression ($L_2$), Random Forest (100 trees), HistGradientBoosting, and an MA-crossover baseline.
+              We built four distinct walk-forward machine learning models: Regularized Logistic Regression (L2), Random Forest (100 trees), HistGradientBoosting, and an MA-crossover baseline.
             </p>
             <p>
-              On synthetic gross paper trading, the gradient boosting model achieved a modest out-of-sample directional accuracy of <strong>$53.4\% \pm 2.8\%$</strong> with a raw gross return of <strong>$+4.2\%$</strong>. An unprincipled developer would have rushed this model into production, claiming an &ldquo;AI edge.&rdquo;
+              On synthetic gross paper trading, the gradient boosting model achieved a modest out-of-sample directional accuracy of <strong>53.4% &plusmn; 2.8%</strong> with a raw gross return of <strong>+4.2%</strong>. An unprincipled developer would have rushed this model into production, claiming an &ldquo;AI edge.&rdquo;
             </p>
             <p>
               Instead, we enforced <strong>RULE-026 (Physical Bullion Friction Invariant)</strong>:
@@ -525,7 +525,7 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
             <div className="parchment-box">
               <h4 className="box-title">Dec 4, 2026 Re-Evaluation Proof (v3.1)</h4>
               <p>
-                Re-running our entire multi-asset pipeline through December 4, 2026 (781 trading days, ADF Log Returns $t = -25.692$, Excess Kurtosis $5.07$) confirmed every invariant: Random Forest best candidate accuracy scored <strong>43.88%</strong> against the <strong>56.12%</strong> naive baseline (<strong>-12.24% edge</strong>), while untouched holdout testing yielded <strong>47.62%</strong> vs <strong>60.71%</strong> baseline and a devastating <strong>-8.18 Physical Sharpe Ratio</strong>. RULE-016 held the line when retail hype was loudest.
+                Re-running our entire multi-asset pipeline through December 4, 2026 (781 trading days, ADF Log Returns <em>t</em> = -25.692, Excess Kurtosis 5.07) confirmed every invariant: Random Forest best candidate accuracy scored <strong>43.88%</strong> against the <strong>56.12%</strong> naive baseline (<strong>-12.24% edge</strong>), while untouched holdout testing yielded <strong>47.62%</strong> vs <strong>60.71%</strong> baseline and a devastating <strong>-8.18 Physical Sharpe Ratio</strong>. RULE-016 held the line when retail hype was loudest.
               </p>
             </div>
           </section>

@@ -1472,7 +1472,7 @@ export default function AurumDashboard() {
             <div className="footer-story-text">
               <h4>The Chronicle of Aurum AI — Written with Ink &amp; Feather</h4>
               <p>
-                An engineering memoir &amp; econometric whitepaper by Lead AI/ML Engineer Harsh Kumar Gupta. Experience the full story from a kitchen table household dilemma to 782-day cross-asset econometric data mining and the physical bullion friction invariant.
+                An engineering memoir &amp; econometric whitepaper by Lead AI/ML Engineer Harsh Kumar Gupta. Experience the full story from a kitchen table household dilemma to 781-day cross-asset econometrics, full-year 2026 supercycle analysis, and the physical bullion friction invariant.
               </p>
             </div>
           </div>

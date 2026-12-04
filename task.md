@@ -138,5 +138,7 @@
 - [x] Built responsive `app/components/Market2026Observatory.tsx`, wired dynamic backend readers in `/api/market/history` & `/api/alerts/create`, bumped `package.json` to `3.1.0`, and updated Vintage Journal (`JournalManuscript.tsx`, `JOURNAL_ARTICLE.md`) & CI/tests/docs
 - [x] Added full **18K Jewelry Gold (`gold_18k`, 75% purity)** across `database/schema.sql`, `database/migrations/20261204_add_gold_18k.sql`, `ml_pipeline/fetch.py` (with graceful per-row Postgres fallback), `yearly_2026_cycles.py`, Gemini tool schemas, `/api/market/live`, `/api/alerts/create`, `/api/cron/daily-digest`, 4-card top UI, affordability calculator, and 4-metal 2026 Supercycle Observatory
 - [x] Upgraded `edge-tts>=7.4.2` in `requirements.txt` to resolve Microsoft DRM handshake `403`, added `test_yearly_2026_cycles_integrity` & 18K unit tests, and verified 50/50 tests passing (19 Python + 31 TypeScript) and clean `npm run build` (`3.1.0`)
+- [x] Resolved visual QA typography & SVG findings (`JournalManuscript.tsx` raw math delimiters converted to semantic HTML, `globals.css` `nowrap` badge/MA rows, `Market2026Observatory.tsx` `"2026 Low"` marker offset below trough)
+- [x] Captured 9 high-DPI Playwright screenshots (`2880×1800` desktop + `780×1688` mobile `390×844` with `0px` horizontal overflow), scrubbed 100% of PNG ancillary metadata via Pillow (`RULE-027`), and expanded `README.md` with new screenshots & engineering `"Why & How"` justifications across Phases 14–15 and Release Progression (`v1.0 → v3.1`)
 
 

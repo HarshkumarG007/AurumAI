@@ -155,7 +155,7 @@ body::after {
 
 .brand-badge {
   font-size: 11px;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 20px;
   background: rgba(212, 175, 55, 0.15);
   border: 1px solid var(--border-gold);
@@ -163,6 +163,8 @@ body::after {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-info p {
@@ -381,18 +383,23 @@ body::after {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
+  gap: 6px;
+  font-size: 12px;
 }
 
 .ma-label {
   color: var(--text-muted);
   font-weight: 500;
+  font-size: 11.5px;
+  white-space: nowrap;
 }
 
 .ma-val {
   font-family: var(--font-mono);
   font-weight: 600;
+  font-size: 12px;
   color: var(--text-main);
+  white-space: nowrap;
 }
 
 .ma-dev-tag {

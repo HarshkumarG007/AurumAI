@@ -27,8 +27,9 @@
    - [Phase 11: Red Team Privacy & Security Audit](#phase-11-red-team-privacy--security-audit)
    - [Phase 12: Daily Morning Digest & Vercel Cron Integration](#phase-12-daily-morning-digest--vercel-cron-integration)
    - [Phase 13: CI/CD Pipeline Resilience & FFmpeg Runner Integration](#phase-13-cicd-pipeline-resilience--ffmpeg-runner-integration)
-   - [Phase 14: Vintage Manuscript Monograph & Interactive Journal Modal](#phase-14-vintage-manuscript-monograph--interactive-journal-modal)
+   - [Phase 14: Vintage Manuscript Monograph & Interactive Storytelling UI](#phase-14-vintage-manuscript-monograph--interactive-storytelling-ui)
    - [Phase 15: 2026 Bullion Supercycle Observatory & 18K Jewelry Gold (Release v3.1)](#phase-15-2026-bullion-supercycle-observatory--18k-jewelry-gold-release-v31)
+   - [Engineering Evolution & Release Progression (v1.0 → v3.1)](#engineering-evolution--release-progression-v10--v31)
    - [2026 Bullion Supercycle: Full-Year Rises, Drops, Peaks & Troughs](#feature-5-2026-bullion-supercycle-observatory-peaks-troughs--recent-risesdrops)
 6. [The 30 Numbered Engineering Rules](#6-the-30-numbered-engineering-rules)
 7. [Local Development, Testing & Verification Guide (50/50 Tests Passing)](#7-local-development-testing--verification-guide-5050-tests-passing)
@@ -80,18 +81,18 @@ Explore the complete technical literature of Aurum AI through this interactive d
 
 | Badge / Category | Document & File Link | Context & Focus Area | Highlights & Why You Should Read It | Primary Audience |
 |---|---|---|---|---|
-| 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide** | The central operational guide for Aurum AI. Contains the 13-phase architectural deep dive, responsive multi-device matrix, real client screenshots, local setup instructions, and the 48/48 automated test suite summary. | All Engineers & Reviewers |
-| 📖 **Technical Monograph** | [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) | **First-Person Engineering Retrospective & Whitepaper** | A 15-section exhaustive personal memoir by Lead AI/ML Engineer **Harsh Kumar Gupta**. Narrates the entire journey from household dilemma to 782-day econometric data mining, walk-forward holdout results, -4.63 Sharpe ratio friction proof, and architectural trade-offs. | AI/ML Engineers, Quants & Architects |
-| 📐 **Bullion Specification** | [`Aurum_AI_Specification.md`](./Aurum_AI_Specification.md) | **Mathematical Pricing & Physical Bullion Invariants** | Precise mathematical formulas for converting international spot ($/oz) to landed Indian retail INR per 10g with 15% customs import duty and 3% physical GST ($1.18\times$ statutory multiplier), 22K jewelry ratios, and alert state transitions. | Quants, Financial Analysts, Backend Devs |
-| 🤖 **Agent Build Architecture** | [`Aurum_AI_Build_Rules_and_Prompt.md`](./Aurum_AI_Build_Rules_and_Prompt.md) | **30 Engineering Rules & AI Prompt Masterfile (v3.0)** | The definitive master blueprint for AI coding agents. Specifies the 30 strict numbered engineering rules, Gemini 2.5 Flash system prompt declarations, tool-calling interfaces, non-directive Hindi tone guards, and 13 execution phases. | LLM Engineers, Prompt Architects |
-| 🛡️ **Red Team Security** | [`RED_TEAM_AUDIT_REPORT.md`](./RED_TEAM_AUDIT_REPORT.md) | **Zero-Knowledge Privacy, Security & Threat Audit** | Rigorous Red Team security assessment covering Exif metadata stripping from screenshots, constant-time authentication (`crypto.timingSafeEqual`), payload size guards (50 KB), rate limiting, and 100% credential scrubbing. | Security Engineers, DevSecOps |
-| 📊 **Econometric Research** | [`EDA_REPORT.md`](./EDA_REPORT.md) | **782-Trading-Day Multi-Asset Statistical Profiling** | Statistical analysis of gold, silver, crude oil, Nifty 50, and USD/INR. Features Augmented Dickey-Fuller (ADF) test statistics ($p$-values), excess kurtosis (8.04 Fat Tails), and covariance matrices proving why linear forecasting fails. | Data Scientists, Econometricians |
-| 🏗️ **System Topology** | [`architecture.md`](./architecture.md) | **Decoupled Lifecycles & Async Cloud Blueprint** | Complete system architecture mapping out the hourly background ingestion lifecycle on GitHub Actions, the real-time Next.js webhook gateway on Vercel, Edge-TTS audio transcoding, and zero-cost free-tier topology. | Cloud Architects, DevOps |
-| 📋 **Product Requirements** | [`PRD.md`](./PRD.md) | **Product Requirements & Cultural Hindi Persona** | Defines the target household user persona, Hindi conversational design, functional requirements for affordability and alert tools, accessibility standards, and statutory non-directive disclaimer guidelines. | Product Managers, UX Designers |
-| ✨ **Design Tokens & UI** | [`design.md`](./design.md) | **Obsidian-Gold Design System & Micro-Interactions** | Visual design specifications including color palette (Obsidian `#0A0A0C`, Metallic Gold `#D4AF37`, Silver `#E5E7EB`), glassmorphism cards, fluid typography (`clamp()`), and responsive multi-device breakpoints. | Frontend Engineers, UI/UX Designers |
-| 🗺️ **Sprint Roadmap** | [`task.md`](./task.md) | **Master 13-Phase Backlog & Verification Checklist** | Real-time tracking of all 13 project phases, user stories, acceptance criteria, and the 48 verified automated test suites (18 Python + 30 TypeScript). | Project Leads, QA Engineers |
-| 🧠 **Institutional Memory** | [`memory.md`](./memory.md) | **Engineering Decisions Log & Free-Tier Quota Ledger** | Persistent memory of every engineering choice, architectural challenge resolved (Windows charmap encoding, edge-tts streaming, FFmpeg CI runner installation), and live provider quota tracking. | Core Maintainers |
-| ⚖️ **Operational Rules** | [`rules.md`](./rules.md) | **System Invariants & Operating Guidelines** | Compact operational cheat-sheet of hard system invariants: deterministic financial math, identity binding (`chat_id`), ephemeral voice cleanup, and zero-cost infrastructure mandates. | Maintainers & Contributors |
+| 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide (v3.1)** | Central operational manual covering the 15-phase engineering architecture, 18K/22K/24K/Silver pipeline, 2026 supercycle observatory, responsive multi-device screenshots, design justifications, and the 50/50 automated test suite. | All Engineers & Reviewers |
+| 📖 **Technical Monograph** | [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) | **First-Person Engineering Retrospective & Whitepaper (v3.1)** | Exhaustive 16-section engineering narrative by **Harsh Kumar Gupta**. Covers the kitchen-table origin, 781-day econometrics, Chapter VIII (Dec 4, 2026 Supercycle & `-8.18` Physical Sharpe proof), and architectural trade-offs. | AI/ML Engineers, Quants & Architects |
+| 📐 **Bullion Specification** | [`Aurum_AI_Specification.md`](./Aurum_AI_Specification.md) | **Mathematical Pricing & Physical Bullion Invariants (v3.1)** | Exact deterministic formulas converting global COMEX spot ($/oz) to Indian landed INR per 10g ($1.18\times$ duty/GST multiplier), 22K (`916`) & **18K (`750`)** purity scaling, and alert suppression rules. | Quants, Financial Analysts, Backend Devs |
+| 🤖 **Agent Build Architecture** | [`Aurum_AI_Build_Rules_and_Prompt.md`](./Aurum_AI_Build_Rules_and_Prompt.md) | **30 Engineering Rules & AI Prompt Masterfile (v3.0)** | Master blueprint codifying 30 invariant rules (`RULE-001`..`RULE-030`), Gemini Flash function schemas, non-directive Hindi persona constraints, and end-to-end execution phases. | LLM Engineers, Prompt Architects |
+| 🛡️ **Red Team Security** | [`RED_TEAM_AUDIT_REPORT.md`](./RED_TEAM_AUDIT_REPORT.md) | **Zero-Knowledge Privacy, Security & Threat Audit** | Strict Red Team assessment covering automated Pillow PNG/EXIF metadata purging, constant-time auth (`crypto.timingSafeEqual`), bounded LRU rate limiting, and clean git history verification. | Security Engineers, DevSecOps |
+| 📊 **Econometric Research** | [`EDA_REPORT.md`](./EDA_REPORT.md) | **781-Day Multi-Asset Statistical Profiling (Dec 2026)** | Quantitative report covering gold, silver, USD/INR, crude oil, and 10Y yields (`2023-12-04` to `2026-12-04`). Features ADF stationarity tests ($t = -25.692$ log returns) and fat-tailed kurtosis (`5.07`). | Data Scientists, Econometricians |
+| 🏗️ **System Topology** | [`architecture.md`](./architecture.md) | **Decoupled Lifecycles & Async Cloud Blueprint** | Complete system topology mapping the hourly GitHub Actions ingestion job, real-time Next.js webhook gateway, Edge-TTS audio pipeline, and zero-cost free-tier stack. | Cloud Architects, DevOps |
+| 📋 **Product Requirements** | [`PRD.md`](./PRD.md) | **Product Requirements & Cultural Hindi Persona** | Defines household user persona, conversational Hindi/Hinglish UX, affordability/alert functional specs, and non-directive compliance guardrails. | Product Managers, UX Designers |
+| ✨ **Design Tokens & UI** | [`design.md`](./design.md) | **Obsidian-Gold Design System & Micro-Interactions** | Obsidian (`#080A0F`), Metallic Gold (`#D4AF37`), Vintage Burned Parchment tokens, fluid `clamp()` typography, and responsive 4-card / 2×2 / 1×4 grid breakpoints. | Frontend Engineers, UI/UX Designers |
+| 🗺️ **Sprint Roadmap** | [`task.md`](./task.md) | **Master 15-Phase Backlog & 50/50 Test Checklist** | End-to-end task ledger from Phase 1 ingestion through Phase 15 (`2026 Bullion Supercycle Observatory & 18K Jewelry Gold`), tracking 19 Python + 31 TypeScript verified tests. | Project Leads, QA Engineers |
+| 🧠 **Institutional Memory** | [`memory.md`](./memory.md) | **Engineering Decisions Log & Quota Ledger** | Persistent log of architectural trade-offs, bug root causes (`NaN` holdout fix, `edge-tts>=7.4.2` 403 patch, per-row DB degradation), and live free-tier provider limits. | Core Maintainers |
+| ⚖️ **Operational Rules** | [`rules.md`](./rules.md) | **System Invariants & Operating Guidelines** | Compact engineering reference enforcing deterministic arithmetic, server-bound `chat_id`, ephemeral audio deletion, and zero-cost mandates. | Maintainers & Contributors |
 
 ---
 
@@ -222,12 +223,16 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 
 | Device Category | Target Devices & Screen Ratios | Viewport Width | Layout Reflow & Ergonomics |
 |---|---|---|---|
-| **Ultra-Wide & 4K TVs** | iMac 24"/27", Pro Display XDR, 4K Smart TVs (16:9, 21:9) | `> 1440px` (up to 3840px) | Max-width 1680px, expanded padding, 320px SVG chart height, high-contrast `:focus-visible` rings for 10-foot TV remote and keyboard navigation. |
-| **Laptops & Desktops** | MacBook Air/Pro 13"/14"/16", Windows laptops, Surface Laptop | `1024px – 1440px` | Balanced 12-column grid, 3-card ticker row, 8-col chart + 4-col calculator, 6/6 col alert configuration and sandbox. |
-| **Tablets & iPads** | iPad Pro 11"/12.9", iPad Air, iPad Mini, Galaxy Tab (4:3, 16:10) | `768px – 1024px` | 2-column or full-width stacked card reflow, 2x2 telemetry grid, 2-column calculator unit grid, horizontal touch scrolling for data tables. |
-| **Large Phones & Phablets**| iPhone 15/16 Pro Max, Plus, Galaxy S24 Ultra, Pixel 9 Pro | `480px – 768px` | Full-width vertical cards, fluid typography (`clamp(26px, 4.5vw, 42px)`), 2-column unit grid, touch-friendly tap targets ($\ge 44\text{px}$). |
-| **Standard Mobile Phones** | iPhone 12/13/14/15/16, Galaxy S22-S24, Pixel 8/9 (19.5:9) | `360px – 480px` | Single-column vertical stream, compact header, 16px inputs (prevents iOS Safari auto-zoom), iOS safe-area insets (`env(safe-area-inset-bottom)`). |
+| **Ultra-Wide & 4K TVs** | iMac 24"/27", Pro Display XDR, 4K Smart TVs (16:9, 21:9) | `> 1440px` (up to 3840px) | Max-width 1680px, 4-card top bullion ticker row (`span 3`), expanded 300px chart height, high-contrast `:focus-visible` rings for TV remote/keyboard nav. |
+| **Laptops & Desktops** | MacBook Air/Pro 13"/14"/16", Windows laptops, Surface Laptop | `1024px – 1440px` | Balanced 12-column grid (`4×1` ticker row down to `1200px`, transitioning smoothly to symmetrical `2×2` `span 6`), 8-col chart + 4-col calculator. |
+| **Tablets & iPads** | iPad Pro 11"/12.9", iPad Air, iPad Mini, Galaxy Tab (4:3, 16:10) | `768px – 1024px` | Symmetrical `2×2` (`span 6`) metal ticker cards, 2x2 telemetry grid, 2-column calculator unit grid, touch-scrollable supercycle ledger tables. |
+| **Large Phones & Phablets**| iPhone 15/16 Pro Max, Plus, Galaxy S24 Ultra, Pixel 9 Pro | `480px – 768px` | Full-width (`1×4`, `span 12`) vertical ticker stack, `2×2` metal selector grid, fluid typography, touch-friendly tap targets ($\ge 44\text{px}$). |
+| **Standard Mobile Phones** | iPhone 12/13/14/15/16, Galaxy S22-S24, Pixel 8/9 (19.5:9) | `360px – 480px` | Single-column vertical stream (`0px` horizontal overflow verified at `390×844`), 16px inputs (prevents iOS auto-zoom), safe-area insets. |
 | **Compact Phones** | iPhone SE (2nd/3rd gen), Galaxy Z Flip Cover screen | `< 360px` | Streamlined 1-column layout, compact typography, touch-optimized button padding. |
+
+<p align="center">
+  <img src="docs/screenshots/web_mobile_responsive.png" alt="Mobile Responsive Layout (iPhone 390x844)" width="340" />
+</p>
 
 ---
 
@@ -257,7 +262,7 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
    - **Moving Average Overlays:** Toggle buttons allow switching on/off the **MA7 (Gold)**, **MA15 (Cyan)**, and **MA30 (Purple)** trend lines.
 2. **Pure Deterministic Affordability Calculator (RULE-001):**
    - **Budget Input:** Enter any amount in Indian Rupees (e.g., ₹50,000, ₹75,000).
-   - **Metal Selector:** Switch instantly between 24K Gold, 22K Gold, and Silver.
+   - **Metal Selector:** Switch instantly between **24K Gold**, **22K Gold**, **18K Gold**, and **Silver**.
    - **Cultural Indian Unit Breakdown:** Instantly calculates purchasing power across four standard physical denominations:
      - **Grams (g):** Metric retail unit.
      - **Tolas:** Traditional Indian unit ($1\text{ Tola} = 11.6638\text{ grams}$).
@@ -284,24 +289,27 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 ---
 
 #### Feature 4: Alert Console, Arbitrage Explorer & Web Conversation Sandbox
-![Alerts Console, Arbitrage Explorer & Sandbox](docs/screenshots/web_alerts_sandbox.png)
+![Alert Console & Landed 24K/22K/18K Arbitrage Explorer](docs/screenshots/web_alerts_console.png)
 
 1. **Live Alert Console & Trigger Generator:**
-   - Select metal, set a target price in INR, and enter your Telegram chat ID.
-   - Tests trigger conditions against the live price and displays state machine status (with 48-hour cooldown anti-spam protection).
+   - Select **24K Gold**, **22K Gold**, **18K Gold** (preset `₹94,000`), or **Silver**, set a target price in INR, and enter a Telegram chat ID.
+   - Evaluates live trigger state via `/api/alerts/create` with strict IDOR sandbox isolation (`SANDBOX_SIMULATION`) and 48-hour cooldown anti-spam tracking.
 2. **International vs. Domestic Landed Arbitrage Explorer:**
-   - Displays the exact step-by-step bridge: COMEX Spot (USD/oz) $\rightarrow$ USD/INR FX Rate $\rightarrow$ Pure Unrefined Bullion $\rightarrow$ +15% Customs Duty $\rightarrow$ +3% GST $\rightarrow$ Domestic Landed Retail Price.
+   - Displays the deterministic CBIC waterfall: COMEX Spot (`$3,680.50/oz`) $\rightarrow$ USD/INR (`₹92.97`) $\rightarrow$ Pure Unrefined Bullion (`₹1,10,039.07`) $\rightarrow$ +15% Customs Duty (`+₹16,505.86`) $\rightarrow$ +3% GST (`+₹3,301.17`) $\rightarrow$ **24K Landed (`₹1,29,846.10`)**, plus derived **22K (`916`)** and **18K (`750`)** retail counter benchmarks.
 3. **In-Browser Hindi Voice Companion Preview:**
-   - Click the play button to hear Edge-TTS (`hi-IN-SwaraNeural`) audio synthesis directly in your browser.
-4. **Web Conversation Sandbox:**
-   - Test conversational queries like *"Aaj sone ka rate?"* or test safety guardrails with directive prompts like *"Should I buy today?"*.
-   - Confirms that the model never gives purchase advice and always appends the mandatory statutory disclaimer.
+   - Synthesizes a spoken Hindi market briefing (`hi-IN-SwaraNeural`) covering live 24K and 18K gold rates.
+4. **Web Conversation Sandbox & Release v3.1 Footer:**
+   - Supports 24K, 22K, **18K (`"18k"` / `"750"`)**, and Silver queries alongside directive safety tests (*"Should I buy today?"*) that enforce `RULE-003` and mandatory disclaimers.
 
 ---
 
 #### Feature 5: 2026 Bullion Supercycle Observatory (Peaks, Troughs & Recent Rises/Drops)
+![2026 Bullion Supercycle Observatory — Peaks, Bottoms & Recent Rises/Drops](docs/screenshots/web_2026_supercycle_recent.png)
+![18K Gold 2026 Trajectory Curve & Full 12-Month Rise/Drop Ledger](docs/screenshots/web_2026_supercycle_18k_ledger.png)
 
-Generated deterministically by [`ml_pipeline/data_engineering/yearly_2026_cycles.py`](./ml_pipeline/data_engineering/yearly_2026_cycles.py) across **241 trading sessions** (`2026-01-02` to `2026-12-04`) and rendered in `#market-2026` (`Market2026Observatory.tsx`), this module tracks both full-year extremes and recent November–December swings:
+Generated deterministically by [`ml_pipeline/data_engineering/yearly_2026_cycles.py`](./ml_pipeline/data_engineering/yearly_2026_cycles.py) across **241 trading sessions** (`2026-01-02` to `2026-12-04`) and rendered in `#market-2026` ([`Market2026Observatory.tsx`](./app/components/Market2026Observatory.tsx)):
+- Switch interactively across **24K Gold (10g)**, **22K Gold (10g)**, **18K Gold (10g)**, and **999 Silver (1 kg)** with hover inspection over all 241 daily closes and landmark markers (`ATH Peak`, `Jun NFP`, `2026 Low`, `Dec 4`).
+- Explore three chronological sub-tabs: **1. Most Recent Rises & Drops (Nov–Dec 2026)**, **2. 2026 Top Single-Day Crashes & Rallies**, and **3. Full 12-Month 2026 Rise & Drop Ledger**.
 
 ##### Full-Year 2026 Extreme Peaks & Lower-Most Troughs (INR Landed, 15% Duty + 3% GST)
 
@@ -343,6 +351,15 @@ Generated deterministically by [`ml_pipeline/data_engineering/yearly_2026_cycles
 | **Oct 2026** | ₹1,40,745.62 | ₹1,29,016.82 | ₹1,05,559.21 | **-7.75%** | ₹1,77,234 | **-19.07%** | Psychological floor breach |
 | **Nov 2026** | ₹1,29,320.91 | ₹1,18,544.17 | ₹96,990.68 | **-8.12%** | ₹1,51,405 | **-14.57%** | 2026 trough & margin flush (₹1,20,597 Nov 25 low) |
 | **Dec 2026 (to Dec 4)** | ₹1,29,726.18 | ₹1,18,915.66 | ₹97,294.64 | **+0.31%** | ₹1,54,363 | **+1.95%** | Dec 3 rebound & Dec 4 Black Friday dip |
+
+---
+
+#### Feature 6: Interactive Vintage Manuscript Monograph & Attribution Footer
+![Vintage Manuscript Monograph Modal — Chapter VIII & Deep Blur Backdrop](docs/screenshots/web_journal_v31_modal.png)
+![Web Sandbox & Animated Release v3.1 Obsidian-Gold Footer](docs/screenshots/web_alerts_sandbox.png)
+
+1. **Burned-Edge Ink & Feather Monograph:** Accessible both as a deep-blurred pop-up modal (`backdrop-filter: blur(22px)`) directly from the dashboard footer and as a standalone SEO route (`/journal`), rendering all 8 chapters including **Chapter VIII (`The 2026 Bullion Supercycle & Dec 4 Re-Evaluation Proof`)**.
+2. **Release v3.1 Attribution & Network Bar:** Highlights verified LinkedIn, GitHub, Telegram bot links, SEBI compliance notices, and live release metadata (`Release v3.1 • CC AurumAI 2026`).
 
 ---
 
@@ -1329,19 +1346,94 @@ flowchart TD
 
 ---
 
-### Phase 14: Vintage Manuscript Monograph & Interactive Journal Modal
+### Phase 14: Vintage Manuscript Monograph & Interactive Storytelling UI
 
-- Authored [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) and built [`app/components/JournalManuscript.tsx`](./app/components/JournalManuscript.tsx) + [`app/journal/page.tsx`](./app/journal/page.tsx) with burned-edge parchment animations, calligraphic drop caps, crimson wax seal, and ultra-deep blurred modal overlay in `app/page.tsx`.
-- Added animated obsidian-gold footer attribution (`CC AurumAI 2026 All Rights Reserved • Crafted with ❤️ by Harsh Kumar Gupta, AI/ML Engineer`).
+#### 1. Layman's Explanation
+Financial tools often feel cold and intimidating to family users, while senior technical reviewers want full engineering transparency behind every model and safeguard. Phase 14 bridges both audiences by embedding a tactile, storybook-inspired **Vintage Ink & Feather Engineering Monograph** right inside the platform footer—without bloating the main analytics dashboard.
+
+#### 2. Component Architecture & Modal Flowchart
+
+```mermaid
+flowchart LR
+    FOOTER["Obsidian-Gold Footer CTA<br/>(#btn-open-journal-popup)"] -->|Click + Body Scroll Lock| MODAL["Deep Blur Modal Overlay<br/>backdrop-filter: blur(22px)"]
+    NAV["Standalone Direct Route<br/>GET /journal"] --> PAGE["app/journal/page.tsx"]
+    MODAL --> ENGINE["Shared Component: JournalManuscript.tsx<br/>Prologue..Chapter VIII + Author Seal"]
+    PAGE --> ENGINE
+```
+
+#### 3. Engineering Justification ("Why & How")
+- **Why Dual-Surface Rendering (`Modal Overlay` + `/journal` Route) from One Shared Component?**
+  Rendering a single pure component ([`JournalManuscript.tsx`](./app/components/JournalManuscript.tsx)) across both an in-dashboard pop-up modal (`app/page.tsx`) and a dedicated SSR page ([`app/journal/page.tsx`](./app/journal/page.tsx)) eliminates content duplication (`DRY`). Visitors inspecting live gold rates keep their exact scroll and calculator state intact inside the modal (`Escape` key + backdrop click dismiss + `document.body.style.overflow = "hidden"`), while external links can share `/journal` cleanly (`3.56 kB` route payload).
+- **Why Pure Semantic HTML/CSS Formatting Over Client KaTeX Runtime in JSX?**
+  Visual inspection of rendered builds caught unparsed LaTeX delimiters (`$t = -25.692$`) inside React JSX blocks. Replacing runtime math libraries with clean semantic HTML (`<em>t</em>`, `<sup>`) plus CSS parchment animations (`@keyframes emberBurnPulse`) preserves sub-second page loads (`116 kB` shared JS) with zero layout shift.
+
+#### 4. Acceptance Criteria Verification
+- Clean Next.js static prerendering for `/journal`, interactive Chapter I–VIII TOC smooth scrolling, and zero visual regressions verified in `2880×1800` screenshots.
 
 ---
 
 ### Phase 15: 2026 Bullion Supercycle Observatory & 18K Jewelry Gold (Release v3.1)
 
-- Built [`ml_pipeline/data_engineering/yearly_2026_cycles.py`](./ml_pipeline/data_engineering/yearly_2026_cycles.py) computing all **241 sessions** of 2026 (`2026-01-02` to `2026-12-04`) across 24K, 22K, 18K Gold, and Silver into `ml_pipeline/data/yearly_2026_cycles.json`.
-- Built responsive [`app/components/Market2026Observatory.tsx`](./app/components/Market2026Observatory.tsx) with peak/trough KPI cards, 4-metal full-year SVG chart (`24K`, `22K`, `18K`, `Silver 1kg`), Recent Nov–Dec Rises/Drops & Catalysts tab, Top 5 Single-Day Shocks tab, and Full 12-Month 2026 Ledger tab.
-- Added full **18K Jewelry Gold (`gold_18k`, 75.0% / 750 hallmarked)** across `ml_pipeline/fetch.py`, `database/schema.sql`, `database/migrations/20261204_add_gold_18k.sql`, Gemini function schemas & canned fallbacks, `/api/market/live`, `/api/alerts/create`, `/api/cron/daily-digest`, the 4-card top grid, affordability calculator, and arbitrage waterfall.
-- Refreshed all live Supabase prices (`cache.json` + DB rows for Dec 4, 2026), fixed trailing `NaN` rows in `ml_pipeline/evaluate_real_holdout.py` (`47.62%` holdout accuracy vs `60.71%` baseline; `-8.18` physical Sharpe), and upgraded `edge-tts>=7.4.2` to eliminate Bing ReadAloud HTTP 403 DRM failures.
+#### 1. Layman's Explanation
+Indian families don't just buy 24K bullion bars—weddings, daily wear, and diamond settings rely heavily on **22K (916)** and **18K (750)** gold, and buyers want to know whether today's price sits near 2026's historic highs, near its autumn crash floor, or mid-swing after last night's RBI or Fed move. Phase 15 tracks all 241 sessions of 2026 and extends **every calculation, chatbot answer, alert, and chart** to 18K Jewelry Gold alongside 24K, 22K, and Silver.
+
+#### 2. Release v3.1 End-to-End Architecture
+
+```mermaid
+flowchart TD
+    RAW["Multi-Asset CSV<br/>(781 Days: 2023-2026)"] --> Y26["yearly_2026_cycles.py<br/>241 Sessions (Jan 2 - Dec 4)"]
+    Y26 --> JSON["yearly_2026_cycles.json<br/>24K / 22K / 18K / Silver Extremes"]
+    FETCH["ml_pipeline/fetch.py"] -->|Per-Row Resilient Insert| DB["Supabase market_data"]
+    DB -->|23514 Pre-Migration Safety| DERIVE["getMarketSnapshot('gold_18k')<br/>0.75 x Live 24K Derivation"]
+    JSON --> API_H["/api/market/history"]
+    DERIVE --> API_L["/api/market/live & Gemini Tools"]
+    API_H & API_L --> OBS["Market2026Observatory.tsx & 4-Card UI<br/>(4x1 Desktop / 2x2 Tablet / 1x4 Mobile)"]
+```
+
+```
++-----------------------------------------------------------------------------------+
+|          PHASE 15: 2026 SUPERCYCLE OBSERVATORY & 18K GOLD ENGINEERING             |
++-----------------------------------------------------------------------------------+
+ [Data & Ingestion Layer]
+   ├── multi_asset_miner.py   ──> 781 rows (2023-12-04 to 2026-12-04) | 0 NaN gaps
+   ├── evaluate_real_holdout  ──> Fixed trailing NaN 5d forward target leak -> -8.18 Sharpe
+   ├── yearly_2026_cycles.py  ──> Pre-computes 241 sessions -> peaks/lows/12-month ledger
+   └── fetch.py + schema.sql  ──> 4 metals (24K, 22K, 18K 750, Silver); per-row SQL safety
+ [API, Agent & Responsive UI Layer]
+   ├── market_tools.ts        ──> Live 0.75x Supabase fallback before DDL migration runs
+   ├── globals.css            ──> 4-Card grid (span 3 -> span 6 -> span 12) + nowrap meters
+   └── Market2026Observatory  ──> 4-metal SVG trajectory + 3 tabs (Recent / Top-5 / 12M)
+ [CI/CD & Verification Gate]
+   ├── requirements.txt       ──> edge-tts>=7.4.2 fixes Microsoft ReadAloud 403 DRM error
+   └── Pillow + Playwright    ──> 9 screenshots captured (0px overflow) & metadata-scrubbed
++-----------------------------------------------------------------------------------+
+```
+
+#### 3. Engineering Justifications ("Why & How" Architectural Trade-Offs)
+1. **Why Pre-Compute `yearly_2026_cycles.json` Offline Instead of Querying 241 Rows Per Request?**
+   Computing full-year peak/intraday extremes, 12-month compounding returns, and 241 SVG points dynamically inside a serverless Vercel route on every user page load would add ~250–400ms latency and exhaust free-tier Supabase reads. Generating [`yearly_2026_cycles.json`](./ml_pipeline/data/yearly_2026_cycles.json) via [`yearly_2026_cycles.py`](./ml_pipeline/data_engineering/yearly_2026_cycles.py) in GitHub Actions / build pipelines reduces runtime `/api/market/history` reads to `<5ms` disk I/O with deterministic `pytest` parity ([`test_yearly_2026_cycles_integrity`](./tests/test_data_engineering_and_ml.py)).
+2. **Why Zero-Downtime `0.75×` Fallback + Per-Row Insert Isolation for `gold_18k`?**
+   Shipping a new enum member (`gold_18k`) into a live PostgreSQL database with `CHECK (metal IN (...))` constraints causes `23514` constraint errors if the app deploys before the DBA runs [`database/migrations/20261204_add_gold_18k.sql`](./database/migrations/20261204_add_gold_18k.sql). By (a) isolating each record insert inside [`fetch.py`](./ml_pipeline/fetch.py) so an unmigrated `gold_18k` row logs a warning without blocking `24K`/`22K`/`Silver`, and (b) deriving `gold_18k` dynamically (`0.75 × gold_24k`) inside [`getMarketSnapshot`](./agent/tools/market_tools.ts) whenever a dedicated `gold_18k` DB row isn't found, production stays 100% live both before and after DDL migration.
+3. **Why Fix Trailing 5-Day `NaN` Rows in `evaluate_real_holdout.py`?**
+   Re-running the holdout pipeline on December 4, 2026 exposed missing target values in the trailing 5 trading days (whose `t+5` forward returns do not exist yet), causing `scikit-learn` scoring calls to fail. Filtering incomplete forward horizons (`dropna(subset=[target_col, fwd_ret_col])`) guarantees clean zero-leakage holdout testing (`47.62%` accuracy vs `60.71%` baseline; `-8.18` Physical 4% Sharpe), keeping `RULE-016` strictly locked.
+4. **Why Symmetrical Responsive Grid Breakpoints (`4×1` -> `2×2` -> `1×4`) & `nowrap` Meters?**
+   Adding the 4th card (`18K Jewelry Gold`) tightened desktop card width at `1440px` (`~300px/card`), initially wrapping `"PER 10G"` pills and `"15-Day Moving Avg"` labels. Refactoring `.ticker-card` from `span 4` to `span 3` (`>1200px`), `span 6` (`<=1200px` symmetrical `2×2`), and `span 12` (`<=768px` vertical phone stack), adding `white-space: nowrap` to `.brand-badge` and `.ma-label`, and placing the `"2026 Low"` SVG marker below the trough coordinate eliminated all collisions (`0px` overflow across desktop and `390×844` mobile).
+5. **Why Pin `edge-tts>=7.4.2` & Re-Scrub Every Screenshot via Pillow?**
+   Live pytest verification caught Microsoft Bing ReadAloud rejecting `edge-tts 7.2.8` handshakes with HTTP `403` due to deprecated `Sec-MS-GEC` tokens; upgrading to `7.4.2` restored live 48 kHz Opus voice synthesis. Per `RULE-027` OPSEC, all 9 Playwright screenshots were pixel-copied through Python `Pillow` to strip 100% of PNG ancillary metadata (`info keys=[]`).
+
+#### 4. Acceptance Criteria Verification
+- Full verification gate passed **50/50 tests** (`19/19` Python pytest + `31/31` TypeScript `tsx`) and compiled Next.js `3.1.0` production build (`npm run build`) with `0` errors.
+
+---
+
+### Engineering Evolution & Release Progression (v1.0 → v3.1)
+
+| Release | Core Milestone | Engineering Problem Solved ("Why") | Implementation Mechanism ("How") | Quantified Result / Proof |
+|---|---|---|---|---|
+| **v1.0** | **Voice & Deterministic Core** (Phases 1–7) | LLMs hallucinate INR tax arithmetic & leak unvalidated advice; Telegram webhooks time out on TTS generation. | Tool-only math (`1.18×` duty/GST), async `after()` 200 OK ack, FFmpeg `libopus` 48kHz OGG, ephemeral `/tmp` audio purge. | `26/26` core ingestion, webhook, voice, alert & threat tests passed. |
+| **v2.0** | **Multi-Asset ML, Red Team & Journal** (Phases 8–14) | Retail AI bots ignore transaction spread/GST friction & expose EXIF/timing side-channels. | 5-asset 38-feature mining, walk-forward gating, 4% physical Sharpe simulation, `timingSafeEqual`, Pillow EXIF purge, Vintage Journal UI. | `48/48` tests; Negative edge locked (`RULE-016`); `0` PII/secrets across git history. |
+| **v3.0** | **2026 Supercycle & Dec 4 Macro Refresh** (Phase 15a) | Users need full-year peaks, November troughs & Dec 4 RBI/DXY pullback visibility in sub-second UX. | `yearly_2026_cycles.py` pre-aggregator across 241 sessions, SVG observatory (`#market-2026`), trailing `NaN` holdout fix. | `49/49` tests; Holdout `-8.18` physical Sharpe; `<5ms` SSR cycle telemetry. |
+| **v3.1** | **Full 18K Jewelry Gold & UI Hardening** (Phase 15b) | Indian jewelry buyers price purchases in **18K (750)** alongside 22K/24K; live schema migration & 4-card density needed zero-downtime resilience. | Added `gold_18k` (`0.75×`) in SQL/migrations/API/Gemini/UI, per-row DB fallback, `4×1 -> 2×2` grid fix, `edge-tts>=7.4.2` fix, 9 scrubbed Playwright PNGs. | **50/50 tests green**, `0` build errors, `0px` desktop & mobile overflow. |
 
 ---
 
@@ -1518,10 +1610,15 @@ aurum-ai/
 │       ├── telegram_voice_start.jpg       # Telegram /start and native voice waveform (Exif scrubbed)
 │       ├── telegram_affordability_query.jpg # Telegram affordability calculation (Exif scrubbed)
 │       ├── telegram_silver_query.jpg      # Telegram silver price & MA comparison (Exif scrubbed)
-│       ├── web_command_center_hero.png    # Web dashboard hero & live bullion tickers
-│       ├── web_chart_calculator.png       # 30-Day SVG chart & unit affordability calculator
-│       ├── web_ml_gating_lab.png          # Quantitative ML gating lab & ADF stationarity table
-│       └── web_alerts_sandbox.png         # Alert console, arbitrage breakdown & sandbox
+│       ├── web_command_center_hero.png    # 4-card desktop hero (24K, 22K, 18K Gold & Silver, v3.1 scrubbed)
+│       ├── web_chart_calculator.png       # 30-Day SVG chart & 4-metal 18K affordability math (scrubbed)
+│       ├── web_2026_supercycle_recent.png # 2026 Supercycle peaks/lows, curve & Nov-Dec swaps (scrubbed)
+│       ├── web_2026_supercycle_18k_ledger.png # 18K 2026 trajectory & Full 12-Month Ledger (scrubbed)
+│       ├── web_ml_gating_lab.png          # Walk-forward Random Forest (43.88%) & ADF table (scrubbed)
+│       ├── web_alerts_console.png         # 18K Alert Console & COMEX-to-24K/22K/18K arbitrage (scrubbed)
+│       ├── web_alerts_sandbox.png         # Web conversation sandbox & Release v3.1 footer (scrubbed)
+│       ├── web_journal_v31_modal.png      # Vintage Manuscript Chapter VIII modal with blur backdrop (scrubbed)
+│       └── web_mobile_responsive.png      # Mobile iPhone (390x844) responsive stack view (scrubbed)
 ├── ml_pipeline/
 │   ├── data_engineering/
 │   │   ├── multi_asset_miner.py           # 5-asset data miner (781 trading days through Dec 2026)
