@@ -8,7 +8,7 @@ import path from "path";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { calculate_landed_inr } from "@/ml_pipeline/fetch_wrapper";
 
-export type MetalType = "gold_22k" | "gold_24k" | "silver";
+export type MetalType = "gold_24k" | "gold_22k" | "gold_18k" | "silver";
 
 export interface MarketSnapshot {
   metal: MetalType;
@@ -76,6 +76,32 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
           fetched_at: data.fetched_at,
         };
       }
+
+      // Derive 18K Gold (75% purity) live from Supabase 24K row if gold_18k row is absent before migration
+      if (metal === "gold_18k") {
+        const { data: g24, error: g24Err } = await supabase
+          .from("market_data")
+          .select("*")
+          .eq("metal", "gold_24k")
+          .order("fetched_at", { ascending: false })
+          .limit(1)
+          .single();
+
+        if (!g24Err && g24) {
+          const scale = 18.0 / 24.0;
+          return {
+            metal: "gold_18k",
+            price_inr: Math.round(Number(g24.price_inr) * scale * 100) / 100,
+            ma7: g24.ma7 ? Math.round(Number(g24.ma7) * scale * 100) / 100 : null,
+            ma15: g24.ma15 ? Math.round(Number(g24.ma15) * scale * 100) / 100 : null,
+            ma30: g24.ma30 ? Math.round(Number(g24.ma30) * scale * 100) / 100 : null,
+            trend_signal_validated: Boolean(g24.trend_signal_validated),
+            trend_signal_value: g24.trend_signal_value ? Number(g24.trend_signal_value) : null,
+            source: `${g24.source || "supabase"}_derived_18k`,
+            fetched_at: g24.fetched_at,
+          };
+        }
+      }
     } catch (e) {
       console.warn("Supabase query failed, falling back to cache file:", e);
     }
@@ -99,6 +125,9 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
       } else if (metal === "gold_22k") {
         const p24 = calculate_landed_inr(goldSpot, fxRate, duty, gst, 10.0);
         priceInr = Math.round(p24 * (22.0 / 24.0) * 100) / 100;
+      } else if (metal === "gold_18k") {
+        const p24 = calculate_landed_inr(goldSpot, fxRate, duty, gst, 10.0);
+        priceInr = Math.round(p24 * (18.0 / 24.0) * 100) / 100;
       } else {
         priceInr = calculate_landed_inr(silverSpot, fxRate, duty, gst, 10.0);
       }
@@ -112,6 +141,7 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
         for (let i = 0; i < len; i++) {
           let p = calculate_landed_inr(histUsd[i], fxHist[i], duty, gst, 10.0);
           if (metal === "gold_22k") p = Math.round(p * (22.0 / 24.0) * 100) / 100;
+          else if (metal === "gold_18k") p = Math.round(p * (18.0 / 24.0) * 100) / 100;
           inrSeries.push(p);
         }
       }
@@ -139,13 +169,46 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
     }
   }
 
-  // Baseline fallback if neither DB nor cache exists
+  // Baseline fallback if neither DB nor cache exists (synced Dec 4, 2026)
+  const fallbackPrice =
+    metal === "silver"
+      ? 1546.27
+      : metal === "gold_18k"
+      ? 97360.77
+      : metal === "gold_22k"
+      ? 118996.5
+      : 129814.36;
+  const fallbackMa7 =
+    metal === "silver"
+      ? 1520.99
+      : metal === "gold_18k"
+      ? 96395.2
+      : metal === "gold_22k"
+      ? 117816.36
+      : 128526.94;
+  const fallbackMa15 =
+    metal === "silver"
+      ? 1553.84
+      : metal === "gold_18k"
+      ? 97693.02
+      : metal === "gold_22k"
+      ? 119402.59
+      : 130257.37;
+  const fallbackMa30 =
+    metal === "silver"
+      ? 1708.39
+      : metal === "gold_18k"
+      ? 102935.43
+      : metal === "gold_22k"
+      ? 125809.97
+      : 137247.23;
+
   return {
     metal,
-    price_inr: 80000.0,
-    ma7: 79500.0,
-    ma15: 79000.0,
-    ma30: 78500.0,
+    price_inr: fallbackPrice,
+    ma7: fallbackMa7,
+    ma15: fallbackMa15,
+    ma30: fallbackMa30,
     trend_signal_validated: false,
     trend_signal_value: null,
     source: "default_fallback",

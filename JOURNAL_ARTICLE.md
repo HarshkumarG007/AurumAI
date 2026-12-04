@@ -3,7 +3,7 @@
 **Author:** Harsh Kumar Gupta  
 **Role:** Lead AI/ML Engineer & Systems Architect  
 **Project:** Aurum AI (औरम एआई) — Indian Bullion Intelligence Platform & Voice Companion  
-**Date:** September 2026  
+**Date:** December 4, 2026 (Release v3.1 — Full-Year Supercycle & 18K Jewelry Gold Edition; originally published September 2026)  
 **Repository:** [https://github.com/HarshkumarG007/AurumAI](https://github.com/HarshkumarG007/AurumAI)  
 **Live Production Platform:** [https://aurumai-opal.vercel.app](https://aurumai-opal.vercel.app)  
 
@@ -325,29 +325,40 @@ To maintain platform stability across long-term deployments, I built an automate
 ===================================================================================
 
 [ PYTHON PYTEST SUITE — ml_pipeline & physical invariants ]
-  tests/test_data_engineering_and_ml.py .......... PASSED (4/4)
+  tests/test_data_engineering_and_ml.py .......... PASSED (5/5)
   tests/test_phase1_ingestion.py ................. PASSED (6/6)
   tests/test_phase4_voice.py ..................... PASSED (2/2)
   tests/test_phase5_alerts.py .................... PASSED (3/3)
   tests/test_phase6_gating.py .................... PASSED (3/3)
-  Subtotal: 18 / 18 tests passed (100%)
+  Subtotal: 19 / 19 tests passed (100%)
 
 [ NODE.JS & TYPESCRIPT SUITE — webhooks, security & cron ]
   tests/test_phase2_webhook.mjs .................. PASSED (5/5)
-  tests/test_phase3_tools.mjs .................... PASSED (6/6)
+  tests/test_phase3_tools.mjs .................... PASSED (7/7)
   tests/test_phase7_threat_model.mjs ............. PASSED (5/5)
   tests/test_red_team_audit.mjs .................. PASSED (12/12)
   tests/test_daily_digest.mjs .................... PASSED (2/2)
-  Subtotal: 30 / 30 tests passed (100%)
+  Subtotal: 31 / 31 tests passed (100%)
 
 ===================================================================================
-TOTAL TEST COVERAGE:                               48 / 48 TESTS PASSED (100% GREEN)
+TOTAL TEST COVERAGE:                               50 / 50 TESTS PASSED (100% GREEN)
 NEXT.JS PRODUCTION BUILD:                          0 ERRORS, 7 PRODUCTION ROUTES
 SYSTEM OPERATIONAL COST:                           $0.00 / MONTH (100% FREE-TIER)
 ===================================================================================
 ```
 
 When GitHub Actions runners initially threw `FileNotFoundError: 'ffmpeg'`, I updated the workflow to automatically install system dependencies (`sudo apt-get install -y ffmpeg`), ensuring the audio encoding pipeline is tested in continuous integration.
+
+---
+
+## 9A. Addendum (Release v3.1 — December 4, 2026): The Full-Year 2026 Bullion Supercycle & 18K Jewelry Support
+
+Across all **241 trading sessions** from `2026-01-02` through `2026-12-04`, precious metals delivered a textbook stress test of why probabilistic humility matters more than algorithmic bravado:
+
+- **Top-Most 2026 Peaks (All-Time Highs):** On January 29, 2026, landed 24K Gold hit an all-time closing peak of **₹1,85,709.64/10g** ($5,318.40/oz) and an intraday apex of **₹1,95,060.78/10g** ($5,586.20/oz)—translating to **₹1,70,233.84** close / **₹1,78,805.71** intraday for 22K (916) and **₹1,39,282.23** close / **₹1,46,295.58** intraday for 18K (750) jewelry gold. Silver peaked at **₹3,99,483/kg** close on Jan 26 and **₹4,23,559/kg** intraday on Jan 29 ($121.30/oz).
+- **Historic Single-Day & Autumn Liquidation Drops:** On January 30, 2026, COMEX margin hikes triggered a single-session crash of **-11.03% in Gold** and **-31.54% in Silver**. Subsequent macro shocks—June 10 post-NFP (-3.90% Gold), September 28 (-3.91%), and the Oct–Nov liquidation cascade—drove 24K Gold down **-33.38%** to its 2026 close floor of **₹1,23,728.22/10g** (18K close floor **₹92,796.17**, intraday low **₹90,448.04** alongside 24K intraday **₹1,20,597.38** on Nov 25) and dragged Silver down **-64.92%** to **₹1,40,154/kg**.
+- **Most Recent Nov–Dec 2026 Swings, Dec 4 Standing & Full 18K Support:** Following a volatile bounce to **₹1,33,025.58 (+2.99%)** on Dec 3, bullion retreated sharply on December 4 (**-2.48% Gold**, **-4.72% Silver**) after the RBI surprised markets with a 50 bps repo rate hike to 6.0% alongside DXY strength above 105, putting live Dec 4 retail rates at **₹1,29,814.36/10g** (24K Gold), **₹1,18,996.50/10g** (22K 916 Gold), **₹97,360.77/10g** (18K 750 Gold), and **₹1,546.27/10g** (Silver). Full 18K Gold support (`gold_18k`, $0.75\times$ purity factor) is now wired end-to-end across SQL schemas, ingestion pipelines, Gemini tools, the 4-card Command Center grid, and the 2026 Supercycle Observatory.
+- **Dec 4, 2026 Econometric & ML Re-Evaluation (Phase 15):** Re-executing the pipeline across **781 multi-asset rows** (581 aligned feature vectors, ADF Log Returns $t = -25.692$, Excess Kurtosis $5.069$) produced a best 7-fold walk-forward accuracy of **43.88%** (Random Forest) vs. **56.12%** naive baseline (**-12.24% edge deficit**). On the untouched Dec 4 holdout set (`ml_pipeline/evaluate_real_holdout.py`), directional accuracy fell to **47.62%** vs. **60.71%** naive baseline, yielding a frictionless Sharpe of **-1.58** and a 4% physical friction Sharpe of **-8.18** (Sortino **-10.01**). **`RULE-016` remains strictly enforced: `trend_signal_validated = FALSE`.**
 
 ---
 

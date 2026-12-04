@@ -133,7 +133,7 @@ def load_from_cache() -> Optional[Dict[str, Any]]:
 
 def build_market_records(raw_data: Dict[str, Any], source: str) -> List[Dict[str, Any]]:
     """
-    Constructs the 3 metal records (gold_24k, gold_22k, silver) with MAs and landed INR prices.
+    Constructs the 4 metal records (gold_24k, gold_22k, gold_18k, silver) with MAs and landed INR prices.
     Prices are per 10 grams in INR.
     """
     gold_spot = raw_data["gold_spot_usd"]
@@ -157,6 +157,10 @@ def build_market_records(raw_data: Dict[str, Any], source: str) -> List[Dict[str
         round(p * (22.0 / 24.0), 2)
         for p in gold_24k_inr_series
     ]
+    gold_18k_inr_series = [
+        round(p * (18.0 / 24.0), 2)
+        for p in gold_24k_inr_series
+    ]
     silver_inr_series = [
         calculate_landed_inr(s_usd, fx, duty_pct, gst_pct, grams=10.0)
         for s_usd, fx in zip(silver_hist_usd, fx_hist)
@@ -164,10 +168,12 @@ def build_market_records(raw_data: Dict[str, Any], source: str) -> List[Dict[str
 
     current_gold_24k = gold_24k_inr_series[-1]
     current_gold_22k = gold_22k_inr_series[-1]
+    current_gold_18k = gold_18k_inr_series[-1]
     current_silver = silver_inr_series[-1]
 
     mas_24k = compute_all_mas(gold_24k_inr_series)
     mas_22k = compute_all_mas(gold_22k_inr_series)
+    mas_18k = compute_all_mas(gold_18k_inr_series)
     mas_silver = compute_all_mas(silver_inr_series)
 
     records = [
@@ -196,6 +202,21 @@ def build_market_records(raw_data: Dict[str, Any], source: str) -> List[Dict[str
             "ma7": mas_22k["ma7"],
             "ma15": mas_22k["ma15"],
             "ma30": mas_22k["ma30"],
+            "trend_signal_value": None,
+            "trend_signal_validated": False,  # RULE-017
+            "source": source,
+            "fetched_at": fetched_at,
+        },
+        {
+            "metal": "gold_18k",
+            "price_inr": current_gold_18k,
+            "price_usd": round(gold_spot * (18.0 / 24.0), 4),
+            "fx_rate": round(fx_rate, 4),
+            "duty_pct": duty_pct,
+            "gst_pct": gst_pct,
+            "ma7": mas_18k["ma7"],
+            "ma15": mas_18k["ma15"],
+            "ma30": mas_18k["ma30"],
             "trend_signal_value": None,
             "trend_signal_validated": False,  # RULE-017
             "source": source,
@@ -234,10 +255,17 @@ def write_records_to_supabase(records: List[Dict[str, Any]]) -> bool:
         try:
             from supabase import create_client
             supabase = create_client(supabase_url, supabase_key)
+            inserted = 0
             for record in records:
-                supabase.table("market_data").insert(record).execute()
-            logger.info("Successfully inserted %d records to Supabase via REST API.", len(records))
-            return True
+                try:
+                    supabase.table("market_data").insert(record).execute()
+                    inserted += 1
+                except Exception as rec_err:
+                    # Graceful per-row degradation if remote DB CHECK constraint hasn't added gold_18k yet
+                    logger.warning("Skipped record '%s' during Supabase REST insert: %s", record.get("metal"), rec_err)
+            if inserted > 0:
+                logger.info("Successfully inserted %d/%d records to Supabase via REST API.", inserted, len(records))
+                return True
         except Exception as e:
             logger.error("Error inserting via Supabase REST API: %s", e)
 

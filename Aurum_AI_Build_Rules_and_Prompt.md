@@ -1,6 +1,6 @@
 # Aurum AI — Engineering Rules & AI Agent Build Prompt
 
-**Version:** 2.0 — 2026-09-27
+**Version:** 3.0 — 2026-12-04 (Full-Year 2026 Supercycle & Observatory Update; v2.0 baseline 2026-09-27)
 **Companion to:** `Aurum_AI_Specification.md` — read that first; this document assumes it.
 **Maps to the source master prompt's §24–26** (implementation phases, engineering rules, and the build prompt to hand to an agent).
 

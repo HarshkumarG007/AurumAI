@@ -1,0 +1,1563 @@
+{
+  "metadata": {
+    "year": 2026,
+    "start_date": "2026-01-02",
+    "end_date": "2026-12-04",
+    "trading_days": 241,
+    "latest_gold_24k_inr": 129726.18,
+    "latest_gold_22k_inr": 118915.66,
+    "latest_gold_18k_inr": 97294.64,
+    "latest_silver_10g_inr": 1543.63,
+    "latest_silver_1kg_inr": 154363.0,
+    "latest_gold_usd": 3678.0,
+    "latest_silver_usd": 43.76,
+    "latest_fx_rate": 92.97,
+    "ytd_gold_pct": -12.25,
+    "ytd_silver_pct": -35.37
+  },
+  "extremes": {
+    "gold_24k": {
+      "peak_close": {
+        "date": "2026-01-29",
+        "price_inr": 185709.64,
+        "spot_usd": 5318.4,
+        "fx_rate": 92.04
+      },
+      "peak_intraday": {
+        "date": "2026-01-29",
+        "price_inr": 195060.78,
+        "spot_usd": 5586.2,
+        "fx_rate": 92.04
+      },
+      "trough_close": {
+        "date": "2026-11-26",
+        "price_inr": 123728.22,
+        "spot_usd": 3535.8,
+        "fx_rate": 92.24
+      },
+      "trough_intraday": {
+        "date": "2026-11-25",
+        "price_inr": 120597.38,
+        "spot_usd": 3425.2,
+        "fx_rate": 92.81
+      },
+      "peak_to_trough_close_drop_pct": -33.38,
+      "peak_to_trough_intraday_drop_pct": -38.68,
+      "drawdown_from_peak_close_pct": -30.15,
+      "recovery_from_trough_close_pct": 4.85,
+      "recovery_from_trough_intraday_pct": 7.57
+    },
+    "gold_22k": {
+      "peak_close_inr": 170233.84,
+      "peak_intraday_inr": 178805.71,
+      "trough_close_inr": 113417.54,
+      "trough_intraday_inr": 110547.6
+    },
+    "gold_18k": {
+      "peak_close_inr": 139282.23,
+      "peak_intraday_inr": 146295.58,
+      "trough_close_inr": 92796.17,
+      "trough_intraday_inr": 90448.04
+    },
+    "silver_1kg": {
+      "peak_close": {
+        "date": "2026-01-26",
+        "price_inr": 399483.0,
+        "spot_usd": 115.08,
+        "fx_rate": 91.5
+      },
+      "peak_intraday": {
+        "date": "2026-01-29",
+        "price_inr": 423559.0,
+        "spot_usd": 121.3,
+        "fx_rate": 92.04
+      },
+      "trough_close": {
+        "date": "2026-11-26",
+        "price_inr": 140154.0,
+        "spot_usd": 40.05,
+        "fx_rate": 92.24
+      },
+      "trough_intraday": {
+        "date": "2026-11-25",
+        "price_inr": 141019.0,
+        "spot_usd": 40.05,
+        "fx_rate": 92.81
+      },
+      "peak_to_trough_close_drop_pct": -64.92,
+      "peak_to_trough_intraday_drop_pct": -66.98,
+      "drawdown_from_peak_close_pct": -61.36,
+      "recovery_from_trough_close_pct": 10.14
+    }
+  },
+  "monthly_timeline": [
+    {
+      "month_key": "2026-01",
+      "month_label": "Jan 2026",
+      "regime": "Parabolic ATH & Climax Crash",
+      "catalyst": "Geopolitical hedging & sovereign buying drove Gold ($5,586 intraday) & Silver ($121.30 intraday) to all-time highs on Jan 29 before Jan 30 CME margin liquidation (-11.0% Gold, -31.5% Silver).",
+      "gold_close_inr": 165224.89,
+      "gold_22k_close_inr": 151456.15,
+      "gold_18k_close_inr": 123918.67,
+      "gold_high_inr": 195060.78,
+      "gold_low_inr": 147429.8,
+      "gold_close_usd": 4745.1,
+      "gold_high_usd": 5586.2,
+      "gold_low_usd": 4319.7,
+      "gold_change_pct": 11.76,
+      "silver_close_1kg_inr": 272607.0,
+      "silver_high_1kg_inr": 423559.0,
+      "silver_low_1kg_inr": 240805.0,
+      "silver_close_usd": 78.29,
+      "silver_change_pct": 14.13
+    },
+    {
+      "month_key": "2026-02",
+      "month_label": "Feb 2026",
+      "regime": "Secondary Recovery Surge",
+      "catalyst": "Post-crash bargain hunting lifted Gold (+9.7%) & Silver (+17.4%) as West Asian oil spikes ($120 bbl projections) stoked inflation fears.",
+      "gold_close_inr": 181190.46,
+      "gold_22k_close_inr": 166091.25,
+      "gold_18k_close_inr": 135892.85,
+      "gold_high_inr": 182954.75,
+      "gold_low_inr": 153857.05,
+      "gold_close_usd": 5247.9,
+      "gold_high_usd": 5299.0,
+      "gold_low_usd": 4423.2,
+      "gold_change_pct": 9.66,
+      "silver_close_1kg_inr": 319996.0,
+      "silver_high_1kg_inr": 324133.0,
+      "silver_low_1kg_inr": 235425.0,
+      "silver_close_usd": 92.68,
+      "silver_change_pct": 17.38
+    },
+    {
+      "month_key": "2026-03",
+      "month_label": "Mar 2026",
+      "regime": "Yield Shock Retreat",
+      "catalyst": "Global central banks turned hawkish on sticky inflation; surging bond yields pulled Gold (-8.2%) & Silver (-16.4%) below winter peaks despite a +4.59% bounce on Mar 25.",
+      "gold_close_inr": 166368.42,
+      "gold_22k_close_inr": 152504.39,
+      "gold_18k_close_inr": 124776.32,
+      "gold_high_inr": 187768.1,
+      "gold_low_inr": 146049.74,
+      "gold_close_usd": 4647.6,
+      "gold_high_usd": 5434.1,
+      "gold_low_usd": 4100.0,
+      "gold_change_pct": -8.18,
+      "silver_close_1kg_inr": 267365.0,
+      "silver_high_1kg_inr": 331231.0,
+      "silver_low_1kg_inr": 217614.0,
+      "silver_close_usd": 74.69,
+      "silver_change_pct": -16.45
+    },
+    {
+      "month_key": "2026-04",
+      "month_label": "Apr 2026",
+      "regime": "Choppy Consolidation",
+      "catalyst": "US Dollar strength weighed on spot commodities while USD/INR depreciation (\u20b992.6->\u20b994.9) buffered domestic Indian landed bullion (+0.2% Gold INR).",
+      "gold_close_inr": 166708.88,
+      "gold_22k_close_inr": 152816.47,
+      "gold_18k_close_inr": 125031.66,
+      "gold_high_inr": 175432.11,
+      "gold_low_inr": 160985.66,
+      "gold_close_usd": 4629.6,
+      "gold_high_usd": 4917.7,
+      "gold_low_usd": 4522.2,
+      "gold_change_pct": 0.2,
+      "silver_close_1kg_inr": 264791.0,
+      "silver_high_1kg_inr": 292393.0,
+      "silver_low_1kg_inr": 245447.0,
+      "silver_close_usd": 73.53,
+      "silver_change_pct": -0.96
+    },
+    {
+      "month_key": "2026-05",
+      "month_label": "May 2026",
+      "regime": "FX Cushion & Tariff Lock",
+      "catalyst": "Resilient US macro data eroded rate-cut bets; India reaffirmed 15% import duty (10% BCD + 5% AIDC) + 3% GST structure on May 13 while INR weakness held landed gold flat (+0.4%).",
+      "gold_close_inr": 167362.73,
+      "gold_22k_close_inr": 153415.84,
+      "gold_18k_close_inr": 125522.05,
+      "gold_high_inr": 173108.74,
+      "gold_low_inr": 159001.21,
+      "gold_close_usd": 4593.0,
+      "gold_high_usd": 4783.4,
+      "gold_low_usd": 4363.5,
+      "gold_change_pct": 0.39,
+      "silver_close_1kg_inr": 275535.0,
+      "silver_high_1kg_inr": 322496.0,
+      "silver_low_1kg_inr": 261030.0,
+      "silver_close_usd": 75.62,
+      "silver_change_pct": 4.06
+    },
+    {
+      "month_key": "2026-06",
+      "month_label": "Jun 2026",
+      "regime": "NFP Summer Selloff",
+      "catalyst": "Shock US May Nonfarm Payrolls (172k jobs) sparked DXY & yield spikes; Gold dropped -13.2% and Silver tumbled -22.4% on industrial slowdown fears.",
+      "gold_close_inr": 145230.54,
+      "gold_22k_close_inr": 133127.99,
+      "gold_18k_close_inr": 108922.9,
+      "gold_high_inr": 165748.54,
+      "gold_low_inr": 142242.14,
+      "gold_close_usd": 4038.5,
+      "gold_high_usd": 4577.3,
+      "gold_low_usd": 3955.4,
+      "gold_change_pct": -13.22,
+      "silver_close_1kg_inr": 213888.0,
+      "silver_high_1kg_inr": 275592.0,
+      "silver_low_1kg_inr": 205106.0,
+      "silver_close_usd": 59.48,
+      "silver_change_pct": -22.37
+    },
+    {
+      "month_key": "2026-07",
+      "month_label": "Jul 2026",
+      "regime": "Summer Base & FX Support",
+      "catalyst": "COMEX consolidated near $4,000-$4,150/oz; USD/INR climbed to its 2026 peak (\u20b996.88 on Jul 24), supporting modest +2.7% domestic Gold recovery.",
+      "gold_close_inr": 149087.32,
+      "gold_22k_close_inr": 136663.38,
+      "gold_18k_close_inr": 111815.49,
+      "gold_high_inr": 152463.39,
+      "gold_low_inr": 143067.24,
+      "gold_close_usd": 4107.0,
+      "gold_high_usd": 4215.5,
+      "gold_low_usd": 3963.0,
+      "gold_change_pct": 2.66,
+      "silver_close_1kg_inr": 209060.0,
+      "silver_high_1kg_inr": 226199.0,
+      "silver_low_1kg_inr": 201728.0,
+      "silver_close_usd": 57.59,
+      "silver_change_pct": -2.26
+    },
+    {
+      "month_key": "2026-08",
+      "month_label": "Aug 2026",
+      "regime": "Late-Summer Relief Rally",
+      "catalyst": "Festive stocking and August volatility (+3.42% rally on Aug 5) lifted Gold +8.8% (\u20b91,62,164) & Silver +14.6% (\u20b92,39,622/kg).",
+      "gold_close_inr": 162164.27,
+      "gold_22k_close_inr": 148650.58,
+      "gold_18k_close_inr": 121623.2,
+      "gold_high_inr": 172679.32,
+      "gold_low_inr": 147452.61,
+      "gold_close_usd": 4481.5,
+      "gold_high_usd": 4755.0,
+      "gold_low_usd": 4074.0,
+      "gold_change_pct": 8.77,
+      "silver_close_1kg_inr": 239622.0,
+      "silver_high_1kg_inr": 257738.0,
+      "silver_low_1kg_inr": 208717.0,
+      "silver_close_usd": 66.22,
+      "silver_change_pct": 14.62
+    },
+    {
+      "month_key": "2026-09",
+      "month_label": "Sep 2026",
+      "regime": "Higher-for-Longer Breakdown",
+      "catalyst": "Renewed global rate pressure broke August support; Gold slid -5.9% (\u20b91,52,562) including a -3.91% drop on Sep 28.",
+      "gold_close_inr": 152561.68,
+      "gold_22k_close_inr": 139848.21,
+      "gold_18k_close_inr": 114421.26,
+      "gold_high_inr": 163406.87,
+      "gold_low_inr": 150560.47,
+      "gold_close_usd": 4186.7,
+      "gold_high_usd": 4558.5,
+      "gold_low_usd": 4143.1,
+      "gold_change_pct": -5.92,
+      "silver_close_1kg_inr": 218995.0,
+      "silver_high_1kg_inr": 245000.0,
+      "silver_low_1kg_inr": 218638.0,
+      "silver_close_usd": 60.1,
+      "silver_change_pct": -8.61
+    },
+    {
+      "month_key": "2026-10",
+      "month_label": "Oct 2026",
+      "regime": "Psychological Floor Breach",
+      "catalyst": "Sustained Treasury yield pressure pushed Gold (-7.7%) below \u20b91.41L and Silver (-19.1%) under $50/oz globally.",
+      "gold_close_inr": 140745.62,
+      "gold_22k_close_inr": 129016.82,
+      "gold_18k_close_inr": 105559.21,
+      "gold_high_inr": 155753.91,
+      "gold_low_inr": 140038.09,
+      "gold_close_usd": 3898.9,
+      "gold_high_usd": 4259.0,
+      "gold_low_usd": 3879.3,
+      "gold_change_pct": -7.75,
+      "silver_close_1kg_inr": 177234.0,
+      "silver_high_1kg_inr": 225164.0,
+      "silver_low_1kg_inr": 176469.0,
+      "silver_close_usd": 49.1,
+      "silver_change_pct": -19.07
+    },
+    {
+      "month_key": "2026-11",
+      "month_label": "Nov 2026",
+      "regime": "2026 Trough & Margin Flush",
+      "catalyst": "DXY surged past 104-105 amid cash rush; Nov 20 crash (-4.79% Gold) drove 2026 lows on Nov 25-26 ($3,425/oz intraday; \u20b91,23,728 close; Silver $40.05/oz) before Nov 27 rebound (+8.03% Silver).",
+      "gold_close_inr": 129320.91,
+      "gold_22k_close_inr": 118544.17,
+      "gold_18k_close_inr": 96990.68,
+      "gold_high_inr": 149015.1,
+      "gold_low_inr": 119857.99,
+      "gold_close_usd": 3665.8,
+      "gold_high_usd": 4157.7,
+      "gold_low_usd": 3425.2,
+      "gold_change_pct": -8.12,
+      "silver_close_1kg_inr": 151405.0,
+      "silver_high_1kg_inr": 189864.0,
+      "silver_low_1kg_inr": 140154.0,
+      "silver_close_usd": 42.92,
+      "silver_change_pct": -14.57
+    },
+    {
+      "month_key": "2026-12",
+      "month_label": "Dec 2026 (YTD Dec 4)",
+      "regime": "Dec 3 Rebound & Black Friday Dip",
+      "catalyst": "Gold rallied to \u20b91,33,026 on Dec 3 before Dec 4 'Black Friday' pullback (-2.48% Gold to \u20b91,29,726; -4.72% Silver to \u20b91,54,363/kg) on RBI 50 bps rate hike to 6%, DXY > 105 & Fed hike pricing.",
+      "gold_close_inr": 129726.18,
+      "gold_22k_close_inr": 118915.66,
+      "gold_18k_close_inr": 97294.63,
+      "gold_high_inr": 134179.15,
+      "gold_low_inr": 126185.03,
+      "gold_close_usd": 3678.0,
+      "gold_high_usd": 3803.6,
+      "gold_low_usd": 3594.8,
+      "gold_change_pct": 0.31,
+      "silver_close_1kg_inr": 154363.0,
+      "silver_high_1kg_inr": 163738.0,
+      "silver_low_1kg_inr": 147429.0,
+      "silver_close_usd": 43.76,
+      "silver_change_pct": 1.95
+    }
+  ],
+  "top_single_day_drops_gold": [
+    {
+      "date": "2026-01-30",
+      "change_pct": -11.03,
+      "gold_24k_inr": 165224.89,
+      "gold_22k_inr": 151456.15,
+      "gold_18k_inr": 123918.67,
+      "gold_usd": 4745.1,
+      "silver_1kg_inr": 272607.0,
+      "silver_usd": 78.29
+    },
+    {
+      "date": "2026-03-19",
+      "change_pct": -5.06,
+      "gold_24k_inr": 162930.25,
+      "gold_22k_inr": 149352.73,
+      "gold_18k_inr": 122197.69,
+      "gold_usd": 4605.7,
+      "silver_1kg_inr": 250821.0,
+      "silver_usd": 70.9
+    },
+    {
+      "date": "2026-11-20",
+      "change_pct": -4.79,
+      "gold_24k_inr": 124424.58,
+      "gold_22k_inr": 114055.86,
+      "gold_18k_inr": 93318.44,
+      "gold_usd": 3515.4,
+      "silver_1kg_inr": 145240.0,
+      "silver_usd": 41.03
+    },
+    {
+      "date": "2026-09-28",
+      "change_pct": -3.91,
+      "gold_24k_inr": 151479.87,
+      "gold_22k_inr": 138856.55,
+      "gold_18k_inr": 113609.9,
+      "gold_usd": 4168.4,
+      "silver_1kg_inr": 222474.0,
+      "silver_usd": 61.22
+    },
+    {
+      "date": "2026-06-10",
+      "change_pct": -3.9,
+      "gold_24k_inr": 149533.18,
+      "gold_22k_inr": 137072.08,
+      "gold_18k_inr": 112149.88,
+      "gold_usd": 4133.3,
+      "silver_1kg_inr": 233704.0,
+      "silver_usd": 64.6
+    }
+  ],
+  "top_single_day_rises_gold": [
+    {
+      "date": "2026-03-25",
+      "change_pct": 4.59,
+      "gold_24k_inr": 162859.92,
+      "gold_22k_inr": 149288.26,
+      "gold_18k_inr": 122144.94,
+      "gold_usd": 4552.3,
+      "silver_1kg_inr": 258874.0,
+      "silver_usd": 72.36
+    },
+    {
+      "date": "2026-02-03",
+      "change_pct": 4.4,
+      "gold_24k_inr": 168960.91,
+      "gold_22k_inr": 154880.83,
+      "gold_18k_inr": 126720.68,
+      "gold_usd": 4935.0,
+      "silver_1kg_inr": 284313.0,
+      "silver_usd": 83.04
+    },
+    {
+      "date": "2026-01-28",
+      "change_pct": 4.14,
+      "gold_24k_inr": 184173.74,
+      "gold_22k_inr": 168825.93,
+      "gold_18k_inr": 138130.3,
+      "gold_usd": 5303.6,
+      "silver_1kg_inr": 392791.0,
+      "silver_usd": 113.11
+    },
+    {
+      "date": "2026-01-20",
+      "change_pct": 3.94,
+      "gold_24k_inr": 164359.29,
+      "gold_22k_inr": 150662.68,
+      "gold_18k_inr": 123269.47,
+      "gold_usd": 4765.8,
+      "silver_1kg_inr": 324891.0,
+      "silver_usd": 94.21
+    },
+    {
+      "date": "2026-08-05",
+      "change_pct": 3.42,
+      "gold_24k_inr": 155322.42,
+      "gold_22k_inr": 142378.88,
+      "gold_18k_inr": 116491.82,
+      "gold_usd": 4305.2,
+      "silver_1kg_inr": 224040.0,
+      "silver_usd": 62.1
+    }
+  ],
+  "top_single_day_drops_silver": [
+    {
+      "date": "2026-01-30",
+      "change_pct": -31.54,
+      "gold_24k_inr": 165224.89,
+      "gold_22k_inr": 151456.15,
+      "gold_18k_inr": 123918.67,
+      "gold_usd": 4745.1,
+      "silver_1kg_inr": 272607.0,
+      "silver_usd": 78.29
+    },
+    {
+      "date": "2026-02-12",
+      "change_pct": -9.65,
+      "gold_24k_inr": 170339.77,
+      "gold_22k_inr": 156144.79,
+      "gold_18k_inr": 127754.83,
+      "gold_usd": 4948.4,
+      "silver_1kg_inr": 260054.0,
+      "silver_usd": 75.55
+    },
+    {
+      "date": "2026-02-05",
+      "change_pct": -9.37,
+      "gold_24k_inr": 167179.41,
+      "gold_22k_inr": 153247.79,
+      "gold_18k_inr": 125384.56,
+      "gold_usd": 4889.5,
+      "silver_1kg_inr": 261664.0,
+      "silver_usd": 76.53
+    },
+    {
+      "date": "2026-05-15",
+      "change_pct": -9.11,
+      "gold_24k_inr": 165643.99,
+      "gold_22k_inr": 151840.32,
+      "gold_18k_inr": 124232.99,
+      "gold_usd": 4561.9,
+      "silver_1kg_inr": 280174.0,
+      "silver_usd": 77.16
+    },
+    {
+      "date": "2026-01-27",
+      "change_pct": -8.09,
+      "gold_24k_inr": 176844.02,
+      "gold_22k_inr": 162107.02,
+      "gold_18k_inr": 132633.01,
+      "gold_usd": 5082.6,
+      "silver_1kg_inr": 367157.0,
+      "silver_usd": 105.52
+    }
+  ],
+  "top_single_day_rises_silver": [
+    {
+      "date": "2026-01-26",
+      "change_pct": 13.95,
+      "gold_24k_inr": 176431.57,
+      "gold_22k_inr": 161728.94,
+      "gold_18k_inr": 132323.68,
+      "gold_usd": 5082.5,
+      "silver_1kg_inr": 399483.0,
+      "silver_usd": 115.08
+    },
+    {
+      "date": "2026-11-27",
+      "change_pct": 8.03,
+      "gold_24k_inr": 127653.63,
+      "gold_22k_inr": 117015.83,
+      "gold_18k_inr": 95740.22,
+      "gold_usd": 3639.6,
+      "silver_1kg_inr": 151402.0,
+      "silver_usd": 43.17
+    },
+    {
+      "date": "2026-01-05",
+      "change_pct": 8.0,
+      "gold_24k_inr": 152004.26,
+      "gold_22k_inr": 139337.24,
+      "gold_18k_inr": 114003.2,
+      "gold_usd": 4451.5,
+      "silver_1kg_inr": 260075.0,
+      "silver_usd": 76.16
+    },
+    {
+      "date": "2026-01-12",
+      "change_pct": 7.65,
+      "gold_24k_inr": 157977.92,
+      "gold_22k_inr": 144813.09,
+      "gold_18k_inr": 118483.44,
+      "gold_usd": 4614.7,
+      "silver_1kg_inr": 289651.0,
+      "silver_usd": 84.61
+    },
+    {
+      "date": "2026-02-09",
+      "change_pct": 7.27,
+      "gold_24k_inr": 174564.58,
+      "gold_22k_inr": 160017.53,
+      "gold_18k_inr": 130923.44,
+      "gold_usd": 5079.4,
+      "silver_1kg_inr": 282034.0,
+      "silver_usd": 82.07
+    }
+  ],
+  "recent_rises_and_drops": [
+    {
+      "date": "2026-12-04",
+      "gold_24k_inr": 129726.18,
+      "gold_22k_inr": 118915.66,
+      "gold_18k_inr": 97294.64,
+      "gold_usd": 3678.0,
+      "gold_1d_pct": -2.48,
+      "silver_1kg_inr": 154363.0,
+      "silver_usd": 43.76,
+      "silver_1d_pct": -4.72,
+      "fx_rate": 92.97
+    },
+    {
+      "date": "2026-12-03",
+      "gold_24k_inr": 133025.58,
+      "gold_22k_inr": 121940.11,
+      "gold_18k_inr": 99769.18,
+      "gold_usd": 3770.9,
+      "gold_1d_pct": 2.99,
+      "silver_1kg_inr": 162013.0,
+      "silver_usd": 45.93,
+      "silver_1d_pct": 4.34,
+      "fx_rate": 92.99
+    },
+    {
+      "date": "2026-12-02",
+      "gold_24k_inr": 129158.18,
+      "gold_22k_inr": 118395.0,
+      "gold_18k_inr": 96868.64,
+      "gold_usd": 3679.5,
+      "gold_1d_pct": 1.71,
+      "silver_1kg_inr": 155281.0,
+      "silver_usd": 44.24,
+      "silver_1d_pct": 3.65,
+      "fx_rate": 92.53
+    },
+    {
+      "date": "2026-12-01",
+      "gold_24k_inr": 126987.7,
+      "gold_22k_inr": 116405.39,
+      "gold_18k_inr": 95240.78,
+      "gold_usd": 3627.7,
+      "gold_1d_pct": -1.8,
+      "silver_1kg_inr": 149814.0,
+      "silver_usd": 42.8,
+      "silver_1d_pct": -1.05,
+      "fx_rate": 92.27
+    },
+    {
+      "date": "2026-11-30",
+      "gold_24k_inr": 129320.91,
+      "gold_22k_inr": 118544.17,
+      "gold_18k_inr": 96990.68,
+      "gold_usd": 3665.8,
+      "gold_1d_pct": 1.31,
+      "silver_1kg_inr": 151405.0,
+      "silver_usd": 42.92,
+      "silver_1d_pct": 0.0,
+      "fx_rate": 92.99
+    },
+    {
+      "date": "2026-11-27",
+      "gold_24k_inr": 127653.63,
+      "gold_22k_inr": 117015.83,
+      "gold_18k_inr": 95740.22,
+      "gold_usd": 3639.6,
+      "gold_1d_pct": 3.17,
+      "silver_1kg_inr": 151402.0,
+      "silver_usd": 43.17,
+      "silver_1d_pct": 8.03,
+      "fx_rate": 92.45
+    },
+    {
+      "date": "2026-11-26",
+      "gold_24k_inr": 123728.22,
+      "gold_22k_inr": 113417.54,
+      "gold_18k_inr": 92796.16,
+      "gold_usd": 3535.8,
+      "gold_1d_pct": -0.61,
+      "silver_1kg_inr": 140154.0,
+      "silver_usd": 40.05,
+      "silver_1d_pct": -0.61,
+      "fx_rate": 92.24
+    },
+    {
+      "date": "2026-11-25",
+      "gold_24k_inr": 124491.48,
+      "gold_22k_inr": 114117.19,
+      "gold_18k_inr": 93368.61,
+      "gold_usd": 3535.8,
+      "gold_1d_pct": -0.85,
+      "silver_1kg_inr": 141019.0,
+      "silver_usd": 40.05,
+      "silver_1d_pct": -1.85,
+      "fx_rate": 92.81
+    },
+    {
+      "date": "2026-11-24",
+      "gold_24k_inr": 125557.18,
+      "gold_22k_inr": 115094.08,
+      "gold_18k_inr": 94167.88,
+      "gold_usd": 3561.9,
+      "gold_1d_pct": -2.2,
+      "silver_1kg_inr": 143679.0,
+      "silver_usd": 40.76,
+      "silver_1d_pct": -5.29,
+      "fx_rate": 92.92
+    },
+    {
+      "date": "2026-11-23",
+      "gold_24k_inr": 128376.54,
+      "gold_22k_inr": 117678.5,
+      "gold_18k_inr": 96282.4,
+      "gold_usd": 3651.4,
+      "gold_1d_pct": 3.18,
+      "silver_1kg_inr": 151697.0,
+      "silver_usd": 43.15,
+      "silver_1d_pct": 4.45,
+      "fx_rate": 92.67
+    },
+    {
+      "date": "2026-11-20",
+      "gold_24k_inr": 124424.58,
+      "gold_22k_inr": 114055.86,
+      "gold_18k_inr": 93318.44,
+      "gold_usd": 3515.4,
+      "gold_1d_pct": -4.79,
+      "silver_1kg_inr": 145240.0,
+      "silver_usd": 41.03,
+      "silver_1d_pct": -7.58,
+      "fx_rate": 93.29
+    },
+    {
+      "date": "2026-11-19",
+      "gold_24k_inr": 130683.24,
+      "gold_22k_inr": 119792.97,
+      "gold_18k_inr": 98012.43,
+      "gold_usd": 3685.5,
+      "gold_1d_pct": -1.52,
+      "silver_1kg_inr": 157146.0,
+      "silver_usd": 44.32,
+      "silver_1d_pct": -1.52,
+      "fx_rate": 93.47
+    },
+    {
+      "date": "2026-11-18",
+      "gold_24k_inr": 132696.31,
+      "gold_22k_inr": 121638.28,
+      "gold_18k_inr": 99522.23,
+      "gold_usd": 3741.9,
+      "gold_1d_pct": -3.67,
+      "silver_1kg_inr": 159577.0,
+      "silver_usd": 45.0,
+      "silver_1d_pct": -5.33,
+      "fx_rate": 93.47
+    },
+    {
+      "date": "2026-11-17",
+      "gold_24k_inr": 137749.48,
+      "gold_22k_inr": 126270.36,
+      "gold_18k_inr": 103312.11,
+      "gold_usd": 3864.2,
+      "gold_1d_pct": -0.0,
+      "silver_1kg_inr": 168570.0,
+      "silver_usd": 47.29,
+      "silver_1d_pct": 0.78,
+      "fx_rate": 93.96
+    },
+    {
+      "date": "2026-11-16",
+      "gold_24k_inr": 137752.07,
+      "gold_22k_inr": 126272.73,
+      "gold_18k_inr": 103314.05,
+      "gold_usd": 3853.0,
+      "gold_1d_pct": -0.64,
+      "silver_1kg_inr": 167265.0,
+      "silver_usd": 46.78,
+      "silver_1d_pct": -4.37,
+      "fx_rate": 94.24
+    }
+  ],
+  "recent_catalysts": [
+    {
+      "date": "2026-12-04",
+      "title": "Black Friday Pullback (-2.48% Gold / -4.72% Silver)",
+      "detail": "RBI delivered a 50 bps repo rate hike to 6.0% while DXY climbed above 105 ahead of US NFP payrolls, triggering sharp profit-booking from Dec 3 highs.",
+      "type": "drop"
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Pre-Payrolls Safe-Haven Bounce (+2.99% Gold / +4.34% Silver)",
+      "detail": "Crypto volatility & value-hunting off Nov lows pushed Gold back to \u20b91,33,025.58 ($3,770.90/oz) and Silver to \u20b91,62,013/kg.",
+      "type": "rise"
+    },
+    {
+      "date": "2026-11-27",
+      "title": "Post-Thanksgiving V-Bottom Surge (+3.17% Gold / +8.03% Silver)",
+      "detail": "Sharp mean-reversion bounce after Nov 25-26 2026 bottom ($3,425/oz intraday Gold; $40.05/oz Silver).",
+      "type": "rise"
+    },
+    {
+      "date": "2026-11-20",
+      "title": "Autumn Margin Liquidation Drop (-4.79% Gold / -7.58% Silver)",
+      "detail": "Hawkish Fed outlook drove COMEX Gold close down to $3,515.40/oz (\u20b91,24,425/10g) during heavy leveraged unwinding.",
+      "type": "drop"
+    }
+  ],
+  "full_year_series": [
+    {
+      "date": "2026-01-02",
+      "gold_24k_inr": 147767.68,
+      "gold_22k_inr": 135453.71,
+      "gold_18k_inr": 110825.76,
+      "silver_1kg_inr": 240805.0,
+      "gold_usd": 4329.6,
+      "silver_usd": 70.56
+    },
+    {
+      "date": "2026-01-07",
+      "gold_24k_inr": 152649.22,
+      "gold_22k_inr": 139928.45,
+      "gold_18k_inr": 114486.92,
+      "silver_1kg_inr": 263857.0,
+      "gold_usd": 4462.5,
+      "silver_usd": 77.14
+    },
+    {
+      "date": "2026-01-12",
+      "gold_24k_inr": 157977.92,
+      "gold_22k_inr": 144813.09,
+      "gold_18k_inr": 118483.44,
+      "silver_1kg_inr": 289651.0,
+      "gold_usd": 4614.7,
+      "silver_usd": 84.61
+    },
+    {
+      "date": "2026-01-15",
+      "gold_24k_inr": 158193.4,
+      "gold_22k_inr": 145010.62,
+      "gold_18k_inr": 118645.05,
+      "silver_1kg_inr": 314341.0,
+      "gold_usd": 4623.7,
+      "silver_usd": 91.88
+    },
+    {
+      "date": "2026-01-20",
+      "gold_24k_inr": 164359.29,
+      "gold_22k_inr": 150662.68,
+      "gold_18k_inr": 123269.47,
+      "silver_1kg_inr": 324891.0,
+      "gold_usd": 4765.8,
+      "silver_usd": 94.21
+    },
+    {
+      "date": "2026-01-23",
+      "gold_24k_inr": 172971.27,
+      "gold_22k_inr": 158557.0,
+      "gold_18k_inr": 129728.45,
+      "silver_1kg_inr": 350566.0,
+      "gold_usd": 4979.7,
+      "silver_usd": 100.93
+    },
+    {
+      "date": "2026-01-26",
+      "gold_24k_inr": 176431.57,
+      "gold_22k_inr": 161728.94,
+      "gold_18k_inr": 132323.68,
+      "silver_1kg_inr": 399483.0,
+      "gold_usd": 5082.5,
+      "silver_usd": 115.08
+    },
+    {
+      "date": "2026-01-28",
+      "gold_24k_inr": 184173.74,
+      "gold_22k_inr": 168825.93,
+      "gold_18k_inr": 138130.3,
+      "silver_1kg_inr": 392791.0,
+      "gold_usd": 5303.6,
+      "silver_usd": 113.11
+    },
+    {
+      "date": "2026-01-29",
+      "gold_24k_inr": 185709.64,
+      "gold_22k_inr": 170233.84,
+      "gold_18k_inr": 139282.23,
+      "silver_1kg_inr": 398198.0,
+      "gold_usd": 5318.4,
+      "silver_usd": 114.04
+    },
+    {
+      "date": "2026-01-30",
+      "gold_24k_inr": 165224.89,
+      "gold_22k_inr": 151456.15,
+      "gold_18k_inr": 123918.67,
+      "silver_1kg_inr": 272607.0,
+      "gold_usd": 4745.1,
+      "silver_usd": 78.29
+    },
+    {
+      "date": "2026-02-02",
+      "gold_24k_inr": 161836.52,
+      "gold_22k_inr": 148350.14,
+      "gold_18k_inr": 121377.39,
+      "silver_1kg_inr": 267065.0,
+      "gold_usd": 4652.6,
+      "silver_usd": 76.78
+    },
+    {
+      "date": "2026-02-05",
+      "gold_24k_inr": 167179.41,
+      "gold_22k_inr": 153247.79,
+      "gold_18k_inr": 125384.56,
+      "silver_1kg_inr": 261664.0,
+      "gold_usd": 4889.5,
+      "silver_usd": 76.53
+    },
+    {
+      "date": "2026-02-10",
+      "gold_24k_inr": 173349.37,
+      "gold_22k_inr": 158903.59,
+      "gold_18k_inr": 130012.03,
+      "silver_1kg_inr": 276401.0,
+      "gold_usd": 5031.0,
+      "silver_usd": 80.22
+    },
+    {
+      "date": "2026-02-13",
+      "gold_24k_inr": 173381.28,
+      "gold_22k_inr": 158932.84,
+      "gold_18k_inr": 130035.96,
+      "silver_1kg_inr": 267481.0,
+      "gold_usd": 5046.3,
+      "silver_usd": 77.85
+    },
+    {
+      "date": "2026-02-18",
+      "gold_24k_inr": 172234.92,
+      "gold_22k_inr": 157882.01,
+      "gold_18k_inr": 129176.19,
+      "silver_1kg_inr": 266489.0,
+      "gold_usd": 5009.5,
+      "silver_usd": 77.51
+    },
+    {
+      "date": "2026-02-23",
+      "gold_24k_inr": 179863.85,
+      "gold_22k_inr": 164875.2,
+      "gold_18k_inr": 134897.89,
+      "silver_1kg_inr": 297810.0,
+      "gold_usd": 5225.6,
+      "silver_usd": 86.52
+    },
+    {
+      "date": "2026-02-26",
+      "gold_24k_inr": 179225.26,
+      "gold_22k_inr": 164289.82,
+      "gold_18k_inr": 134418.94,
+      "silver_1kg_inr": 300186.0,
+      "gold_usd": 5194.2,
+      "silver_usd": 87.0
+    },
+    {
+      "date": "2026-02-27",
+      "gold_24k_inr": 181190.46,
+      "gold_22k_inr": 166091.25,
+      "gold_18k_inr": 135892.84,
+      "silver_1kg_inr": 319996.0,
+      "gold_usd": 5247.9,
+      "silver_usd": 92.68
+    },
+    {
+      "date": "2026-03-03",
+      "gold_24k_inr": 177983.07,
+      "gold_22k_inr": 163151.15,
+      "gold_18k_inr": 133487.3,
+      "silver_1kg_inr": 288051.0,
+      "gold_usd": 5123.7,
+      "silver_usd": 82.92
+    },
+    {
+      "date": "2026-03-06",
+      "gold_24k_inr": 179636.29,
+      "gold_22k_inr": 164666.6,
+      "gold_18k_inr": 134727.22,
+      "silver_1kg_inr": 291864.0,
+      "gold_usd": 5158.7,
+      "silver_usd": 83.82
+    },
+    {
+      "date": "2026-03-11",
+      "gold_24k_inr": 181089.75,
+      "gold_22k_inr": 165998.94,
+      "gold_18k_inr": 135817.31,
+      "silver_1kg_inr": 297434.0,
+      "gold_usd": 5179.1,
+      "silver_usd": 85.07
+    },
+    {
+      "date": "2026-03-16",
+      "gold_24k_inr": 175660.6,
+      "gold_22k_inr": 161022.22,
+      "gold_18k_inr": 131745.45,
+      "silver_1kg_inr": 281857.0,
+      "gold_usd": 5002.2,
+      "silver_usd": 80.26
+    },
+    {
+      "date": "2026-03-19",
+      "gold_24k_inr": 162930.25,
+      "gold_22k_inr": 149352.73,
+      "gold_18k_inr": 122197.69,
+      "silver_1kg_inr": 250821.0,
+      "gold_usd": 4605.7,
+      "silver_usd": 70.9
+    },
+    {
+      "date": "2026-03-24",
+      "gold_24k_inr": 155719.36,
+      "gold_22k_inr": 142742.75,
+      "gold_18k_inr": 116789.52,
+      "silver_1kg_inr": 245055.0,
+      "gold_usd": 4402.0,
+      "silver_usd": 69.27
+    },
+    {
+      "date": "2026-03-27",
+      "gold_24k_inr": 160737.28,
+      "gold_22k_inr": 147342.51,
+      "gold_18k_inr": 120552.96,
+      "silver_1kg_inr": 248825.0,
+      "gold_usd": 4492.5,
+      "silver_usd": 69.54
+    },
+    {
+      "date": "2026-04-01",
+      "gold_24k_inr": 170701.22,
+      "gold_22k_inr": 156476.12,
+      "gold_18k_inr": 128025.92,
+      "silver_1kg_inr": 269070.0,
+      "gold_usd": 4813.1,
+      "silver_usd": 75.87
+    },
+    {
+      "date": "2026-04-06",
+      "gold_24k_inr": 165235.13,
+      "gold_22k_inr": 151465.54,
+      "gold_18k_inr": 123926.35,
+      "silver_1kg_inr": 256284.0,
+      "gold_usd": 4684.7,
+      "silver_usd": 72.66
+    },
+    {
+      "date": "2026-04-09",
+      "gold_24k_inr": 168664.23,
+      "gold_22k_inr": 154608.88,
+      "gold_18k_inr": 126498.17,
+      "silver_1kg_inr": 267024.0,
+      "gold_usd": 4818.0,
+      "silver_usd": 76.28
+    },
+    {
+      "date": "2026-04-14",
+      "gold_24k_inr": 174704.51,
+      "gold_22k_inr": 160145.8,
+      "gold_18k_inr": 131028.38,
+      "silver_1kg_inr": 285973.0,
+      "gold_usd": 4850.1,
+      "silver_usd": 79.39
+    },
+    {
+      "date": "2026-04-17",
+      "gold_24k_inr": 172251.84,
+      "gold_22k_inr": 157897.52,
+      "gold_18k_inr": 129188.88,
+      "silver_1kg_inr": 288538.0,
+      "gold_usd": 4879.6,
+      "silver_usd": 81.74
+    },
+    {
+      "date": "2026-04-22",
+      "gold_24k_inr": 168819.47,
+      "gold_22k_inr": 154751.18,
+      "gold_18k_inr": 126614.6,
+      "silver_1kg_inr": 276664.0,
+      "gold_usd": 4753.0,
+      "silver_usd": 77.89
+    },
+    {
+      "date": "2026-04-27",
+      "gold_24k_inr": 167830.6,
+      "gold_22k_inr": 153844.72,
+      "gold_18k_inr": 125872.95,
+      "silver_1kg_inr": 268185.0,
+      "gold_usd": 4693.7,
+      "silver_usd": 75.0
+    },
+    {
+      "date": "2026-04-30",
+      "gold_24k_inr": 166708.88,
+      "gold_22k_inr": 152816.47,
+      "gold_18k_inr": 125031.66,
+      "silver_1kg_inr": 264791.0,
+      "gold_usd": 4629.6,
+      "silver_usd": 73.53
+    },
+    {
+      "date": "2026-05-05",
+      "gold_24k_inr": 165102.84,
+      "gold_22k_inr": 151344.27,
+      "gold_18k_inr": 123827.13,
+      "silver_1kg_inr": 264208.0,
+      "gold_usd": 4568.5,
+      "silver_usd": 73.11
+    },
+    {
+      "date": "2026-05-08",
+      "gold_24k_inr": 169158.44,
+      "gold_22k_inr": 155061.9,
+      "gold_18k_inr": 126868.83,
+      "silver_1kg_inr": 287473.0,
+      "gold_usd": 4730.7,
+      "silver_usd": 80.39
+    },
+    {
+      "date": "2026-05-13",
+      "gold_24k_inr": 170764.42,
+      "gold_22k_inr": 156534.05,
+      "gold_18k_inr": 128073.32,
+      "silver_1kg_inr": 322496.0,
+      "gold_usd": 4706.7,
+      "silver_usd": 88.89
+    },
+    {
+      "date": "2026-05-18",
+      "gold_24k_inr": 165952.67,
+      "gold_22k_inr": 152123.28,
+      "gold_18k_inr": 124464.5,
+      "silver_1kg_inr": 280616.0,
+      "gold_usd": 4558.0,
+      "silver_usd": 77.07
+    },
+    {
+      "date": "2026-05-21",
+      "gold_24k_inr": 166349.94,
+      "gold_22k_inr": 152487.44,
+      "gold_18k_inr": 124762.46,
+      "silver_1kg_inr": 279834.0,
+      "gold_usd": 4542.5,
+      "silver_usd": 76.41
+    },
+    {
+      "date": "2026-05-26",
+      "gold_24k_inr": 162699.13,
+      "gold_22k_inr": 149140.87,
+      "gold_18k_inr": 122024.35,
+      "silver_1kg_inr": 275743.0,
+      "gold_usd": 4502.3,
+      "silver_usd": 76.31
+    },
+    {
+      "date": "2026-05-29",
+      "gold_24k_inr": 167362.73,
+      "gold_22k_inr": 153415.84,
+      "gold_18k_inr": 125522.05,
+      "silver_1kg_inr": 275535.0,
+      "gold_usd": 4593.0,
+      "silver_usd": 75.62
+    },
+    {
+      "date": "2026-06-03",
+      "gold_24k_inr": 161437.17,
+      "gold_22k_inr": 147984.07,
+      "gold_18k_inr": 121077.88,
+      "silver_1kg_inr": 265548.0,
+      "gold_usd": 4466.9,
+      "silver_usd": 73.48
+    },
+    {
+      "date": "2026-06-05",
+      "gold_24k_inr": 158638.53,
+      "gold_22k_inr": 145418.65,
+      "gold_18k_inr": 118978.9,
+      "silver_1kg_inr": 250544.0,
+      "gold_usd": 4365.3,
+      "silver_usd": 68.94
+    },
+    {
+      "date": "2026-06-08",
+      "gold_24k_inr": 157178.97,
+      "gold_22k_inr": 144080.72,
+      "gold_18k_inr": 117884.23,
+      "silver_1kg_inr": 246481.0,
+      "gold_usd": 4363.4,
+      "silver_usd": 68.43
+    },
+    {
+      "date": "2026-06-11",
+      "gold_24k_inr": 149278.53,
+      "gold_22k_inr": 136838.65,
+      "gold_18k_inr": 111958.9,
+      "silver_1kg_inr": 231810.0,
+      "gold_usd": 4114.0,
+      "silver_usd": 63.88
+    },
+    {
+      "date": "2026-06-16",
+      "gold_24k_inr": 156510.17,
+      "gold_22k_inr": 143467.66,
+      "gold_18k_inr": 117382.63,
+      "silver_1kg_inr": 251238.0,
+      "gold_usd": 4354.4,
+      "silver_usd": 69.9
+    },
+    {
+      "date": "2026-06-19",
+      "gold_24k_inr": 151963.13,
+      "gold_22k_inr": 139299.54,
+      "gold_18k_inr": 113972.35,
+      "silver_1kg_inr": 237130.0,
+      "gold_usd": 4245.9,
+      "silver_usd": 66.25
+    },
+    {
+      "date": "2026-06-24",
+      "gold_24k_inr": 144760.49,
+      "gold_22k_inr": 132697.12,
+      "gold_18k_inr": 108570.37,
+      "silver_1kg_inr": 209630.0,
+      "gold_usd": 4008.8,
+      "silver_usd": 58.05
+    },
+    {
+      "date": "2026-06-29",
+      "gold_24k_inr": 144585.74,
+      "gold_22k_inr": 132536.93,
+      "gold_18k_inr": 108439.3,
+      "silver_1kg_inr": 208257.0,
+      "gold_usd": 4038.9,
+      "silver_usd": 58.17
+    },
+    {
+      "date": "2026-07-02",
+      "gold_24k_inr": 149347.78,
+      "gold_22k_inr": 136902.13,
+      "gold_18k_inr": 112010.84,
+      "silver_1kg_inr": 219524.0,
+      "gold_usd": 4125.7,
+      "silver_usd": 60.64
+    },
+    {
+      "date": "2026-07-07",
+      "gold_24k_inr": 150788.65,
+      "gold_22k_inr": 138222.93,
+      "gold_18k_inr": 113091.49,
+      "silver_1kg_inr": 220996.0,
+      "gold_usd": 4157.4,
+      "silver_usd": 60.93
+    },
+    {
+      "date": "2026-07-10",
+      "gold_24k_inr": 148870.78,
+      "gold_22k_inr": 136464.88,
+      "gold_18k_inr": 111653.08,
+      "silver_1kg_inr": 216443.0,
+      "gold_usd": 4113.7,
+      "silver_usd": 59.81
+    },
+    {
+      "date": "2026-07-15",
+      "gold_24k_inr": 148221.8,
+      "gold_22k_inr": 135869.98,
+      "gold_18k_inr": 111166.35,
+      "silver_1kg_inr": 208918.0,
+      "gold_usd": 4051.8,
+      "silver_usd": 57.11
+    },
+    {
+      "date": "2026-07-20",
+      "gold_24k_inr": 146694.45,
+      "gold_22k_inr": 134469.91,
+      "gold_18k_inr": 110020.84,
+      "silver_1kg_inr": 207489.0,
+      "gold_usd": 4015.9,
+      "silver_usd": 56.8
+    },
+    {
+      "date": "2026-07-23",
+      "gold_24k_inr": 148365.78,
+      "gold_22k_inr": 136001.96,
+      "gold_18k_inr": 111274.34,
+      "silver_1kg_inr": 211724.0,
+      "gold_usd": 4050.2,
+      "silver_usd": 57.8
+    },
+    {
+      "date": "2026-07-28",
+      "gold_24k_inr": 146744.81,
+      "gold_22k_inr": 134516.08,
+      "gold_18k_inr": 110058.61,
+      "silver_1kg_inr": 208183.0,
+      "gold_usd": 4038.7,
+      "silver_usd": 57.3
+    },
+    {
+      "date": "2026-07-31",
+      "gold_24k_inr": 149087.32,
+      "gold_22k_inr": 136663.38,
+      "gold_18k_inr": 111815.49,
+      "silver_1kg_inr": 209060.0,
+      "gold_usd": 4107.0,
+      "silver_usd": 57.59
+    },
+    {
+      "date": "2026-08-05",
+      "gold_24k_inr": 155322.42,
+      "gold_22k_inr": 142378.88,
+      "gold_18k_inr": 116491.82,
+      "silver_1kg_inr": 224040.0,
+      "gold_usd": 4305.2,
+      "silver_usd": 62.1
+    },
+    {
+      "date": "2026-08-10",
+      "gold_24k_inr": 159642.97,
+      "gold_22k_inr": 146339.39,
+      "gold_18k_inr": 119732.23,
+      "silver_1kg_inr": 235168.0,
+      "gold_usd": 4419.7,
+      "silver_usd": 65.11
+    },
+    {
+      "date": "2026-08-13",
+      "gold_24k_inr": 159892.97,
+      "gold_22k_inr": 146568.56,
+      "gold_18k_inr": 119919.73,
+      "silver_1kg_inr": 234656.0,
+      "gold_usd": 4420.4,
+      "silver_usd": 64.87
+    },
+    {
+      "date": "2026-08-18",
+      "gold_24k_inr": 160486.85,
+      "gold_22k_inr": 147112.95,
+      "gold_18k_inr": 120365.14,
+      "silver_1kg_inr": 232133.0,
+      "gold_usd": 4420.6,
+      "silver_usd": 63.94
+    },
+    {
+      "date": "2026-08-21",
+      "gold_24k_inr": 170064.66,
+      "gold_22k_inr": 155892.61,
+      "gold_18k_inr": 127548.5,
+      "silver_1kg_inr": 252397.0,
+      "gold_usd": 4680.6,
+      "silver_usd": 69.47
+    },
+    {
+      "date": "2026-08-24",
+      "gold_24k_inr": 170561.45,
+      "gold_22k_inr": 156348.0,
+      "gold_18k_inr": 127921.09,
+      "silver_1kg_inr": 248850.0,
+      "gold_usd": 4697.8,
+      "silver_usd": 68.54
+    },
+    {
+      "date": "2026-08-26",
+      "gold_24k_inr": 165142.85,
+      "gold_22k_inr": 151380.95,
+      "gold_18k_inr": 123857.14,
+      "silver_1kg_inr": 241292.0,
+      "gold_usd": 4653.3,
+      "silver_usd": 67.99
+    },
+    {
+      "date": "2026-08-31",
+      "gold_24k_inr": 162164.27,
+      "gold_22k_inr": 148650.58,
+      "gold_18k_inr": 121623.2,
+      "silver_1kg_inr": 239622.0,
+      "gold_usd": 4481.5,
+      "silver_usd": 66.22
+    },
+    {
+      "date": "2026-09-03",
+      "gold_24k_inr": 162740.12,
+      "gold_22k_inr": 149178.44,
+      "gold_18k_inr": 122055.09,
+      "silver_1kg_inr": 240076.0,
+      "gold_usd": 4539.9,
+      "silver_usd": 66.97
+    },
+    {
+      "date": "2026-09-08",
+      "gold_24k_inr": 159130.26,
+      "gold_22k_inr": 145869.4,
+      "gold_18k_inr": 119347.7,
+      "silver_1kg_inr": 237663.0,
+      "gold_usd": 4439.0,
+      "silver_usd": 66.3
+    },
+    {
+      "date": "2026-09-11",
+      "gold_24k_inr": 160062.76,
+      "gold_22k_inr": 146724.2,
+      "gold_18k_inr": 120047.07,
+      "silver_1kg_inr": 234360.0,
+      "gold_usd": 4408.9,
+      "silver_usd": 64.55
+    },
+    {
+      "date": "2026-09-16",
+      "gold_24k_inr": 159782.2,
+      "gold_22k_inr": 146467.02,
+      "gold_18k_inr": 119836.65,
+      "silver_1kg_inr": 234121.0,
+      "gold_usd": 4387.5,
+      "silver_usd": 64.29
+    },
+    {
+      "date": "2026-09-21",
+      "gold_24k_inr": 159685.02,
+      "gold_22k_inr": 146377.94,
+      "gold_18k_inr": 119763.76,
+      "silver_1kg_inr": 239770.0,
+      "gold_usd": 4383.9,
+      "silver_usd": 65.82
+    },
+    {
+      "date": "2026-09-24",
+      "gold_24k_inr": 156112.75,
+      "gold_22k_inr": 143103.35,
+      "gold_18k_inr": 117084.56,
+      "silver_1kg_inr": 230490.0,
+      "gold_usd": 4298.0,
+      "silver_usd": 63.46
+    },
+    {
+      "date": "2026-09-25",
+      "gold_24k_inr": 157644.12,
+      "gold_22k_inr": 144507.11,
+      "gold_18k_inr": 118233.09,
+      "silver_1kg_inr": 234376.0,
+      "gold_usd": 4321.2,
+      "silver_usd": 64.25
+    },
+    {
+      "date": "2026-09-29",
+      "gold_24k_inr": 152197.03,
+      "gold_22k_inr": 139513.94,
+      "gold_18k_inr": 114147.77,
+      "silver_1kg_inr": 220913.0,
+      "gold_usd": 4179.7,
+      "silver_usd": 60.67
+    },
+    {
+      "date": "2026-10-02",
+      "gold_24k_inr": 151947.46,
+      "gold_22k_inr": 139285.17,
+      "gold_18k_inr": 113960.6,
+      "silver_1kg_inr": 218950.0,
+      "gold_usd": 4162.3,
+      "silver_usd": 59.98
+    },
+    {
+      "date": "2026-10-07",
+      "gold_24k_inr": 151387.67,
+      "gold_22k_inr": 138772.03,
+      "gold_18k_inr": 113540.75,
+      "silver_1kg_inr": 218996.0,
+      "gold_usd": 4140.7,
+      "silver_usd": 59.9
+    },
+    {
+      "date": "2026-10-12",
+      "gold_24k_inr": 153855.78,
+      "gold_22k_inr": 141034.46,
+      "gold_18k_inr": 115391.84,
+      "silver_1kg_inr": 220805.0,
+      "gold_usd": 4190.6,
+      "silver_usd": 60.14
+    },
+    {
+      "date": "2026-10-15",
+      "gold_24k_inr": 150533.88,
+      "gold_22k_inr": 137989.39,
+      "gold_18k_inr": 112900.41,
+      "silver_1kg_inr": 205172.0,
+      "gold_usd": 4170.1,
+      "silver_usd": 56.84
+    },
+    {
+      "date": "2026-10-20",
+      "gold_24k_inr": 149293.34,
+      "gold_22k_inr": 136852.23,
+      "gold_18k_inr": 111970.0,
+      "silver_1kg_inr": 207964.0,
+      "gold_usd": 4142.6,
+      "silver_usd": 57.71
+    },
+    {
+      "date": "2026-10-23",
+      "gold_24k_inr": 144009.7,
+      "gold_22k_inr": 132008.89,
+      "gold_18k_inr": 108007.28,
+      "silver_1kg_inr": 192991.0,
+      "gold_usd": 4007.9,
+      "silver_usd": 53.71
+    },
+    {
+      "date": "2026-10-28",
+      "gold_24k_inr": 146296.97,
+      "gold_22k_inr": 134105.56,
+      "gold_18k_inr": 109722.73,
+      "silver_1kg_inr": 193025.0,
+      "gold_usd": 4051.6,
+      "silver_usd": 53.46
+    },
+    {
+      "date": "2026-11-02",
+      "gold_24k_inr": 142925.23,
+      "gold_22k_inr": 131014.79,
+      "gold_18k_inr": 107193.92,
+      "silver_1kg_inr": 182617.0,
+      "gold_usd": 3969.6,
+      "silver_usd": 50.72
+    },
+    {
+      "date": "2026-11-05",
+      "gold_24k_inr": 147498.35,
+      "gold_22k_inr": 135206.82,
+      "gold_18k_inr": 110623.76,
+      "silver_1kg_inr": 187293.0,
+      "gold_usd": 4113.5,
+      "silver_usd": 52.23
+    },
+    {
+      "date": "2026-11-10",
+      "gold_24k_inr": 143642.07,
+      "gold_22k_inr": 131671.9,
+      "gold_18k_inr": 107731.55,
+      "silver_1kg_inr": 182131.0,
+      "gold_usd": 4030.2,
+      "silver_usd": 51.1
+    },
+    {
+      "date": "2026-11-13",
+      "gold_24k_inr": 138641.54,
+      "gold_22k_inr": 127088.08,
+      "gold_18k_inr": 103981.16,
+      "silver_1kg_inr": 174915.0,
+      "gold_usd": 3886.3,
+      "silver_usd": 49.03
+    },
+    {
+      "date": "2026-11-18",
+      "gold_24k_inr": 132696.31,
+      "gold_22k_inr": 121638.28,
+      "gold_18k_inr": 99522.23,
+      "silver_1kg_inr": 159577.0,
+      "gold_usd": 3741.9,
+      "silver_usd": 45.0
+    },
+    {
+      "date": "2026-11-20",
+      "gold_24k_inr": 124424.58,
+      "gold_22k_inr": 114055.86,
+      "gold_18k_inr": 93318.44,
+      "silver_1kg_inr": 145240.0,
+      "gold_usd": 3515.4,
+      "silver_usd": 41.03
+    },
+    {
+      "date": "2026-11-23",
+      "gold_24k_inr": 128376.54,
+      "gold_22k_inr": 117678.5,
+      "gold_18k_inr": 96282.4,
+      "silver_1kg_inr": 151697.0,
+      "gold_usd": 3651.4,
+      "silver_usd": 43.15
+    },
+    {
+      "date": "2026-11-26",
+      "gold_24k_inr": 123728.22,
+      "gold_22k_inr": 113417.54,
+      "gold_18k_inr": 92796.16,
+      "silver_1kg_inr": 140154.0,
+      "gold_usd": 3535.8,
+      "silver_usd": 40.05
+    },
+    {
+      "date": "2026-12-01",
+      "gold_24k_inr": 126987.7,
+      "gold_22k_inr": 116405.39,
+      "gold_18k_inr": 95240.78,
+      "silver_1kg_inr": 149814.0,
+      "gold_usd": 3627.7,
+      "silver_usd": 42.8
+    },
+    {
+      "date": "2026-12-03",
+      "gold_24k_inr": 133025.58,
+      "gold_22k_inr": 121940.11,
+      "gold_18k_inr": 99769.18,
+      "silver_1kg_inr": 162013.0,
+      "gold_usd": 3770.9,
+      "silver_usd": 45.93
+    },
+    {
+      "date": "2026-12-04",
+      "gold_24k_inr": 129726.18,
+      "gold_22k_inr": 118915.66,
+      "gold_18k_inr": 97294.64,
+      "silver_1kg_inr": 154363.0,
+      "gold_usd": 3678.0,
+      "silver_usd": 43.76
+    }
+  ]
+}

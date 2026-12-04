@@ -57,6 +57,10 @@ jobs:
         run: |
           python ml_pipeline/data_engineering/eda_profiler.py
 
+      - name: Generate Full-Year 2026 Supercycle & Recent Extremes Telemetry
+        run: |
+          python ml_pipeline/data_engineering/yearly_2026_cycles.py
+
       - name: Execute Multi-Model Walk-Forward ML Benchmark
         run: |
           python ml_pipeline/trend_signal/advanced_ml_benchmark.py

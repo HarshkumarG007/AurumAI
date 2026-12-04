@@ -97,9 +97,9 @@ export default function JournalManuscript({ onClose, isModal = false }: JournalM
                 By <strong>Harsh Kumar Gupta</strong>, Lead AI/ML Engineer &amp; System Architect
               </span>
               <span className="meta-sep">•</span>
-              <span className="manuscript-date">Autumn 2026 Edition</span>
+              <span className="manuscript-date">December 2026 Edition (Release v3.1)</span>
               <span className="meta-sep">•</span>
-              <span className="manuscript-tag">15 Chapters • 782 Trading Days Analyzed</span>
+              <span className="manuscript-tag">16 Chapters • 24K/22K/18K &amp; 2026 Cycles</span>
             </div>
           </div>
         </header>
@@ -171,6 +171,13 @@ export default function JournalManuscript({ onClose, isModal = false }: JournalM
               onClick={() => scrollToSection("security")}
             >
               VII. Red Team
+            </button>
+            <button
+              type="button"
+              className={`toc-pill ${activeChapter === "supercycle" ? "active" : ""}`}
+              onClick={() => scrollToSection("supercycle")}
+            >
+              VIII. 2026 Supercycle
             </button>
             <button
               type="button"
@@ -503,6 +510,28 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
 
           <div className="flourish-break">❦ ❦ ❦</div>
 
+          {/* Chapter VIII */}
+          <section id="supercycle" className="manuscript-section">
+            <h2 className="chapter-heading">
+              <span className="chapter-num">Chapter VIII</span>
+              The 2026 Bullion Supercycle: Parabolic Peaks, Liquidation Drops &amp; Empirical Vindication
+            </h2>
+            <p className="drop-cap">
+              History tested our conservative architecture with extreme brutality across all 241 trading sessions of 2026. On January 29, 2026, landed 24K Gold rocketed to a closing peak of <strong>₹1,85,709.64 per 10g</strong> (touching an intraday zenith of <strong>₹1,95,060.78</strong> at $5,586.20/oz), while 999 Fine Silver surged to <strong>₹4,23,559 per kg</strong> intraday ($121.30/oz). Within 24 hours—on January 30, 2026—a CME margin hike triggered the sharpest single-day deleveraging shock in modern memory: Gold plunged <strong>-11.03%</strong> and Silver collapsed <strong>-31.54%</strong> in one session.
+            </p>
+            <p>
+              Even after May 13, 2026 reaffirmed India&apos;s 15% import duty and 3% GST structure, repeated macro shocks struck hard: June 10 (-3.90%), September 28 (-3.91%), and the October–November margin washout that carved 2026&apos;s lower-most floor at <strong>₹1,23,728.22 close</strong> (<strong>₹1,20,597.38 intraday</strong> on Nov 25; 18K Gold at <strong>₹92,796.17</strong> close / <strong>₹90,448.04</strong> intraday vs its Jan 29 ₹1,46,295.58 apex)—a brutal <strong>-33.38%</strong> close drawdown (-64.92% for Silver down to ₹1,40,154/kg). Most recently, after staging a sharp rebound to <strong>₹1,33,025.58 (+2.99%)</strong> on December 3, gold suffered a December 4 &ldquo;Black Friday&rdquo; pullback of <strong>-2.48%</strong> (Silver <strong>-4.72%</strong> to ₹1,54,363/kg) as the RBI hiked its repo rate 50 bps to 6.0% alongside DXY strength above 105, bringing live Dec 4 quotes to <strong>₹1,29,814.36/10g</strong> (24K), <strong>₹1,18,996.50</strong> (22K), and <strong>₹97,360.77</strong> (18K).
+            </p>
+            <div className="parchment-box">
+              <h4 className="box-title">Dec 4, 2026 Re-Evaluation Proof (v3.1)</h4>
+              <p>
+                Re-running our entire multi-asset pipeline through December 4, 2026 (781 trading days, ADF Log Returns $t = -25.692$, Excess Kurtosis $5.07$) confirmed every invariant: Random Forest best candidate accuracy scored <strong>43.88%</strong> against the <strong>56.12%</strong> naive baseline (<strong>-12.24% edge</strong>), while untouched holdout testing yielded <strong>47.62%</strong> vs <strong>60.71%</strong> baseline and a devastating <strong>-8.18 Physical Sharpe Ratio</strong>. RULE-016 held the line when retail hype was loudest.
+              </p>
+            </div>
+          </section>
+
+          <div className="flourish-break">❦ ❦ ❦</div>
+
           {/* Epilogue & Author Profile */}
           <section id="author" className="manuscript-section author-epilogue-section">
             <h2 className="chapter-heading">
@@ -524,7 +553,7 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
                 <div className="author-details">
                   <h3 className="author-name">Harsh Kumar Gupta</h3>
                   <p className="author-title">Lead AI/ML Engineer &amp; System Architect</p>
-                  <p className="author-location">India • Autumn 2026</p>
+                  <p className="author-location">India • December 2026 (v3.0)</p>
                 </div>
               </div>
               <p className="author-bio">

@@ -27,8 +27,11 @@
    - [Phase 11: Red Team Privacy & Security Audit](#phase-11-red-team-privacy--security-audit)
    - [Phase 12: Daily Morning Digest & Vercel Cron Integration](#phase-12-daily-morning-digest--vercel-cron-integration)
    - [Phase 13: CI/CD Pipeline Resilience & FFmpeg Runner Integration](#phase-13-cicd-pipeline-resilience--ffmpeg-runner-integration)
+   - [Phase 14: Vintage Manuscript Monograph & Interactive Journal Modal](#phase-14-vintage-manuscript-monograph--interactive-journal-modal)
+   - [Phase 15: 2026 Bullion Supercycle Observatory & 18K Jewelry Gold (Release v3.1)](#phase-15-2026-bullion-supercycle-observatory--18k-jewelry-gold-release-v31)
+   - [2026 Bullion Supercycle: Full-Year Rises, Drops, Peaks & Troughs](#feature-5-2026-bullion-supercycle-observatory-peaks-troughs--recent-risesdrops)
 6. [The 30 Numbered Engineering Rules](#6-the-30-numbered-engineering-rules)
-7. [Local Development, Testing & Verification Guide (48/48 Tests Passing)](#7-local-development-testing--verification-guide)
+7. [Local Development, Testing & Verification Guide (50/50 Tests Passing)](#7-local-development-testing--verification-guide-5050-tests-passing)
 8. [Repository Structure](#8-repository-structure)
 9. [License, Attribution & Developer Network](#9-license-attribution--developer-network)
 
@@ -235,7 +238,7 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 #### Feature 1: Live Bullion Tickers & Moving Average Benchmark Tags
 ![Web Command Center Desktop Hero](docs/screenshots/web_command_center_hero.png)
 
-1. **Live Bullion Quotes:** Displays live Indian landed retail prices for **24K Fine Gold** (99.9% pure), **22K Standard Gold** (91.6% jewelry grade / 916 hallmarked), and **999 Fine Silver** (per 10g and per 1kg).
+1. **Live Bullion Quotes:** Displays live Indian landed retail prices across 4 responsive asset cards: **24K Fine Gold** (99.9% pure), **22K Standard Gold** (91.6% / 916 hallmarked), **18K Jewelry Gold** (75.0% / 750 hallmarked), and **999 Fine Silver** (per 10g and per 1kg).
 2. **Deterministic Landed Formula:** Prices incorporate international COMEX/LBMA spot prices, live USD/INR exchange rates, **15% Indian Customs Import Duty**, and **3% Physical Bullion GST** ($1.18\times$ statutory multiplier).
 3. **Moving Average Benchmark Meters:**
    - **7-Day MA:** Short-term weekly pricing baseline.
@@ -271,12 +274,12 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 1. **RULE-016 Gating Invariant Active Banner:**
    - Clearly alerts users that Aurum AI strictly forbids deploying price prediction models that fail to demonstrate an out-of-sample edge $> 3.0\%$ over baseline.
 2. **Multi-Model Benchmark Selector:**
-   - Toggle between **1. Naive Majority Baseline (59.86%)**, **2. Regularized Logistic L2 (50.34%)**, **3. Random Forest (47.96%)**, and **4. HistGradientBoosting (49.32%)**.
+   - Toggle between **1. Naive Majority Baseline (56.12%)**, **2. Regularized Logistic L2 (38.44%)**, **3. Random Forest (43.88%)**, and **4. HistGradientBoosting (40.48%)** (best candidate edge: **-12.24%**, fail gating; untouched holdout: **47.62%** vs **60.71%** naive with **-8.18** physical Sharpe).
    - Displays Out-of-Sample Accuracy, Precision, Recall, Brier Score Loss, Worst-Fold Drawdown, and Empirical Edge vs. Baseline.
 3. **Augmented Dickey-Fuller (ADF) Stationarity Diagnostics Table:**
-   - Demonstrates econometric time-series properties: Raw gold landed prices contain a unit root ($t = -1.157, p > 0.10$, Non-Stationary $I(1)$), while Daily Log Returns are stationary ($t = -25.696, p < 0.001$, Stationary $I(0)$).
+   - Demonstrates econometric time-series properties through Dec 4, 2026: Raw gold landed prices contain a unit root ($t = -1.593, p > 0.10$, Non-Stationary $I(1)$), while Daily Log Returns are stationary ($t = -25.692, p < 0.001$, Stationary $I(0)$).
 4. **Cross-Asset EDA Insights & Kurtosis:**
-   - Documents cross-asset correlations (Silver +0.84, DXY -0.58, USD/INR +0.62) and highlights the **fat-tailed risk profile** (kurtosis of 6.29).
+   - Documents cross-asset 5-day directional drivers and highlights the **fat-tailed risk profile** (excess kurtosis of **5.07**, negative skewness **-0.958**).
 
 ---
 
@@ -293,6 +296,53 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 4. **Web Conversation Sandbox:**
    - Test conversational queries like *"Aaj sone ka rate?"* or test safety guardrails with directive prompts like *"Should I buy today?"*.
    - Confirms that the model never gives purchase advice and always appends the mandatory statutory disclaimer.
+
+---
+
+#### Feature 5: 2026 Bullion Supercycle Observatory (Peaks, Troughs & Recent Rises/Drops)
+
+Generated deterministically by [`ml_pipeline/data_engineering/yearly_2026_cycles.py`](./ml_pipeline/data_engineering/yearly_2026_cycles.py) across **241 trading sessions** (`2026-01-02` to `2026-12-04`) and rendered in `#market-2026` (`Market2026Observatory.tsx`), this module tracks both full-year extremes and recent November–December swings:
+
+##### Full-Year 2026 Extreme Peaks & Lower-Most Troughs (INR Landed, 15% Duty + 3% GST)
+
+| Metric | 24K Gold (per 10g) | 22K Gold (per 10g) | 18K Gold (per 10g) | 999 Silver (per 1 kg) | Global COMEX / Date |
+|---|---|---|---|---|---|
+| **2026 Top-Most Peak (Intraday)** | **₹1,95,060.78** | ₹1,78,805.71 | **₹1,46,295.58** | **₹4,23,559.00** | Gold `$5,586.20/oz`, Silver `$121.30/oz` (**Jan 29, 2026**) |
+| **2026 Top-Most Peak (Close)** | **₹1,85,709.64** | ₹1,70,233.84 | **₹1,39,282.23** | **₹3,99,483.00** | Gold `$5,318.40` (**Jan 29**); Silver `$115.08` (**Jan 26**) |
+| **2026 Lower-Most Trough (Intraday)** | **₹1,20,597.38** | ₹1,10,547.60 | **₹90,448.04** | **₹1,41,019.00** | Gold `$3,425.20/oz`, Silver `$40.05/oz` (**Nov 25, 2026**) |
+| **2026 Lower-Most Trough (Close)** | **₹1,23,728.22** | ₹1,13,417.54 | **₹92,796.17** | **₹1,40,154.00** | Gold `$3,535.80/oz` (**Nov 26**; active session `$3,515.40` Nov 20) |
+| **Peak-to-Trough Drawdown** | **-33.38%** close (**-38.68%** intraday) | **-33.38%** | **-33.38%** | **-64.92%** close (**-66.98%** intraday) | Post-January leverage & autumn washout |
+| **Current Standing (Dec 4, 2026)** | **₹1,29,726.18** close (`₹1,29,814.36` live) | **₹1,18,915.66** (`₹1,18,996.50` live) | **₹97,294.64** (`₹97,360.77` live) | **₹1,54,363.00** (`₹1,546.27/10g` live) | `-12.25%` Gold YTD / `-35.37%` Silver YTD; `+4.85%` / `+10.14%` above Nov floor |
+
+##### Most Recent Rises & Drops (Late Nov – Dec 4, 2026) & Top 2026 Single-Day Shocks
+
+| Date | 24K Gold (10g) | 22K Gold (10g) | 18K Gold (10g) | Gold 1D Move | Silver 1 kg Close | Silver 1D Move | Key Macro Driver |
+|---|---|---|---|---|---|---|---|
+| **2026-12-04** | **₹1,29,726.18** (`₹1,29,814.36` live) | ₹1,18,915.66 | ₹97,294.64 (`₹97,360.77` live) | **-2.48%** | **₹1,54,363.00** | **-4.72%** | "Black Friday" pullback: RBI 50 bps repo hike to 6.0%, DXY > 105, US Fed 25 bps hike repricing |
+| **2026-12-03** | **₹1,33,025.58** | ₹1,21,940.11 | ₹99,769.18 | **+2.99%** | **₹1,62,013.00** | **+4.34%** | Pre-policy technical short-covering rally |
+| **2026-12-02** | ₹1,29,158.18 | ₹1,18,395.00 | ₹96,868.64 | **+1.71%** | ₹1,55,281.00 | **+3.65%** | Safe-haven bounce off early-December dip |
+| **2026-12-01** | ₹1,26,987.70 | ₹1,16,405.39 | ₹95,240.78 | **-1.80%** | ₹1,49,814.00 | **-1.05%** | Month-open profit taking & dollar firmness |
+| **2026-11-27** | ₹1,27,653.63 | ₹1,17,015.83 | ₹95,740.22 | **+3.17%** | ₹1,51,402.00 | **+8.03%** | Sharp relief rebound off 2026 close troughs |
+| **2026-11-20** | ₹1,24,424.58 | ₹1,14,055.87 | ₹93,318.44 | **-4.79%** | ₹1,43,667.00 | **-7.58%** | Heavy November margin liquidation wave |
+| **2026-03-25** *(Top Rise)* | — | — | — | **+4.59%** | — | — | Single-largest 2026 Gold 1-day rebound (vs. Silver **+13.95%** on Jan 26) |
+| **2026-01-30** *(Top Drop)* | — | — | — | **-11.03%** | — | **-31.54%** | Historic CME margin hike liquidation day |
+
+##### Full 12-Month 2026 Trajectory Ledger (241 Sessions)
+
+| Month | 24K Gold Close | 22K Gold Close | 18K Gold Close | Gold MoM % | Silver 1 kg Close | Silver MoM % | Dominant 2026 Regime |
+|---|---|---|---|---|---|---|---|
+| **Jan 2026** | ₹1,65,224.89 | ₹1,51,456.15 | ₹1,23,918.67 | **+11.76%** | ₹2,72,607 | **+14.13%** | Parabolic ATH ($5,586 intraday) & Jan 30 crash |
+| **Feb 2026** | ₹1,81,190.46 | ₹1,66,091.26 | ₹1,35,892.85 | **+9.66%** | ₹3,19,996 | **+17.38%** | Secondary recovery surge |
+| **Mar 2026** | ₹1,66,368.42 | ₹1,52,504.39 | ₹1,24,776.32 | **-8.18%** | ₹2,67,365 | **-16.45%** | Yield shock retreat |
+| **Apr 2026** | ₹1,66,708.88 | ₹1,52,816.47 | ₹1,25,031.66 | **+0.20%** | ₹2,64,791 | **-0.96%** | Choppy consolidation |
+| **May 2026** | ₹1,67,362.73 | ₹1,53,415.84 | ₹1,25,522.05 | **+0.39%** | ₹2,75,535 | **+4.06%** | May 13 15%+3% customs duty reaffirmation |
+| **Jun 2026** | ₹1,45,230.54 | ₹1,33,128.00 | ₹1,08,922.90 | **-13.22%** | ₹2,13,888 | **-22.37%** | NFP summer selloff |
+| **Jul 2026** | ₹1,49,087.32 | ₹1,36,663.38 | ₹1,11,815.49 | **+2.66%** | ₹2,09,060 | **-2.26%** | Summer base & FX support |
+| **Aug 2026** | ₹1,62,164.27 | ₹1,48,650.58 | ₹1,21,623.20 | **+8.77%** | ₹2,39,622 | **+14.62%** | Late-summer relief rally |
+| **Sep 2026** | ₹1,52,561.68 | ₹1,39,848.21 | ₹1,14,421.26 | **-5.92%** | ₹2,18,995 | **-8.61%** | Higher-for-longer breakdown |
+| **Oct 2026** | ₹1,40,745.62 | ₹1,29,016.82 | ₹1,05,559.21 | **-7.75%** | ₹1,77,234 | **-19.07%** | Psychological floor breach |
+| **Nov 2026** | ₹1,29,320.91 | ₹1,18,544.17 | ₹96,990.68 | **-8.12%** | ₹1,51,405 | **-14.57%** | 2026 trough & margin flush (₹1,20,597 Nov 25 low) |
+| **Dec 2026 (to Dec 4)** | ₹1,29,726.18 | ₹1,18,915.66 | ₹97,294.64 | **+0.31%** | ₹1,54,363 | **+1.95%** | Dec 3 rebound & Dec 4 Black Friday dip |
 
 ---
 
@@ -1275,7 +1325,23 @@ flowchart TD
 
 #### 4. Acceptance Criteria Verification
 - Full CI evaluation runs cleanly on GitHub Actions across Python 3.13, Node.js 20, Next.js build, and test suites.
-- Total test coverage: **48/48 tests passing (100% green)**.
+- Total test coverage updated cleanly in Release v3.0 with full-year 2026 cycle validation.
+
+---
+
+### Phase 14: Vintage Manuscript Monograph & Interactive Journal Modal
+
+- Authored [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) and built [`app/components/JournalManuscript.tsx`](./app/components/JournalManuscript.tsx) + [`app/journal/page.tsx`](./app/journal/page.tsx) with burned-edge parchment animations, calligraphic drop caps, crimson wax seal, and ultra-deep blurred modal overlay in `app/page.tsx`.
+- Added animated obsidian-gold footer attribution (`CC AurumAI 2026 All Rights Reserved • Crafted with ❤️ by Harsh Kumar Gupta, AI/ML Engineer`).
+
+---
+
+### Phase 15: 2026 Bullion Supercycle Observatory & 18K Jewelry Gold (Release v3.1)
+
+- Built [`ml_pipeline/data_engineering/yearly_2026_cycles.py`](./ml_pipeline/data_engineering/yearly_2026_cycles.py) computing all **241 sessions** of 2026 (`2026-01-02` to `2026-12-04`) across 24K, 22K, 18K Gold, and Silver into `ml_pipeline/data/yearly_2026_cycles.json`.
+- Built responsive [`app/components/Market2026Observatory.tsx`](./app/components/Market2026Observatory.tsx) with peak/trough KPI cards, 4-metal full-year SVG chart (`24K`, `22K`, `18K`, `Silver 1kg`), Recent Nov–Dec Rises/Drops & Catalysts tab, Top 5 Single-Day Shocks tab, and Full 12-Month 2026 Ledger tab.
+- Added full **18K Jewelry Gold (`gold_18k`, 75.0% / 750 hallmarked)** across `ml_pipeline/fetch.py`, `database/schema.sql`, `database/migrations/20261204_add_gold_18k.sql`, Gemini function schemas & canned fallbacks, `/api/market/live`, `/api/alerts/create`, `/api/cron/daily-digest`, the 4-card top grid, affordability calculator, and arbitrage waterfall.
+- Refreshed all live Supabase prices (`cache.json` + DB rows for Dec 4, 2026), fixed trailing `NaN` rows in `ml_pipeline/evaluate_real_holdout.py` (`47.62%` holdout accuracy vs `60.71%` baseline; `-8.18` physical Sharpe), and upgraded `edge-tts>=7.4.2` to eliminate Bing ReadAloud HTTP 403 DRM failures.
 
 ---
 
@@ -1316,7 +1382,7 @@ flowchart TD
 
 ---
 
-## 7. Local Development, Testing & Verification Guide (48/48 Tests Passing)
+## 7. Local Development, Testing & Verification Guide (50/50 Tests Passing)
 
 ### 1. Prerequisites
 - **Node.js:** v20.x or v22.x
@@ -1344,10 +1410,10 @@ Fill in the configuration parameters:
 - `GEMINI_API_KEY`: From Google AI Studio
 - `CRON_SECRET`: Shared secret for internal cron triggers
 
-### 4. Running Verification Test Suites (48/48 Passing - 100%)
+### 4. Running Verification Test Suites (50/50 Passing - 100%)
 
 ```bash
-# 1. Run all Python unit and integration tests (18 tests)
+# 1. Run all Python unit and integration tests (19 tests)
 python -m pytest tests/ -v
 
 # 2. Run all TypeScript integration, threat model & red team tests (30 tests)
@@ -1377,19 +1443,19 @@ Daily Digest & Retention Policy          tests/test_daily_digest.mjs            
 Timing Attack, DoS & IDOR Defense        tests/test_red_team_audit.mjs         12 / 12 PASSED
 Threat Model Attack Mitigations          tests/test_phase7_threat_model.mjs     5 / 5  PASSED
 Telegram Webhook & Secret Auth           tests/test_phase2_webhook.mjs          5 / 5  PASSED
-Tool Calling & Non-Directive Persona     tests/test_phase3_tools.mjs            6 / 6  PASSED
+Tool Calling & Non-Directive Persona     tests/test_phase3_tools.mjs            7 / 7  PASSED
 --------------------------------------------------------------------------------
-SUBTOTAL TYPESCRIPT (NODE/TSX):                                                30 / 30 PASSED
+SUBTOTAL TYPESCRIPT (NODE/TSX):                                                31 / 31 PASSED
 
-Data Engineering & ML Invariants         tests/test_data_engineering_and_ml.py  4 / 4  PASSED
+Data Engineering & ML Invariants         tests/test_data_engineering_and_ml.py  5 / 5  PASSED
 Price Ingestion & Landed Tax Formulas    tests/test_phase1_ingestion.py         6 / 6  PASSED
 Edge-TTS & Opus Audio Synthesis          tests/test_phase4_voice.py             2 / 2  PASSED
 Alert State Machine & 48h Suppression    tests/test_phase5_alerts.py            3 / 3  PASSED
 Walk-Forward Gating Verification         tests/test_phase6_gating.py            3 / 3  PASSED
 --------------------------------------------------------------------------------
-SUBTOTAL PYTHON (PYTEST):                                                      18 / 18 PASSED
+SUBTOTAL PYTHON (PYTEST):                                                      19 / 19 PASSED
 ================================================================================
-TOTAL VERIFIED AUTOMATED TEST SUITE:                                           48 / 48 PASSED (100%)
+TOTAL VERIFIED AUTOMATED TEST SUITE:                                           50 / 50 PASSED (100%)
 ================================================================================
 ```
 
@@ -1436,14 +1502,17 @@ aurum-ai/
 │   │           ├── handler.ts             # Webhook update dispatcher & user enrollment
 │   │           └── route.ts               # Secret-verified async Telegram webhook
 │   ├── components/
-│   │   └── JournalManuscript.tsx          # Vintage burned-edge manuscript component with quill & ink styling
+│   │   ├── JournalManuscript.tsx          # Vintage burned-edge manuscript component with quill & ink styling
+│   │   └── Market2026Observatory.tsx      # 2026 bullion supercycle, peaks/troughs & recent moves observatory
 │   ├── journal/
 │   │   └── page.tsx                       # Dedicated standalone journal monograph page (/journal)
 │   ├── globals.css                        # Obsidian-Gold design system, shimmering animations & vintage parchment styles
 │   ├── layout.tsx                         # Root layout with SEO and OpenGraph metadata
-│   └── page.tsx                           # Command center dashboard with interactive vintage pop-up & animated footer
+│   └── page.tsx                           # Command center dashboard with 2026 observatory, vintage pop-up & footer
 ├── database/
-│   └── schema.sql                         # PostgreSQL schema with constraints & defaults
+│   ├── migrations/
+│   │   └── 20261204_add_gold_18k.sql      # Idempotent CHECK constraint migration adding gold_18k
+│   └── schema.sql                         # PostgreSQL schema supporting 24K/22K/18K Gold & Silver
 ├── docs/
 │   └── screenshots/
 │       ├── telegram_voice_start.jpg       # Telegram /start and native voice waveform (Exif scrubbed)
@@ -1455,9 +1524,10 @@ aurum-ai/
 │       └── web_alerts_sandbox.png         # Alert console, arbitrage breakdown & sandbox
 ├── ml_pipeline/
 │   ├── data_engineering/
-│   │   ├── multi_asset_miner.py           # 5-asset data miner (782 trading days)
-│   │   ├── feature_engineer.py            # 38-factor quantitative matrix generator
-│   │   └── eda_profiler.py                # Econometric stationarity and kurtosis profiler
+│   │   ├── multi_asset_miner.py           # 5-asset data miner (781 trading days through Dec 2026)
+│   │   ├── feature_engineer.py            # 38-factor quantitative matrix generator (581 aligned rows)
+│   │   ├── eda_profiler.py                # Econometric stationarity and kurtosis profiler
+│   │   └── yearly_2026_cycles.py          # Full-year 2026 cycles, peaks/troughs & recent movers engine
 │   ├── trend_signal/
 │   │   ├── advanced_ml_benchmark.py       # 4-model walk-forward benchmark
 │   │   └── backtest.py                    # Foundational walk-forward validator
@@ -1498,7 +1568,7 @@ aurum-ai/
 ├── rules.md                               # System invariants & operating guidelines
 ├── PRD.md                                 # Product requirements document & cultural Hindi persona
 ├── design.md                              # Obsidian-Gold design system & responsive tokens
-├── task.md                                # Master 13-phase backlog & 48/48 test verification checklist
+├── task.md                                # Master 15-phase backlog & 50/50 test verification checklist
 └── memory.md                              # Institutional engineering memory & free-tier quota ledger
 ```
 

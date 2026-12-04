@@ -83,6 +83,23 @@ describe("Phase 3: LLM Integration & Tool Calling (RULE-001, RULE-002, RULE-003,
     );
   });
 
+  test("18K Gold Support: snapshot, affordability & canned query -> gold_18k (75% factor)", async () => {
+    const snap24 = await getMarketSnapshot("gold_24k");
+    const snap18 = await getMarketSnapshot("gold_18k");
+    assert.strictEqual(snap18.metal, "gold_18k");
+    assert.ok(snap18.price_inr > 0);
+    assert.ok(Math.abs(snap18.price_inr - Math.round(snap24.price_inr * 0.75 * 100) / 100) <= 0.1);
+
+    const budget = 50000;
+    const afford18 = await calculateAffordability(budget, "gold_18k");
+    const expectedGrams18 = Math.round((budget / (snap18.price_inr / 10.0)) * 1000) / 1000;
+    assert.strictEqual(afford18.quantity_grams, expectedGrams18);
+
+    const response = await generateCannedFallback("Aaj 18k gold ka kya bhav hai?", testChatId);
+    assert.ok(response.text.includes("18K Gold"));
+    assert.ok(response.text.includes(MANDATORY_DISCLAIMER_HINDI));
+  });
+
   // Question 4: User Target Check (RULE-009 server-side chat_id)
   test("Test Question 4: Check Target Alert -> check_user_target (chat_id server-side)", async () => {
     // Set a known target first

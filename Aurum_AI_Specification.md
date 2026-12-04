@@ -1,6 +1,6 @@
 # Aurum AI — Voice-Native Gold & Silver Market Agent: Specification
 
-**Version:** 2.0 — 2026-09-27
+**Version:** 3.1 — 2026-12-04 (Added 18K Jewelry Gold, Full-Year 2026 Supercycle & Observatory; v2.0 baseline 2026-09-27)
 **Supersedes:** `PRD.md`, `architecture.md`, `design.md` from the prior round — where they conflict, this document is authoritative. `rules.md`/`task.md` are superseded by the companion `Aurum_AI_Build_Rules_and_Prompt.md`.
 **Maps to the requested 17-section format:** §1–13 and §16–17 below; engineering rules and the build prompt live in the companion document (their requested §14–15).
 
@@ -70,8 +70,9 @@ An XGBoost/Prophet directional forecast may be added later, but only after a wal
 
 ### 4.3 Multi-Metal Handling
 - 24K gold: spot price × FX × (1 + duty ≈15% + GST ≈3%) — verify current GST rate before hardcoding.
-- 22K gold: 24K-equivalent price × (22/24) ≈ × 0.9167 (purity adjustment).
-- Silver: same spot/FX/duty/GST treatment as 24K gold, no purity variants needed.
+- 22K gold: 24K-equivalent price × (22/24) ≈ × 0.9167 (916 hallmarked jewelry purity adjustment).
+- 18K gold: 24K-equivalent price × (18/24) = × 0.7500 (750 hallmarked / diamond jewelry purity adjustment).
+- Silver: same spot/FX/duty/GST treatment as 24K gold, scalable between per-10g and per-1kg.
 
 ---
 
@@ -88,10 +89,10 @@ An XGBoost/Prophet directional forecast may be added later, but only after a wal
 **Tool schemas:**
 
 ```
-get_market_snapshot(metal: "gold_22k" | "gold_24k" | "silver") -> 
+get_market_snapshot(metal: "gold_24k" | "gold_22k" | "gold_18k" | "silver") -> 
     { price_inr, ma7, ma15, ma30, trend_signal_validated, trend_signal_value? }
 
-calculate_affordability(budget_inr: number, metal: "gold_22k"|"gold_24k"|"silver") ->
+calculate_affordability(budget_inr: number, metal: "gold_24k"|"gold_22k"|"gold_18k"|"silver") ->
     { quantity_grams }   // pure arithmetic, no LLM involvement
 
 check_user_target(chat_id: string) -> { target_price_inr, metal }

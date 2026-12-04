@@ -5,9 +5,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const [gold24, gold22, silver] = await Promise.all([
+    const [gold24, gold22, gold18, silver] = await Promise.all([
       getMarketSnapshot("gold_24k"),
       getMarketSnapshot("gold_22k"),
+      getMarketSnapshot("gold_18k"),
       getMarketSnapshot("silver"),
     ]);
 
@@ -49,6 +50,21 @@ export async function GET() {
           trend_validated: gold22.trend_signal_validated,
           source: gold22.source,
           fetched_at: gold22.fetched_at,
+        },
+        gold_18k: {
+          name: "18K Jewelry Gold (75.0% Pure / 750)",
+          unit: "10 Grams",
+          price_inr: gold18.price_inr,
+          price_per_gram: Math.round((gold18.price_inr / 10) * 100) / 100,
+          ma7: gold18.ma7,
+          ma15: gold18.ma15,
+          ma30: gold18.ma30,
+          dev_ma7: computeDeviation(gold18.price_inr, gold18.ma7),
+          dev_ma15: computeDeviation(gold18.price_inr, gold18.ma15),
+          dev_ma30: computeDeviation(gold18.price_inr, gold18.ma30),
+          trend_validated: gold18.trend_signal_validated,
+          source: gold18.source,
+          fetched_at: gold18.fetched_at,
         },
         silver: {
           name: "999 Fine Silver (99.9% Pure)",

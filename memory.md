@@ -205,4 +205,14 @@
 - [x] All 7 Red Team security vulnerabilities remediated and validated by automated test suite (48/48 passing).
 - [x] Daily morning digest (09:00 AM IST) and 90-day retention cleanup active via Vercel Cron (`vercel.json`).
 
+### Phase 15: 2026 Bullion Supercycle Observatory & 18K Jewelry Gold (Release v3.1, Dec 4, 2026) — VERIFIED COMPLETE
+- **Built & Refreshed**:
+  - Live data refresh (`ml_pipeline/fetch.py` -> `cache.json` + Supabase `market_data`): 24K Gold `₹129,814.36/10g` (Spot `$3,680.50`, FX `92.97`, MA7 `₹128,526.94`, MA15 `₹130,257.37`, MA30 `₹137,247.23`), 22K Gold `₹118,996.50/10g`, 18K Gold `₹97,360.77/10g`, Silver `₹1,546.27/10g`.
+  - Full **18K Jewelry Gold (`gold_18k`, 75.0% / 750 hallmarked)** added across `database/schema.sql`, `database/migrations/20261204_add_gold_18k.sql`, `fetch.py` (with graceful per-row Postgres fallback if live DB check constraint is unmigrated), `agent/tools/market_tools.ts` (live Supabase 24K-to-18K fallback derivation), `agent/gemini_agent.ts`, `agent/prompts/system_prompt.ts`, `/api/market/live`, `/api/alerts/create`, `/api/cron/daily-digest`, 4-card top UI (`app/page.tsx` + `app/globals.css`), calculator, and arbitrage breakdown.
+  - Full Dec 4, 2026 re-run: 781 multi-asset rows (`multi_asset_cleaned.csv`), 581x38 features (`features_matrix.csv`), ADF Log Returns `-25.692`, Excess Kurtosis `5.069`, 7-fold benchmark `-12.24%` best edge (RF `43.88%` vs Naive `56.12%`). Fixed trailing NaN target bug in `evaluate_real_holdout.py`: Holdout `47.62%` vs `60.71%` (`-13.10%`), Frictionless Sharpe `-1.58`, 4% Physical Sharpe `-8.18` (Sortino `-10.01`).
+  - `ml_pipeline/data_engineering/yearly_2026_cycles.py` -> `yearly_2026_cycles.json`: 241 sessions `2026-01-02` to `2026-12-04`, Gold 24K Peak `₹1,85,709.64` close / `₹1,95,060.78` intraday (`2026-01-29`) to Trough `₹1,23,728.22` close (`2026-11-26`) / `₹1,20,597.38` intraday (`2026-11-25`) [18K Peak `₹1,46,295.58` intraday / `₹1,39,282.23` close -> Trough `₹90,448.04` intraday / `₹92,796.17` close]; Silver 1kg Peak `₹3,99,483` close / `₹4,23,559` intraday to `₹1,40,154` close; Dec 4 `-2.48%` Gold / `-4.72%` Silver pullback after Dec 3 `+2.99%` / `+4.34%` rebound.
+  - `app/components/Market2026Observatory.tsx` (4-metal switcher), `JournalManuscript.tsx` Chapter VIII, `JOURNAL_ARTICLE.md` Addendum 9A, `package.json` `3.1.0`, CI workflow & unit tests (`test_yearly_2026_cycles_integrity` + 18K verification), `edge-tts>=7.4.2` in `requirements.txt`.
+- **Verified**:
+  - 50/50 tests passing (19/19 Python pytest + 31/31 TypeScript `tsx`), clean Next.js `3.1.0` production build (`0` errors).
+
 

@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useMemo } from "react";
 import JournalManuscript from "./components/JournalManuscript";
+import Market2026Observatory, { Yearly2026Data } from "./components/Market2026Observatory";
+import initialYearly2026 from "../ml_pipeline/data/yearly_2026_cycles.json";
 
 // Types
 interface MetalData {
@@ -26,6 +28,7 @@ interface MarketPayload {
   metals: {
     gold_24k: MetalData;
     gold_22k: MetalData;
+    gold_18k: MetalData;
     silver: MetalData;
   };
   taxes: {
@@ -96,6 +99,7 @@ interface HistoryPayload {
       fat_tails: string;
     };
   };
+  yearly_2026?: Yearly2026Data | null;
 }
 
 interface ModelBenchmarkMetric {
@@ -108,55 +112,70 @@ interface ModelBenchmarkMetric {
   status: string;
 }
 
-// Institutional Anchor Defaults (instantaneous initial paint, zero-flash)
+// Institutional Anchor Defaults (instantaneous initial paint, zero-flash — synced Dec 4, 2026)
 const DEFAULT_MARKET_DATA: MarketPayload = {
   timestamp: new Date().toISOString(),
   metals: {
     gold_24k: {
       name: "24K Fine Gold (99.9% Pure)",
       unit: "10 Grams",
-      price_inr: 157084.60,
-      price_per_gram: 15708.46,
-      ma7: 158553.90,
-      ma15: 159066.13,
-      ma30: 161611.65,
-      dev_ma7: -0.93,
-      dev_ma15: -1.25,
-      dev_ma30: -2.80,
+      price_inr: 129814.36,
+      price_per_gram: 12981.44,
+      ma7: 128526.94,
+      ma15: 130257.37,
+      ma30: 137247.23,
+      dev_ma7: 1.0,
+      dev_ma15: -0.34,
+      dev_ma30: -5.42,
       trend_validated: false,
       source: "cached_landed_anchor",
-      fetched_at: new Date().toISOString(),
+      fetched_at: "2026-12-04T12:06:27Z",
     },
     gold_22k: {
       name: "22K Standard Gold (Jewelry 91.6%)",
       unit: "10 Grams",
-      price_inr: 143994.22,
-      price_per_gram: 14399.42,
-      ma7: 145341.08,
-      ma15: 145810.62,
-      ma30: 148144.01,
-      dev_ma7: -0.93,
-      dev_ma15: -1.25,
-      dev_ma30: -2.80,
+      price_inr: 118996.50,
+      price_per_gram: 11899.65,
+      ma7: 117816.36,
+      ma15: 119402.59,
+      ma30: 125809.97,
+      dev_ma7: 1.0,
+      dev_ma15: -0.34,
+      dev_ma30: -5.42,
       trend_validated: false,
       source: "cached_landed_anchor",
-      fetched_at: new Date().toISOString(),
+      fetched_at: "2026-12-04T12:06:27Z",
+    },
+    gold_18k: {
+      name: "18K Jewelry Gold (75.0% Pure / 750)",
+      unit: "10 Grams",
+      price_inr: 97360.77,
+      price_per_gram: 9736.08,
+      ma7: 96395.20,
+      ma15: 97693.02,
+      ma30: 102935.43,
+      dev_ma7: 1.0,
+      dev_ma15: -0.34,
+      dev_ma30: -5.42,
+      trend_validated: false,
+      source: "cached_landed_anchor",
+      fetched_at: "2026-12-04T12:06:27Z",
     },
     silver: {
       name: "999 Fine Silver (99.9% Pure)",
       unit: "10 Grams (Scalable to 1 KG)",
-      price_inr: 2355.65,
-      price_per_gram: 235.57,
-      price_per_kg: 235565.0,
-      ma7: 2370.94,
-      ma15: 2361.25,
-      ma30: 2387.01,
-      dev_ma7: -0.64,
-      dev_ma15: -0.24,
-      dev_ma30: -1.31,
+      price_inr: 1546.27,
+      price_per_gram: 154.63,
+      price_per_kg: 154627.0,
+      ma7: 1520.99,
+      ma15: 1553.84,
+      ma30: 1708.39,
+      dev_ma7: 1.66,
+      dev_ma15: -0.49,
+      dev_ma30: -9.49,
       trend_validated: false,
       source: "cached_landed_anchor",
-      fetched_at: new Date().toISOString(),
+      fetched_at: "2026-12-04T12:06:27Z",
     },
   },
   taxes: {
@@ -173,15 +192,15 @@ const DEFAULT_MARKET_DATA: MarketPayload = {
 
 const DEFAULT_HISTORY_DATA: HistoryPayload = {
   chart_series: [
-    { metal: "gold_24k", price_inr: 162400, ma7: 163699.2, ma15: 164348.8, ma30: 166460, fetched_at: "2026-09-10" },
-    { metal: "gold_24k", price_inr: 161800, ma7: 163094.4, ma15: 163741.6, ma30: 165845, fetched_at: "2026-09-12" },
-    { metal: "gold_24k", price_inr: 161200, ma7: 162489.6, ma15: 163134.4, ma30: 165230, fetched_at: "2026-09-14" },
-    { metal: "gold_24k", price_inr: 160400, ma7: 161683.2, ma15: 162324.8, ma30: 164410, fetched_at: "2026-09-16" },
-    { metal: "gold_24k", price_inr: 159400, ma7: 160675.2, ma15: 161312.8, ma30: 163385, fetched_at: "2026-09-18" },
-    { metal: "gold_24k", price_inr: 158600, ma7: 159868.8, ma15: 160503.2, ma30: 162565, fetched_at: "2026-09-20" },
-    { metal: "gold_24k", price_inr: 157900, ma7: 159163.2, ma15: 159794.8, ma30: 161847, fetched_at: "2026-09-23" },
-    { metal: "gold_24k", price_inr: 157300, ma7: 158558.4, ma15: 159187.6, ma30: 161232, fetched_at: "2026-09-25" },
-    { metal: "gold_24k", price_inr: 157084.6, ma7: 158341.3, ma15: 158969.6, ma30: 161011, fetched_at: "2026-09-27" },
+    { metal: "gold_24k", price_inr: 142925.23, ma7: 144100.0, ma15: 145800.0, ma30: 148200.0, fetched_at: "2026-11-02" },
+    { metal: "gold_24k", price_inr: 146578.27, ma7: 145100.0, ma15: 145900.0, ma30: 147900.0, fetched_at: "2026-11-09" },
+    { metal: "gold_24k", price_inr: 138641.54, ma7: 142500.0, ma15: 144100.0, ma30: 146500.0, fetched_at: "2026-11-13" },
+    { metal: "gold_24k", price_inr: 132696.31, ma7: 137800.0, ma15: 141200.0, ma30: 144800.0, fetched_at: "2026-11-18" },
+    { metal: "gold_24k", price_inr: 124424.58, ma7: 133200.0, ma15: 138500.0, ma30: 143100.0, fetched_at: "2026-11-20" },
+    { metal: "gold_24k", price_inr: 123728.22, ma7: 128100.0, ma15: 134400.0, ma30: 140900.0, fetched_at: "2026-11-26" },
+    { metal: "gold_24k", price_inr: 129320.91, ma7: 127200.0, ma15: 131900.0, ma30: 139100.0, fetched_at: "2026-11-30" },
+    { metal: "gold_24k", price_inr: 133025.58, ma7: 128100.0, ma15: 130600.0, ma30: 137800.0, fetched_at: "2026-12-03" },
+    { metal: "gold_24k", price_inr: 129697.96, ma7: 128510.31, ma15: 130249.61, ma30: 137243.35, fetched_at: "2026-12-04" },
   ],
   backtest: {
     ticker: "GC=F (Gold Futures)",
@@ -189,53 +208,53 @@ const DEFAULT_HISTORY_DATA: HistoryPayload = {
     total_folds: 11,
     evaluation_window_days: 462,
     metrics: {
-      model_accuracy: 61.04,
-      naive_majority_baseline: 61.04,
-      statistical_edge: 0.0,
-      severe_drawdown_fold: { fold_number: 10, accuracy: 30.95 },
+      model_accuracy: 56.93,
+      naive_majority_baseline: 56.93,
+      statistical_edge: -12.24,
+      severe_drawdown_fold: { fold_number: 11, accuracy: 23.81 },
     },
     gating_status: {
       trend_signal_validated: false,
       status_label: "GATED (Feature Does Not Ship per RULE-016)",
-      reason: "Zero statistical edge over naive majority baseline. Fold 10 suffered severe drawdown (30.95%). Hardcoded silence invariant active.",
+      reason: "Negative empirical edge (-12.24%) vs naive baseline across Dec 2026 walk-forward benchmark. Fold 11 dropped to 23.81% during the Oct-Nov 2026 crash.",
     },
     folds_detail: [],
     multi_model_benchmark: {
       naive_majority: {
         name: "Naive Majority Class Baseline",
-        accuracy_pct: 59.86,
-        precision_pct: 59.86,
+        accuracy_pct: 56.12,
+        precision_pct: 56.12,
         recall_pct: 100.0,
-        brier_score: 0.4014,
-        worst_fold_accuracy_pct: 30.95,
+        brier_score: 0.4388,
+        worst_fold_accuracy_pct: 28.57,
         status: "BENCHMARK_ANCHOR",
       },
       regularized_logistic: {
         name: "ElasticNet / L2 Regularized Logistic",
-        accuracy_pct: 50.34,
-        precision_pct: 63.28,
-        recall_pct: 77.42,
-        brier_score: 0.3590,
-        worst_fold_accuracy_pct: 19.05,
-        status: "FAILED_EDGE (-9.52%)",
+        accuracy_pct: 38.44,
+        precision_pct: 50.03,
+        recall_pct: 58.12,
+        brier_score: 0.3977,
+        worst_fold_accuracy_pct: 23.81,
+        status: "FAILED_EDGE (-17.68%)",
       },
       random_forest: {
         name: "Random Forest (100 Trees, Depth 6)",
-        accuracy_pct: 47.96,
-        precision_pct: 62.46,
-        recall_pct: 75.52,
-        brier_score: 0.2806,
-        worst_fold_accuracy_pct: 26.19,
-        status: "FAILED_EDGE (-11.90%)",
+        accuracy_pct: 43.88,
+        precision_pct: 56.59,
+        recall_pct: 64.57,
+        brier_score: 0.2999,
+        worst_fold_accuracy_pct: 21.43,
+        status: "FAILED_EDGE (-12.24%)",
       },
       hist_gradient_boosting: {
         name: "HistGradientBoosting (LightGBM type)",
-        accuracy_pct: 49.32,
-        precision_pct: 65.26,
-        recall_pct: 66.67,
-        brier_score: 0.3623,
+        accuracy_pct: 40.48,
+        precision_pct: 56.10,
+        recall_pct: 55.40,
+        brier_score: 0.4102,
         worst_fold_accuracy_pct: 21.43,
-        status: "FAILED_EDGE (-10.54%)",
+        status: "FAILED_EDGE (-15.64%)",
       },
     },
   },
@@ -250,18 +269,26 @@ const DEFAULT_HISTORY_DATA: HistoryPayload = {
       [-0.58, -0.64, 0.35, -0.28, 0.41, 1.0],
     ],
     insights: [
-      "Gold and Silver exhibit strong co-movement (0.84 correlation).",
-      "US Dollar Index (DXY) shows strong negative correlation with Gold (-0.58).",
-      "USD/INR depreciation historically supports domestic bullion prices (+0.62).",
-      "Crude oil shocks transmit moderate inflationary pressure to domestic metals (+0.38).",
+      "Gold and Silver exhibited extreme 2026 supercycle volatility (fat-tail crash on Jan 30: -11.03% Gold / -31.54% Silver).",
+      "US Dollar Index (DXY > 105) & Fed hawkishness drove the -30.15% Gold / -61.36% Silver drawdown from Jan 29 peaks.",
+      "RBI 50 bps repo rate hike to 6.0% in Dec 2026 compounded rupee firmness (₹92.97), removing the FX cushion during global drops.",
+      "Silver lost -64.92% peak-to-trough due to 60% industrial demand sensitivity alongside margin liquidations.",
     ],
     stationarity_tests: [
-      { series: "Raw Gold Landed Price (INR)", t_stat: -1.157, is_stationary: false, p_value_desc: "> 0.10 (Unit Root)", verdict: "Non-Stationary (Random Walk)" },
-      { series: "Daily Log Returns (Gold)", t_stat: -25.696, is_stationary: true, p_value_desc: "< 0.001 (Stationary)", verdict: "Stationary (Mean-Reverting)" },
-      { series: "Gold / Silver Ratio", t_stat: -1.222, is_stationary: false, p_value_desc: "> 0.10 (Unit Root)", verdict: "Non-Stationary (Persistent Trend)" },
-      { series: "RSI-14 Momentum Oscillator", t_stat: -5.302, is_stationary: true, p_value_desc: "< 0.001 (Stationary)", verdict: "Stationary (Bounded Oscillations)" },
+      { series: "Raw Gold Landed Price (INR)", t_stat: -1.593, is_stationary: false, p_value_desc: "> 0.10 (Unit Root)", verdict: "Non-Stationary (Random Walk)" },
+      { series: "Daily Log Returns (Gold)", t_stat: -25.692, is_stationary: true, p_value_desc: "< 0.001 (Stationary)", verdict: "Stationary (Mean-Reverting)" },
+      { series: "Gold / Silver Ratio", t_stat: -1.496, is_stationary: false, p_value_desc: "> 0.10 (Unit Root)", verdict: "Non-Stationary (Persistent Trend)" },
+      { series: "RSI-14 Momentum Oscillator", t_stat: -4.662, is_stationary: true, p_value_desc: "< 0.001 (Stationary)", verdict: "Stationary (Bounded Oscillations)" },
     ],
+    distribution: {
+      annualized_mean_return_pct: 23.79,
+      annualized_volatility_pct: 24.61,
+      skewness: -0.958,
+      kurtosis: 5.069,
+      fat_tails: "Leptokurtic Fat-Tailed Risk Distribution (5.07 Excess Kurtosis)",
+    },
   },
+  yearly_2026: initialYearly2026 as Yearly2026Data,
 };
 
 export default function AurumDashboard() {
@@ -297,7 +324,7 @@ export default function AurumDashboard() {
 
   // Calculator State
   const [calcBudget, setCalcBudget] = useState<number>(50000);
-  const [calcMetal, setCalcMetal] = useState<"gold_24k" | "gold_22k" | "silver">("gold_24k");
+  const [calcMetal, setCalcMetal] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver">("gold_24k");
 
   // Chart Controls
   const [showMA7, setShowMA7] = useState(true);
@@ -310,8 +337,8 @@ export default function AurumDashboard() {
   >("naive_majority");
 
   // Custom Alert Trigger State
-  const [alertMetal, setAlertMetal] = useState<"gold_24k" | "gold_22k" | "silver">("gold_24k");
-  const [alertTargetPrice, setAlertTargetPrice] = useState<number>(155000);
+  const [alertMetal, setAlertMetal] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver">("gold_24k");
+  const [alertTargetPrice, setAlertTargetPrice] = useState<number>(125000);
   const [alertChatId, setAlertChatId] = useState<string>("87654321");
   const [alertLoading, setAlertLoading] = useState(false);
   const [alertResponse, setAlertResponse] = useState<any>(null);
@@ -410,18 +437,34 @@ export default function AurumDashboard() {
       const lower = textToSend.toLowerCase();
       let botReply = "";
 
-      if (lower.includes("sone") || lower.includes("gold") || lower.includes("bhav") || lower.includes("rate")) {
-        const p = liveData ? liveData.metals.gold_24k.price_inr : 157084.6;
-        const ma15 = liveData ? liveData.metals.gold_24k.ma15 : 159066.13;
+      if (lower.includes("18k") || lower.includes("18 carat") || lower.includes("750")) {
+        const p = liveData ? liveData.metals.gold_18k.price_inr : 97360.77;
+        const ma15 = liveData ? liveData.metals.gold_18k.ma15 : 97693.02;
+        botReply = `Namaste! Aaj 18K (750 hallmarked) jewelry gold ka bhav ${formatINR(p)} prati 10 gram hai. Pichle 15 dino ke average (${formatINR(ma15)}) se ye thoda kam chal raha hai.`;
+      } else if (lower.includes("22k") || lower.includes("22 carat") || lower.includes("916")) {
+        const p = liveData ? liveData.metals.gold_22k.price_inr : 118996.5;
+        const ma15 = liveData ? liveData.metals.gold_22k.ma15 : 119402.59;
+        botReply = `Namaste! Aaj 22K (916 hallmarked) gold ka bhav ${formatINR(p)} prati 10 gram hai. Pichle 15 dino ke average (${formatINR(ma15)}) se ye thoda kam chal raha hai.`;
+      } else if (lower.includes("sone") || lower.includes("gold") || lower.includes("bhav") || lower.includes("rate")) {
+        const p = liveData ? liveData.metals.gold_24k.price_inr : 129814.36;
+        const ma15 = liveData ? liveData.metals.gold_24k.ma15 : 130257.37;
         botReply = `Namaste! Aaj 24K gold ka bhav ${formatINR(p)} prati 10 gram hai. Pichle 15 dino ke average (${formatINR(ma15)}) se ye thoda kam chal raha hai.`;
       } else if (lower.includes("chandi") || lower.includes("silver")) {
-        const p = liveData ? liveData.metals.silver.price_inr : 2355.65;
+        const p = liveData ? liveData.metals.silver.price_inr : 1546.27;
         botReply = `Namaste! Aaj chandi ka bhav ${formatINR(p)} prati 10 gram hai (lagbhag ${formatINR(p * 100)} prati kilogram).`;
       } else if (lower.includes("khareed") || lower.includes("buy") || lower.includes("bech") || lower.includes("chahiye")) {
         botReply = `Namaste! Sona khareedna ya bechna aapka apna niji faisla hai. Main koi financial advisor nahi hoon. Main aapko sirf taaza bhav aur pichle dino ka factual hisaab bata sakta hoon, taaki aap sahi jaankaari ke saath faisla le sakein.`;
       } else if (lower.includes("50,000") || lower.includes("kitna") || lower.includes("budget")) {
         const g = calcResults.grams;
-        botReply = `Namaste! ₹50,000 mein aapko lagbhag ${g} gram 24K sona mil sakta hai (taxes milakar). Yeh pure landed cost ka anumaan hai.`;
+        const activeMetalLabel =
+          calcMetal === "gold_24k"
+            ? "24K sona"
+            : calcMetal === "gold_22k"
+            ? "22K sona"
+            : calcMetal === "gold_18k"
+            ? "18K sona"
+            : "chandi";
+        botReply = `Namaste! ₹${calcBudget.toLocaleString("en-IN")} mein aapko lagbhag ${g} gram ${activeMetalLabel} mil sakta hai (taxes milakar). Yeh pure landed cost ka anumaan hai.`;
       } else {
         botReply = `Namaste! Aap mujhse sona ya chandi ke taaza bhav, moving average comparisons, ya budget ke hisaab se quantity ke baare mein pooch sakte hain.`;
       }
@@ -471,7 +514,7 @@ export default function AurumDashboard() {
         return;
       }
       const text =
-        "नमस्ते! मैं औरम एआई हूँ। आज चौबीस कैरेट सोने का भाव एक लाख सत्तावन हज़ार अस्सी रुपये प्रति दस ग्राम है। पंद्रह दिनों के औसत से यह थोड़ा नीचे चल रहा है।";
+        "नमस्ते! मैं औरम एआई हूँ। आज चौबीस कैरेट सोने का भाव एक लाख उनतीस हज़ार आठ सौ चौदह रुपये प्रति दस ग्राम और अठारह कैरेट सोने का भाव सत्तानवे हज़ार तीन सौ साठ रुपये प्रति दस ग्राम है।";
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "hi-IN";
       utterance.rate = 0.95;
@@ -531,39 +574,39 @@ export default function AurumDashboard() {
     const defaultStats: Record<string, ModelBenchmarkMetric> = {
       naive_majority: {
         name: "Naive Majority Class Baseline",
-        accuracy_pct: 59.86,
-        precision_pct: 59.86,
+        accuracy_pct: 56.12,
+        precision_pct: 56.12,
         recall_pct: 100.0,
-        brier_score: 0.4014,
-        worst_fold_accuracy_pct: 30.95,
+        brier_score: 0.4388,
+        worst_fold_accuracy_pct: 28.57,
         status: "BENCHMARK_ANCHOR",
       },
       regularized_logistic: {
         name: "ElasticNet / L2 Regularized Logistic",
-        accuracy_pct: 50.34,
-        precision_pct: 63.28,
-        recall_pct: 77.42,
-        brier_score: 0.359,
-        worst_fold_accuracy_pct: 19.05,
-        status: "FAILED_EDGE (-9.52%)",
+        accuracy_pct: 38.44,
+        precision_pct: 50.03,
+        recall_pct: 58.12,
+        brier_score: 0.3977,
+        worst_fold_accuracy_pct: 23.81,
+        status: "FAILED_EDGE (-17.68%)",
       },
       random_forest: {
         name: "Random Forest (100 Trees, Depth 6)",
-        accuracy_pct: 47.96,
-        precision_pct: 62.46,
-        recall_pct: 75.52,
-        brier_score: 0.2806,
-        worst_fold_accuracy_pct: 26.19,
-        status: "FAILED_EDGE (-11.90%)",
+        accuracy_pct: 43.88,
+        precision_pct: 56.59,
+        recall_pct: 64.57,
+        brier_score: 0.2999,
+        worst_fold_accuracy_pct: 21.43,
+        status: "FAILED_EDGE (-12.24%)",
       },
       hist_gradient_boosting: {
         name: "HistGradientBoosting (LightGBM type)",
-        accuracy_pct: 49.32,
-        precision_pct: 65.26,
-        recall_pct: 66.67,
-        brier_score: 0.3623,
+        accuracy_pct: 40.48,
+        precision_pct: 56.1,
+        recall_pct: 55.4,
+        brier_score: 0.4102,
         worst_fold_accuracy_pct: 21.43,
-        status: "FAILED_EDGE (-10.54%)",
+        status: "FAILED_EDGE (-15.64%)",
       },
     };
 
@@ -588,6 +631,7 @@ export default function AurumDashboard() {
         </a>
 
         <div className="nav-links">
+          <a href="#market-2026" className="nav-link">2026 Cycles</a>
           <a href="#calculator" className="nav-link">Calculator</a>
           <a href="#alerts" className="nav-link">Alerts Engine</a>
           <a href="#analytics" className="nav-link">EDA &amp; Stationarity</a>
@@ -732,7 +776,54 @@ export default function AurumDashboard() {
           </div>
         </div>
 
-        {/* Top Ticker 3: Fine Silver */}
+        {/* Top Ticker 3: 18K Gold */}
+        <div className="card ticker-card" id="card-gold-18k">
+          <div className="card-header">
+            <div className="card-title-group">
+              <h3>18K Jewelry Gold</h3>
+              <p>75.0% Pure Diamond Grade (750 Hallmarked)</p>
+            </div>
+            <span className="brand-badge">Per 10g</span>
+          </div>
+
+          <div className="ticker-price-hero">
+            {loading ? "Loading..." : formatINR(liveData?.metals.gold_18k.price_inr)}
+          </div>
+          <div className="ticker-subtext">
+            <span>Per Gram: {formatINR(liveData?.metals.gold_18k.price_per_gram)}</span>
+            <span>•</span>
+            <span>24K × (18/24) Factor</span>
+          </div>
+
+          <div className="ma-meters">
+            <div className="ma-meter-row">
+              <span className="ma-label">7-Day Moving Avg</span>
+              <span className="ma-val">{formatINR(liveData?.metals.gold_18k.ma7)}</span>
+              <span className={`ma-dev-tag ${(liveData?.metals.gold_18k.dev_ma7 || 0) < 0 ? "below" : "above"}`}>
+                {(liveData?.metals.gold_18k.dev_ma7 || 0) > 0 ? "+" : ""}
+                {liveData?.metals.gold_18k.dev_ma7 || 0}%
+              </span>
+            </div>
+            <div className="ma-meter-row">
+              <span className="ma-label">15-Day Moving Avg</span>
+              <span className="ma-val">{formatINR(liveData?.metals.gold_18k.ma15)}</span>
+              <span className={`ma-dev-tag ${(liveData?.metals.gold_18k.dev_ma15 || 0) < 0 ? "below" : "above"}`}>
+                {(liveData?.metals.gold_18k.dev_ma15 || 0) > 0 ? "+" : ""}
+                {liveData?.metals.gold_18k.dev_ma15 || 0}%
+              </span>
+            </div>
+            <div className="ma-meter-row">
+              <span className="ma-label">30-Day Moving Avg</span>
+              <span className="ma-val">{formatINR(liveData?.metals.gold_18k.ma30)}</span>
+              <span className={`ma-dev-tag ${(liveData?.metals.gold_18k.dev_ma30 || 0) < 0 ? "below" : "above"}`}>
+                {(liveData?.metals.gold_18k.dev_ma30 || 0) > 0 ? "+" : ""}
+                {liveData?.metals.gold_18k.dev_ma30 || 0}%
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Top Ticker 4: Fine Silver */}
         <div className="card ticker-card" id="card-silver">
           <div className="card-header">
             <div className="card-title-group">
@@ -862,24 +953,27 @@ export default function AurumDashboard() {
 
           <div className="calc-field">
             <label>Select Precious Metal</label>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="metal-selector-grid">
               <button
                 className={`chart-btn ${calcMetal === "gold_24k" ? "active" : ""}`}
-                style={{ flex: 1 }}
                 onClick={() => setCalcMetal("gold_24k")}
               >
                 24K Gold
               </button>
               <button
                 className={`chart-btn ${calcMetal === "gold_22k" ? "active" : ""}`}
-                style={{ flex: 1 }}
                 onClick={() => setCalcMetal("gold_22k")}
               >
                 22K Gold
               </button>
               <button
+                className={`chart-btn ${calcMetal === "gold_18k" ? "active" : ""}`}
+                onClick={() => setCalcMetal("gold_18k")}
+              >
+                18K Gold
+              </button>
+              <button
                 className={`chart-btn ${calcMetal === "silver" ? "active" : ""}`}
-                style={{ flex: 1 }}
                 onClick={() => setCalcMetal("silver")}
               >
                 Silver
@@ -928,6 +1022,12 @@ export default function AurumDashboard() {
           </div>
         </div>
 
+        {/* 2026 Bullion Supercycle Observatory & Recent Rises / Drops (12 cols) */}
+        <Market2026Observatory
+          data={historyData.yearly_2026 || (initialYearly2026 as Yearly2026Data)}
+          formatINR={formatINR}
+        />
+
         {/* Machine Learning Lab & Multi-Model Benchmark Suite (12 cols) */}
         <div className="card ml-lab-card" id="ml-lab">
           <div className="card-header">
@@ -944,7 +1044,7 @@ export default function AurumDashboard() {
           <div className="gating-banner">
             <span className="gating-badge">NEGATIVE RESULT HONORED</span>
             <div className="gating-text">
-              <strong>RULE-016 Gating Invariant Active:</strong> Aurum AI strictly forbids deploying price prediction models that fail to demonstrate an out-of-sample edge &gt; 3.0% over baseline. Evaluated across 4 model families over 7 walk-forward folds, the best candidate ({activeModelStats.name}) achieved <strong>{activeModelStats.accuracy_pct}%</strong> out-of-sample accuracy, failing to beat the <strong>59.86%</strong> naive baseline. Per engineering invariants, the prediction engine remains completely silent on future price direction.
+              <strong>RULE-016 Gating Invariant Active:</strong> Aurum AI strictly forbids deploying price prediction models that fail to demonstrate an out-of-sample edge &gt; 3.0% over baseline. Evaluated across 4 model families over 7 walk-forward folds through Dec 4, 2026, the best candidate ({activeModelStats.name}) achieved <strong>{activeModelStats.accuracy_pct}%</strong> out-of-sample accuracy, failing to beat the <strong>56.12%</strong> naive baseline (best edge: -12.24%; holdout physical Sharpe: -8.18). Per engineering invariants, the prediction engine remains completely silent on future price direction.
             </div>
           </div>
 
@@ -954,25 +1054,25 @@ export default function AurumDashboard() {
               className={`model-tab-btn ${selectedModel === "naive_majority" ? "active" : ""}`}
               onClick={() => setSelectedModel("naive_majority")}
             >
-              1. Naive Baseline (59.86%)
+              1. Naive Baseline (56.12%)
             </button>
             <button
               className={`model-tab-btn ${selectedModel === "regularized_logistic" ? "active" : ""}`}
               onClick={() => setSelectedModel("regularized_logistic")}
             >
-              2. Regularized Logistic (50.34%)
+              2. Regularized Logistic (38.44%)
             </button>
             <button
               className={`model-tab-btn ${selectedModel === "random_forest" ? "active" : ""}`}
               onClick={() => setSelectedModel("random_forest")}
             >
-              3. Random Forest (47.96%)
+              3. Random Forest (43.88%)
             </button>
             <button
               className={`model-tab-btn ${selectedModel === "hist_gradient_boosting" ? "active" : ""}`}
               onClick={() => setSelectedModel("hist_gradient_boosting")}
             >
-              4. HistGradientBoosting (49.32%)
+              4. HistGradientBoosting (40.48%)
             </button>
           </div>
 
@@ -996,7 +1096,7 @@ export default function AurumDashboard() {
             <div className="ml-stat-card">
               <div className="label">Empirical Edge vs Baseline</div>
               <div className="val" style={{ color: "var(--ruby)" }}>
-                {Math.round((activeModelStats.accuracy_pct - 59.86) * 100) / 100}%
+                {Math.round((activeModelStats.accuracy_pct - 56.12) * 100) / 100}%
               </div>
               <div className="sub">Status: {activeModelStats.status}</div>
             </div>
@@ -1035,14 +1135,14 @@ export default function AurumDashboard() {
                     <>
                       <tr>
                         <td>Raw Gold Landed Price (INR)</td>
-                        <td>-1.157</td>
+                        <td>-1.593</td>
                         <td>&gt; 0.10</td>
                         <td><span className="status-badge fail">Non-Stationary</span></td>
                         <td>Unit root present; direct price forecasting produces spurious regressions.</td>
                       </tr>
                       <tr>
                         <td>Daily Log Returns</td>
-                        <td>-25.696</td>
+                        <td>-25.692</td>
                         <td>&lt; 0.001</td>
                         <td><span className="status-badge pass">Stationary</span></td>
                         <td>Mean-reverting; essential transformation for ML features.</td>
@@ -1066,7 +1166,7 @@ export default function AurumDashboard() {
                 </div>
               ))}
               <div style={{ padding: 12, background: "rgba(8,10,15,0.4)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)", fontSize: 13, color: "var(--text-muted)" }}>
-                📊 <strong>Fat-Tailed Risk:</strong> Return distribution exhibits kurtosis of 6.29, proving gold returns have heavy tails with violent discontinuous shocks.
+                📊 <strong>Fat-Tailed Risk:</strong> Return distribution exhibits excess kurtosis of 5.07 (negative skew -0.958), proving gold returns have heavy tails with violent discontinuous shocks like Jan 30 (-11.03%) and Dec 4 (-2.48%).
               </div>
             </div>
           </div>
@@ -1087,14 +1187,13 @@ export default function AurumDashboard() {
           <form onSubmit={handleCreateAlert} style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 6 }}>
             <div className="calc-field">
               <label>Select Metal For Price Watch</label>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div className="metal-selector-grid">
                 <button
                   type="button"
                   className={`chart-btn ${alertMetal === "gold_24k" ? "active" : ""}`}
-                  style={{ flex: 1 }}
                   onClick={() => {
                     setAlertMetal("gold_24k");
-                    setAlertTargetPrice(155000);
+                    setAlertTargetPrice(125000);
                   }}
                 >
                   24K Gold
@@ -1102,21 +1201,29 @@ export default function AurumDashboard() {
                 <button
                   type="button"
                   className={`chart-btn ${alertMetal === "gold_22k" ? "active" : ""}`}
-                  style={{ flex: 1 }}
                   onClick={() => {
                     setAlertMetal("gold_22k");
-                    setAlertTargetPrice(142000);
+                    setAlertTargetPrice(115000);
                   }}
                 >
                   22K Gold
                 </button>
                 <button
                   type="button"
+                  className={`chart-btn ${alertMetal === "gold_18k" ? "active" : ""}`}
+                  onClick={() => {
+                    setAlertMetal("gold_18k");
+                    setAlertTargetPrice(94000);
+                  }}
+                >
+                  18K Gold
+                </button>
+                <button
+                  type="button"
                   className={`chart-btn ${alertMetal === "silver" ? "active" : ""}`}
-                  style={{ flex: 1 }}
                   onClick={() => {
                     setAlertMetal("silver");
-                    setAlertTargetPrice(2300);
+                    setAlertTargetPrice(1500);
                   }}
                 >
                   Silver
@@ -1193,27 +1300,39 @@ export default function AurumDashboard() {
             <div className="tax-breakdown-box">
               <div className="tax-row">
                 <span>1. International COMEX Spot (Per Troy Oz):</span>
-                <span style={{ fontFamily: "var(--font-mono)" }}>$2,980.50</span>
+                <span style={{ fontFamily: "var(--font-mono)" }}>$3,680.50</span>
               </div>
               <div className="tax-row">
                 <span>2. USD to INR Reference Rate:</span>
-                <span style={{ fontFamily: "var(--font-mono)" }}>₹86.85 / USD</span>
+                <span style={{ fontFamily: "var(--font-mono)" }}>₹92.97 / USD</span>
               </div>
               <div className="tax-row">
                 <span>3. Pure Unrefined Bullion (Per 10g):</span>
-                <span>₹1,33,122.54</span>
+                <span>{formatINR((liveData ? liveData.metals.gold_24k.price_inr : 129814.36) / 1.18)}</span>
               </div>
               <div className="tax-row">
                 <span>4. Indian Customs Import Duty (15%):</span>
-                <span style={{ color: "var(--gold-bright)" }}>+ ₹19,968.38</span>
+                <span style={{ color: "var(--gold-bright)" }}>
+                  + {formatINR(((liveData ? liveData.metals.gold_24k.price_inr : 129814.36) / 1.18) * 0.15)}
+                </span>
               </div>
               <div className="tax-row">
                 <span>5. Physical Bullion GST (3%):</span>
-                <span style={{ color: "var(--gold-bright)" }}>+ ₹3,993.68</span>
+                <span style={{ color: "var(--gold-bright)" }}>
+                  + {formatINR(((liveData ? liveData.metals.gold_24k.price_inr : 129814.36) / 1.18) * 0.03)}
+                </span>
               </div>
               <div className="tax-row total">
-                <span>Domestic Landed Retail 24K (Per 10g):</span>
-                <span style={{ color: "var(--gold-light)" }}>₹1,57,084.60</span>
+                <span>Domestic Landed 24K / 22K / 18K (Per 10g):</span>
+                <span style={{ color: "var(--gold-light)" }}>
+                  {formatINR(liveData ? liveData.metals.gold_24k.price_inr : 129814.36)}
+                </span>
+              </div>
+              <div className="tax-row" style={{ fontSize: 12, color: "var(--text-muted)", borderTop: "1px dashed var(--border-subtle)", paddingTop: 6, marginTop: 4 }}>
+                <span>Derived Hallmarked Benchmarks (22K 916 / 18K 750):</span>
+                <span style={{ fontFamily: "var(--font-mono)" }}>
+                  {formatINR(liveData ? liveData.metals.gold_22k.price_inr : 118996.5)} / {formatINR(liveData ? liveData.metals.gold_18k.price_inr : 97360.77)}
+                </span>
               </div>
             </div>
 
@@ -1270,7 +1389,10 @@ export default function AurumDashboard() {
           {/* Quick preset chips */}
           <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 10, marginBottom: 10 }}>
             <button className="chart-btn" onClick={() => handleSendChat("Aaj sone ka kya bhav hai?")}>
-              Aaj sone ka rate?
+              Aaj 24K rate?
+            </button>
+            <button className="chart-btn" onClick={() => handleSendChat("Aaj 18k gold ka kya bhav hai?")}>
+              18K gold rate?
             </button>
             <button className="chart-btn" onClick={() => handleSendChat("50,000 rupaye mein kitna sona aayega?")}>
               ₹50,000 mein sona?
@@ -1461,7 +1583,7 @@ export default function AurumDashboard() {
           </div>
 
           <div className="footer-meta-links">
-            <span className="footer-version-tag">Release v2.4 (Enterprise Production)</span>
+            <span className="footer-version-tag">Release v3.1 (Dec 2026 Supercycle &amp; 18K Edition)</span>
             <a
               href="https://github.com/HarshkumarG007/AurumAI"
               target="_blank"

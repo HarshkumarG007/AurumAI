@@ -25,14 +25,14 @@ const TOOL_DEFINITIONS = [
       {
         name: "get_market_snapshot",
         description:
-          "Returns current landed retail market price (per 10g), MA7, MA15, MA30 and trend validation flag for gold_22k, gold_24k, or silver.",
+          "Returns current landed retail market price (per 10g), MA7, MA15, MA30 and trend validation flag for gold_24k, gold_22k, gold_18k, or silver.",
         parameters: {
           type: "OBJECT",
           properties: {
             metal: {
               type: "STRING",
-              enum: ["gold_22k", "gold_24k", "silver"],
-              description: "The precious metal to query: gold_24k, gold_22k, or silver",
+              enum: ["gold_24k", "gold_22k", "gold_18k", "silver"],
+              description: "The precious metal to query: gold_24k, gold_22k, gold_18k, or silver",
             },
           },
           required: ["metal"],
@@ -51,7 +51,7 @@ const TOOL_DEFINITIONS = [
             },
             metal: {
               type: "STRING",
-              enum: ["gold_22k", "gold_24k", "silver"],
+              enum: ["gold_24k", "gold_22k", "gold_18k", "silver"],
               description: "The metal to calculate for",
             },
           },
@@ -80,7 +80,7 @@ const TOOL_DEFINITIONS = [
             },
             preferred_metal: {
               type: "STRING",
-              enum: ["gold_22k", "gold_24k", "silver"],
+              enum: ["gold_24k", "gold_22k", "gold_18k", "silver"],
               description: "Optional metal type for the target (defaults to gold_24k)",
             },
           },
@@ -110,13 +110,21 @@ export async function generateCannedFallback(
   let metal: MetalType = "gold_24k";
   if (lower.includes("silver") || lower.includes("chandi")) {
     metal = "silver";
-  } else if (lower.includes("22k") || lower.includes("22 carat")) {
+  } else if (lower.includes("18k") || lower.includes("18 carat") || lower.includes("750")) {
+    metal = "gold_18k";
+  } else if (lower.includes("22k") || lower.includes("22 carat") || lower.includes("916")) {
     metal = "gold_22k";
   }
 
   const snapshot = await getMarketSnapshot(metal);
   const metalName =
-    metal === "gold_24k" ? "24K Gold" : metal === "gold_22k" ? "22K Gold" : "Silver";
+    metal === "gold_24k"
+      ? "24K Gold"
+      : metal === "gold_22k"
+      ? "22K Gold"
+      : metal === "gold_18k"
+      ? "18K Gold"
+      : "Silver";
 
   let maComparison = "";
   if (snapshot.ma15) {

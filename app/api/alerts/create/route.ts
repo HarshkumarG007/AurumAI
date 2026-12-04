@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { checkEndpointRateLimit } from "@/agent/utils/rate_limit";
+import { getMarketSnapshot } from "@/agent/tools/market_tools";
 import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
 
 interface AlertRequestBody {
   chat_id?: number | string;
-  preferred_metal: "gold_24k" | "gold_22k" | "silver";
+  preferred_metal: "gold_24k" | "gold_22k" | "gold_18k" | "silver";
   target_price_inr: number;
 }
 
@@ -37,9 +38,9 @@ export async function POST(req: NextRequest) {
     const { chat_id, preferred_metal, target_price_inr } = body;
 
     // 2. Strict input validation (Threat Model Mitigation 4)
-    if (!preferred_metal || !["gold_24k", "gold_22k", "silver"].includes(preferred_metal)) {
+    if (!preferred_metal || !["gold_24k", "gold_22k", "gold_18k", "silver"].includes(preferred_metal)) {
       return NextResponse.json(
-        { ok: false, error: "Invalid metal selected. Must be 'gold_24k', 'gold_22k', or 'silver'." },
+        { ok: false, error: "Invalid metal selected. Must be 'gold_24k', 'gold_22k', 'gold_18k', or 'silver'." },
         { status: 400 }
       );
     }
@@ -77,7 +78,8 @@ export async function POST(req: NextRequest) {
     const url = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 
-    let currentPrice = preferred_metal === "silver" ? 2355.65 : 157084.6;
+    const fallbackSnapshot = await getMarketSnapshot(preferred_metal);
+    let currentPrice = fallbackSnapshot.price_inr;
 
     if (url && key && !url.includes("your-project")) {
       const supabase = createClient(url, key);
@@ -93,11 +95,22 @@ export async function POST(req: NextRequest) {
 
       if (latestMarket?.price_inr) {
         currentPrice = Number(latestMarket.price_inr);
+      } else if (preferred_metal === "gold_18k") {
+        const { data: g24Market } = await supabase
+          .from("market_data")
+          .select("price_inr")
+          .eq("metal", "gold_24k")
+          .order("fetched_at", { ascending: false })
+          .limit(1)
+          .single();
+        if (g24Market?.price_inr) {
+          currentPrice = Math.round(Number(g24Market.price_inr) * 0.75 * 100) / 100;
+        }
       }
 
       // Persist only if permitted sandbox ID or authenticated admin
       if (allowDatabasePersist) {
-        await supabase.from("users").upsert(
+        const { error: upsertErr } = await supabase.from("users").upsert(
           {
             chat_id: userChatId,
             preferred_metal,
@@ -106,6 +119,9 @@ export async function POST(req: NextRequest) {
           },
           { onConflict: "chat_id" }
         );
+        if (upsertErr) {
+          console.warn("Supabase alert upsert deferred cleanly:", upsertErr.message);
+        }
       }
     }
 

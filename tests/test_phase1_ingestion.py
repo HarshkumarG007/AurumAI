@@ -116,10 +116,13 @@ def test_manual_pipeline_run_produces_all_ma_columns():
     Acceptance Criterion: Manual run produces a row with all MA columns populated.
     """
     records = run_pipeline()
-    assert len(records) == 3, f"Expected 3 metal records, got {len(records)}"
+    assert len(records) == 4, f"Expected 4 metal records, got {len(records)}"
     
     metals = {r["metal"] for r in records}
-    assert metals == {"gold_24k", "gold_22k", "silver"}
+    assert metals == {"gold_24k", "gold_22k", "gold_18k", "silver"}
+
+    by_metal = {r["metal"]: r for r in records}
+    assert abs(by_metal["gold_18k"]["price_inr"] - round(by_metal["gold_24k"]["price_inr"] * 0.75, 2)) <= 0.05
 
     for r in records:
         assert r["price_inr"] > 0, f"price_inr must be > 0 for {r['metal']}"
@@ -148,7 +151,7 @@ def test_cache_fallback_path_rule_011():
         assert "fx_rate" in data
 
         records = build_market_records(data, source)
-        assert len(records) == 3
+        assert len(records) == 4
         for r in records:
             assert r["source"] == "cache_fallback"
             assert r["ma7"] is not None

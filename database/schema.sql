@@ -1,11 +1,11 @@
 -- Aurum AI Database Schema
--- Version: 2.0 (2026-09-27)
+-- Version: 3.1 (2026-12-04 — Added 18K Gold support)
 -- Compliant with Aurum_AI_Specification.md §7 and RULE-017
 
 -- 1. Users table
 CREATE TABLE IF NOT EXISTS users (
     chat_id BIGINT PRIMARY KEY,
-    preferred_metal TEXT NOT NULL DEFAULT 'gold_24k' CHECK (preferred_metal IN ('gold_24k', 'gold_22k', 'silver')),
+    preferred_metal TEXT NOT NULL DEFAULT 'gold_24k' CHECK (preferred_metal IN ('gold_24k', 'gold_22k', 'gold_18k', 'silver')),
     target_price_inr NUMERIC(12, 2),
     tts_voice TEXT NOT NULL DEFAULT 'hi-IN-SwaraNeural',
     interaction_count INTEGER NOT NULL DEFAULT 0,
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
 -- 2. Market Data table
 CREATE TABLE IF NOT EXISTS market_data (
     id BIGSERIAL PRIMARY KEY,
-    metal TEXT NOT NULL CHECK (metal IN ('gold_24k', 'gold_22k', 'silver')),
+    metal TEXT NOT NULL CHECK (metal IN ('gold_24k', 'gold_22k', 'gold_18k', 'silver')),
     price_inr NUMERIC(12, 2) NOT NULL,
     price_usd NUMERIC(12, 4) NOT NULL,
     fx_rate NUMERIC(10, 4) NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS alert_history (
     id BIGSERIAL PRIMARY KEY,
     chat_id BIGINT NOT NULL,
     alert_type TEXT NOT NULL CHECK (alert_type IN ('target_hit', 'ma_deviation', 'trend_anomaly')),
-    metal TEXT NOT NULL CHECK (metal IN ('gold_24k', 'gold_22k', 'silver')),
+    metal TEXT NOT NULL CHECK (metal IN ('gold_24k', 'gold_22k', 'gold_18k', 'silver')),
     price_at_alert NUMERIC(12, 2),
     reference_price NUMERIC(12, 2),
     triggered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

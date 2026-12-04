@@ -78,3 +78,34 @@ def test_ml_benchmark_enforces_gating_invariant_rule_016():
     if verdict["statistical_edge_pct"] < 3.0:
         assert "FAIL" in verdict["gating_result"], "Must FAIL gating if statistical edge < 3.0%"
         assert "RULE-016" in verdict["action"], "Must enforce RULE-016 in action"
+
+
+def test_yearly_2026_cycles_integrity():
+    """Verify full-year 2026 bullion cycle telemetry, peaks/troughs, and recent swings."""
+    json_path = DATA_DIR / "yearly_2026_cycles.json"
+    assert json_path.exists(), "yearly_2026_cycles.json must exist"
+
+    with open(json_path, "r", encoding="utf-8") as f:
+        cycles = json.load(f)
+
+    meta = cycles["metadata"]
+    assert meta["year"] == 2026
+    assert meta["trading_days"] >= 200
+    assert meta["start_date"].startswith("2026-01-")
+
+    g = cycles["extremes"]["gold_24k"]
+    g18 = cycles["extremes"]["gold_18k"]
+    s = cycles["extremes"]["silver_1kg"]
+    assert g["peak_close"]["price_inr"] > g["trough_close"]["price_inr"]
+    assert g["peak_intraday"]["price_inr"] >= g["peak_close"]["price_inr"]
+    assert g18["peak_close_inr"] > g18["trough_close_inr"]
+    assert abs(g18["peak_close_inr"] - round(g["peak_close"]["price_inr"] * 0.75, 2)) <= 0.05
+    assert s["peak_close"]["price_inr"] > s["trough_close"]["price_inr"]
+    assert g["peak_to_trough_close_drop_pct"] < 0
+    assert s["peak_to_trough_close_drop_pct"] < 0
+
+    assert len(cycles["monthly_timeline"]) == 12
+    assert len(cycles["recent_rises_and_drops"]) >= 5
+    assert "gold_18k_inr" in cycles["recent_rises_and_drops"][0]
+    assert len(cycles["top_single_day_drops_gold"]) >= 5
+    assert len(cycles["top_single_day_rises_gold"]) >= 5

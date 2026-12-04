@@ -23,6 +23,7 @@ function safeCompare(a: string | null | undefined, b: string | null | undefined)
 const METAL_NAMES: Record<MetalType, string> = {
   gold_24k: "24K Fine Gold",
   gold_22k: "22K Standard Gold",
+  gold_18k: "18K Jewelry Gold",
   silver: "999 Fine Silver",
 };
 

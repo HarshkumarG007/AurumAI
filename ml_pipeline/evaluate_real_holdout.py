@@ -12,7 +12,12 @@ from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.preprocessing import StandardScaler
 
 def run_real_evaluation():
-    df = pd.read_csv("ml_pipeline/data/features_matrix.csv", parse_dates=["date"]).set_index("date")
+    raw_df = pd.read_csv("ml_pipeline/data/features_matrix.csv", parse_dates=["date"]).set_index("date")
+    target_col = "target_5d_dir"
+    fwd_ret_col = "target_5d_ret"
+
+    # Drop trailing rows lacking realized 5-day forward returns
+    df = raw_df.dropna(subset=[target_col, fwd_ret_col]).copy()
     print(f"Total Real Data Observations: {len(df)}")
 
     features = [
@@ -23,9 +28,6 @@ def run_real_evaluation():
     ]
     features = [f for f in features if f in df.columns]
     print(f"Features ({len(features)}): {features}")
-
-    target_col = "target_5d_dir"
-    fwd_ret_col = "target_5d_ret"
 
     # Reserve final untouched holdout (last 84 trading days ~ 4 months)
     n_final_holdout = 84
