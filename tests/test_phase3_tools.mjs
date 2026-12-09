@@ -14,6 +14,7 @@ import {
   checkUserTarget,
   updateUserTarget,
 } from "../agent/tools/market_tools.ts";
+import { classifyShockStatus } from "../agent/tools/live_market_sync.ts";
 import { generateCannedFallback } from "../agent/gemini_agent.ts";
 import { containsPriceOrMarketData, MANDATORY_DISCLAIMER_HINDI } from "../agent/utils/disclaimer.ts";
 
@@ -151,5 +152,19 @@ describe("Phase 3: LLM Integration & Tool Calling (RULE-001, RULE-002, RULE-003,
 
     // Must include the disclaimer
     assert.ok(response.text.includes(MANDATORY_DISCLAIMER_HINDI));
+  });
+
+  test("Autonomous Shock Classification: bidirectional surge and drop thresholds", () => {
+    const goldSurge = classifyShockStatus("gold_24k", 1.85, 0.5);
+    assert.strictEqual(goldSurge.status, "SURGE");
+    assert.strictEqual(goldSurge.reason, "sudden_rise");
+
+    const silverDrop = classifyShockStatus("silver", -3.1, -1.0);
+    assert.strictEqual(silverDrop.status, "DROP");
+    assert.strictEqual(silverDrop.reason, "sudden_drop");
+
+    const steady = classifyShockStatus("gold_24k", 0.35, 0.4);
+    assert.strictEqual(steady.status, "NORMAL");
+    assert.strictEqual(steady.reason, null);
   });
 });

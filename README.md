@@ -29,10 +29,11 @@
    - [Phase 13: CI/CD Pipeline Resilience & FFmpeg Runner Integration](#phase-13-cicd-pipeline-resilience--ffmpeg-runner-integration)
    - [Phase 14: Vintage Manuscript Monograph & Interactive Storytelling UI](#phase-14-vintage-manuscript-monograph--interactive-storytelling-ui)
    - [Phase 15: 2026 Bullion Supercycle Observatory & 18K Jewelry Gold (Release v3.1)](#phase-15-2026-bullion-supercycle-observatory--18k-jewelry-gold-release-v31)
-   - [Engineering Evolution & Release Progression (v1.0 → v3.1)](#engineering-evolution--release-progression-v10--v31)
+   - [Phase 16: Autonomous Daily Self-Refresh & Bidirectional Sudden Shock Monitor (Release v3.2)](#phase-16-autonomous-daily-self-refresh--bidirectional-sudden-shock-monitor-release-v32)
+   - [Engineering Evolution & Release Progression (v1.0 → v3.2)](#engineering-evolution--release-progression-v10--v32)
    - [2026 Bullion Supercycle: Full-Year Rises, Drops, Peaks & Troughs](#feature-5-2026-bullion-supercycle-observatory-peaks-troughs--recent-risesdrops)
 6. [The 30 Numbered Engineering Rules](#6-the-30-numbered-engineering-rules)
-7. [Local Development, Testing & Verification Guide (50/50 Tests Passing)](#7-local-development-testing--verification-guide-5050-tests-passing)
+7. [Local Development, Testing & Verification Guide (54/54 Tests Passing)](#7-local-development-testing--verification-guide-5454-tests-passing)
 8. [Repository Structure](#8-repository-structure)
 9. [License, Attribution & Developer Network](#9-license-attribution--developer-network)
 
@@ -81,16 +82,16 @@ Explore the complete technical literature of Aurum AI through this interactive d
 
 | Badge / Category | Document & File Link | Context & Focus Area | Highlights & Why You Should Read It | Primary Audience |
 |---|---|---|---|---|
-| 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide (v3.1)** | Central operational manual covering the 15-phase engineering architecture, 18K/22K/24K/Silver pipeline, 2026 supercycle observatory, responsive multi-device screenshots, design justifications, and the 50/50 automated test suite. | All Engineers & Reviewers |
-| 📖 **Technical Monograph** | [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) | **First-Person Engineering Retrospective & Whitepaper (v3.1)** | Exhaustive 16-section engineering narrative by **Harsh Kumar Gupta**. Covers the kitchen-table origin, 781-day econometrics, Chapter VIII (Dec 4, 2026 Supercycle & `-8.18` Physical Sharpe proof), and architectural trade-offs. | AI/ML Engineers, Quants & Architects |
+| 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide (v3.2)** | Central operational manual covering the 16-phase autonomous engineering architecture, self-sustaining daily market sync, bidirectional sudden fall/rise alerting, 18K/22K/24K/Silver pipeline, and the 54/54 automated test suite. | All Engineers & Reviewers |
+| 📖 **Technical Monograph** | [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) | **First-Person Engineering Retrospective & Whitepaper (v3.1)** | Exhaustive 16-section engineering narrative by **Harsh Kumar Gupta**. Covers the kitchen-table origin, multi-asset econometrics, 2026 Supercycle shocks, and physical Sharpe proofs. | AI/ML Engineers, Quants & Architects |
 | 📐 **Bullion Specification** | [`Aurum_AI_Specification.md`](./Aurum_AI_Specification.md) | **Mathematical Pricing & Physical Bullion Invariants (v3.1)** | Exact deterministic formulas converting global COMEX spot ($/oz) to Indian landed INR per 10g ($1.18\times$ duty/GST multiplier), 22K (`916`) & **18K (`750`)** purity scaling, and alert suppression rules. | Quants, Financial Analysts, Backend Devs |
 | 🤖 **Agent Build Architecture** | [`Aurum_AI_Build_Rules_and_Prompt.md`](./Aurum_AI_Build_Rules_and_Prompt.md) | **30 Engineering Rules & AI Prompt Masterfile (v3.0)** | Master blueprint codifying 30 invariant rules (`RULE-001`..`RULE-030`), Gemini Flash function schemas, non-directive Hindi persona constraints, and end-to-end execution phases. | LLM Engineers, Prompt Architects |
 | 🛡️ **Red Team Security** | [`RED_TEAM_AUDIT_REPORT.md`](./RED_TEAM_AUDIT_REPORT.md) | **Zero-Knowledge Privacy, Security & Threat Audit** | Strict Red Team assessment covering automated Pillow PNG/EXIF metadata purging, constant-time auth (`crypto.timingSafeEqual`), bounded LRU rate limiting, and clean git history verification. | Security Engineers, DevSecOps |
-| 📊 **Econometric Research** | [`EDA_REPORT.md`](./EDA_REPORT.md) | **781-Day Multi-Asset Statistical Profiling (Dec 2026)** | Quantitative report covering gold, silver, USD/INR, crude oil, and 10Y yields (`2023-12-04` to `2026-12-04`). Features ADF stationarity tests ($t = -25.692$ log returns) and fat-tailed kurtosis (`5.07`). | Data Scientists, Econometricians |
+| 📊 **Econometric Research** | [`EDA_REPORT.md`](./EDA_REPORT.md) | **3-Year Multi-Asset Statistical Profiling (Dec 9, 2026)** | Quantitative report covering gold, silver, USD/INR, crude oil, and 10Y yields (`2024-09-13` to `2026-12-09`, 580 aligned trading days). Features ADF stationarity tests ($t = -25.665$ log returns) and fat-tailed kurtosis (`5.138`). | Data Scientists, Econometricians |
 | 🏗️ **System Topology** | [`architecture.md`](./architecture.md) | **Decoupled Lifecycles & Async Cloud Blueprint** | Complete system topology mapping the hourly GitHub Actions ingestion job, real-time Next.js webhook gateway, Edge-TTS audio pipeline, and zero-cost free-tier stack. | Cloud Architects, DevOps |
 | 📋 **Product Requirements** | [`PRD.md`](./PRD.md) | **Product Requirements & Cultural Hindi Persona** | Defines household user persona, conversational Hindi/Hinglish UX, affordability/alert functional specs, and non-directive compliance guardrails. | Product Managers, UX Designers |
 | ✨ **Design Tokens & UI** | [`design.md`](./design.md) | **Obsidian-Gold Design System & Micro-Interactions** | Obsidian (`#080A0F`), Metallic Gold (`#D4AF37`), Vintage Burned Parchment tokens, fluid `clamp()` typography, and responsive 4-card / 2×2 / 1×4 grid breakpoints. | Frontend Engineers, UI/UX Designers |
-| 🗺️ **Sprint Roadmap** | [`task.md`](./task.md) | **Master 15-Phase Backlog & 50/50 Test Checklist** | End-to-end task ledger from Phase 1 ingestion through Phase 15 (`2026 Bullion Supercycle Observatory & 18K Jewelry Gold`), tracking 19 Python + 31 TypeScript verified tests. | Project Leads, QA Engineers |
+| 🗺️ **Sprint Roadmap** | [`task.md`](./task.md) | **Master 16-Phase Backlog & 54/54 Test Checklist** | End-to-end task ledger from Phase 1 ingestion through Phase 16 (`Autonomous Daily Self-Refresh & Sudden Shock Monitor`), tracking 22 Python + 32 TypeScript verified tests. | Project Leads, QA Engineers |
 | 🧠 **Institutional Memory** | [`memory.md`](./memory.md) | **Engineering Decisions Log & Quota Ledger** | Persistent log of architectural trade-offs, bug root causes (`NaN` holdout fix, `edge-tts>=7.4.2` 403 patch, per-row DB degradation), and live free-tier provider limits. | Core Maintainers |
 | ⚖️ **Operational Rules** | [`rules.md`](./rules.md) | **System Invariants & Operating Guidelines** | Compact engineering reference enforcing deterministic arithmetic, server-bound `chat_id`, ephemeral audio deletion, and zero-cost mandates. | Maintainers & Contributors |
 
@@ -250,7 +251,7 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
    - **15-Day MA:** Bi-weekly benchmark used for alert trigger deviations.
    - **30-Day MA:** Monthly trend baseline.
    - **Color-Coded Deviation Badges:** Green badge (`below`) indicates the current price is trading at a discount relative to the moving average; Red badge (`above`) indicates a premium.
-4. **Live System Telemetry Bar:** Displays real-time connection status with Supabase PostgreSQL, hourly GitHub Actions cron cadence, landed tax formula, and the active `RULE-016` ML gating invariant.
+4. **Autonomous Telemetry Bar & 1D Shock Badges:** Displays real-time Market Pulse (`Sudden Surge Detected`, `Sudden Drop Detected`, or `Autonomous Steady Tracking`), 5-minute client auto-polling with tab-focus revalidation, manual `⟳ Sync Live Rates` refresh button, and `1D %` / `Shock Status` badges on every bullion card.
 
 ---
 
@@ -279,12 +280,12 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 1. **RULE-016 Gating Invariant Active Banner:**
    - Clearly alerts users that Aurum AI strictly forbids deploying price prediction models that fail to demonstrate an out-of-sample edge $> 3.0\%$ over baseline.
 2. **Multi-Model Benchmark Selector:**
-   - Toggle between **1. Naive Majority Baseline (56.12%)**, **2. Regularized Logistic L2 (38.44%)**, **3. Random Forest (43.88%)**, and **4. HistGradientBoosting (40.48%)** (best candidate edge: **-12.24%**, fail gating; untouched holdout: **47.62%** vs **60.71%** naive with **-8.18** physical Sharpe).
+   - Toggle between **1. Naive Majority Baseline (55.10%)**, **2. Regularized Logistic L2 (43.54%)**, **3. Random Forest (47.96%)**, and **4. HistGradientBoosting (39.46%)** (best candidate edge: **-7.14%**, fail gating; untouched holdout: **44.05%** vs **61.51%** naive with **-9.37** physical Sharpe).
    - Displays Out-of-Sample Accuracy, Precision, Recall, Brier Score Loss, Worst-Fold Drawdown, and Empirical Edge vs. Baseline.
 3. **Augmented Dickey-Fuller (ADF) Stationarity Diagnostics Table:**
-   - Demonstrates econometric time-series properties through Dec 4, 2026: Raw gold landed prices contain a unit root ($t = -1.593, p > 0.10$, Non-Stationary $I(1)$), while Daily Log Returns are stationary ($t = -25.692, p < 0.001$, Stationary $I(0)$).
+   - Demonstrates econometric time-series properties through Dec 9, 2026: Raw gold landed prices contain a unit root ($t = -1.538, p > 0.10$, Non-Stationary $I(1)$), while Daily Log Returns are stationary ($t = -25.665, p < 0.001$, Stationary $I(0)$).
 4. **Cross-Asset EDA Insights & Kurtosis:**
-   - Documents cross-asset 5-day directional drivers and highlights the **fat-tailed risk profile** (excess kurtosis of **5.07**, negative skewness **-0.958**).
+   - Documents cross-asset 5-day directional drivers and highlights the **fat-tailed risk profile** (excess kurtosis of **5.14**, negative skewness **-0.961**).
 
 ---
 
@@ -295,10 +296,10 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
    - Select **24K Gold**, **22K Gold**, **18K Gold** (preset `₹94,000`), or **Silver**, set a target price in INR, and enter a Telegram chat ID.
    - Evaluates live trigger state via `/api/alerts/create` with strict IDOR sandbox isolation (`SANDBOX_SIMULATION`) and 48-hour cooldown anti-spam tracking.
 2. **International vs. Domestic Landed Arbitrage Explorer:**
-   - Displays the deterministic CBIC waterfall: COMEX Spot (`$3,680.50/oz`) $\rightarrow$ USD/INR (`₹92.97`) $\rightarrow$ Pure Unrefined Bullion (`₹1,10,039.07`) $\rightarrow$ +15% Customs Duty (`+₹16,505.86`) $\rightarrow$ +3% GST (`+₹3,301.17`) $\rightarrow$ **24K Landed (`₹1,29,846.10`)**, plus derived **22K (`916`)** and **18K (`750`)** retail counter benchmarks.
+   - Displays the deterministic CBIC waterfall from live COMEX spot (`$3,803.90/oz`) $\rightarrow$ USD/INR (`₹92.57`) $\rightarrow$ Pure Unrefined Bullion $\rightarrow$ +15% Customs Duty $\rightarrow$ +3% GST $\rightarrow$ **24K Landed (`₹1,33,589.53`)**, plus derived **22K (`916`)** and **18K (`750`)** retail counter benchmarks.
 3. **In-Browser Hindi Voice Companion Preview:**
    - Synthesizes a spoken Hindi market briefing (`hi-IN-SwaraNeural`) covering live 24K and 18K gold rates.
-4. **Web Conversation Sandbox & Release v3.1 Footer:**
+4. **Web Conversation Sandbox & Release v3.2 Footer:**
    - Supports 24K, 22K, **18K (`"18k"` / `"750"`)**, and Silver queries alongside directive safety tests (*"Should I buy today?"*) that enforce `RULE-003` and mandatory disclaimers.
 
 ---
@@ -307,9 +308,9 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 ![2026 Bullion Supercycle Observatory — Peaks, Bottoms & Recent Rises/Drops](docs/screenshots/web_2026_supercycle_recent.png)
 ![18K Gold 2026 Trajectory Curve & Full 12-Month Rise/Drop Ledger](docs/screenshots/web_2026_supercycle_18k_ledger.png)
 
-Generated deterministically by [`ml_pipeline/data_engineering/yearly_2026_cycles.py`](./ml_pipeline/data_engineering/yearly_2026_cycles.py) across **241 trading sessions** (`2026-01-02` to `2026-12-04`) and rendered in `#market-2026` ([`Market2026Observatory.tsx`](./app/components/Market2026Observatory.tsx)):
-- Switch interactively across **24K Gold (10g)**, **22K Gold (10g)**, **18K Gold (10g)**, and **999 Silver (1 kg)** with hover inspection over all 241 daily closes and landmark markers (`ATH Peak`, `Jun NFP`, `2026 Low`, `Dec 4`).
-- Explore three chronological sub-tabs: **1. Most Recent Rises & Drops (Nov–Dec 2026)**, **2. 2026 Top Single-Day Crashes & Rallies**, and **3. Full 12-Month 2026 Rise & Drop Ledger**.
+Generated deterministically and date-agnostically by [`ml_pipeline/data_engineering/yearly_2026_cycles.py`](./ml_pipeline/data_engineering/yearly_2026_cycles.py) across **244 trading sessions** (`2026-01-02` to `2026-12-09`) — plus runtime live self-healing in `/api/market/history` — and rendered in `#market-2026` ([`Market2026Observatory.tsx`](./app/components/Market2026Observatory.tsx)):
+- Switch interactively across **24K Gold (10g)**, **22K Gold (10g)**, **18K Gold (10g)**, and **999 Silver (1 kg)** with hover inspection over daily closes and dynamic landmark markers (`ATH Peak`, `Jun NFP`, `2026 Low`, `12-09`).
+- Monitor live 7D momentum, 2026 sudden surge/drop tallies (**64 Surges / 60 Drops**), and filter directly between **Recent 15 Days** and **Sudden Shocks (1D ≥ Threshold)**.
 
 ##### Full-Year 2026 Extreme Peaks & Lower-Most Troughs (INR Landed, 15% Duty + 3% GST)
 
@@ -320,27 +321,29 @@ Generated deterministically by [`ml_pipeline/data_engineering/yearly_2026_cycles
 | **2026 Lower-Most Trough (Intraday)** | **₹1,20,597.38** | ₹1,10,547.60 | **₹90,448.04** | **₹1,41,019.00** | Gold `$3,425.20/oz`, Silver `$40.05/oz` (**Nov 25, 2026**) |
 | **2026 Lower-Most Trough (Close)** | **₹1,23,728.22** | ₹1,13,417.54 | **₹92,796.17** | **₹1,40,154.00** | Gold `$3,535.80/oz` (**Nov 26**; active session `$3,515.40` Nov 20) |
 | **Peak-to-Trough Drawdown** | **-33.38%** close (**-38.68%** intraday) | **-33.38%** | **-33.38%** | **-64.92%** close (**-66.98%** intraday) | Post-January leverage & autumn washout |
-| **Current Standing (Dec 4, 2026)** | **₹1,29,726.18** close (`₹1,29,814.36` live) | **₹1,18,915.66** (`₹1,18,996.50` live) | **₹97,294.64** (`₹97,360.77` live) | **₹1,54,363.00** (`₹1,546.27/10g` live) | `-12.25%` Gold YTD / `-35.37%` Silver YTD; `+4.85%` / `+10.14%` above Nov floor |
+| **Current Standing (Dec 9, 2026)** | **₹1,33,614.21** close (`₹1,33,589.53` live) | **₹1,22,479.69** (`₹1,22,457.07` live) | **₹1,00,210.66** (`₹1,00,192.15` live) | **₹1,59,322.00** (`₹1,593.18/10g` live) | `-9.62%` Gold YTD / `-33.30%` Silver YTD; `+7.99%` / `+13.68%` above Nov floor |
 
-##### Most Recent Rises & Drops (Late Nov – Dec 4, 2026) & Top 2026 Single-Day Shocks
+##### Most Recent Rises & Drops (Late Nov – Dec 9, 2026) & Top 2026 Single-Day Shocks
 
 | Date | 24K Gold (10g) | 22K Gold (10g) | 18K Gold (10g) | Gold 1D Move | Silver 1 kg Close | Silver 1D Move | Key Macro Driver |
 |---|---|---|---|---|---|---|---|
-| **2026-12-04** | **₹1,29,726.18** (`₹1,29,814.36` live) | ₹1,18,915.66 | ₹97,294.64 (`₹97,360.77` live) | **-2.48%** | **₹1,54,363.00** | **-4.72%** | "Black Friday" pullback: RBI 50 bps repo hike to 6.0%, DXY > 105, US Fed 25 bps hike repricing |
+| **2026-12-09** | **₹1,33,614.21** (`₹1,33,589.53` live) | ₹1,22,479.69 | ₹1,00,210.66 | **+0.03%** | **₹1,59,322.00** | **+0.81%** | Soft US November payrolls (`-6,000`), PBoC accumulation & Fed commentary |
+| **2026-12-08** | **₹1,33,577.32** | ₹1,22,445.88 | ₹1,00,182.99 | **+0.06%** | **₹1,58,037.00** | **+0.38%** | Steady post-weekend recovery above ₹1.335L/10g |
+| **2026-12-07** | **₹1,33,497.41** | ₹1,22,372.63 | ₹1,00,123.06 | **+0.82%** | **₹1,57,433.00** | **-1.53%** | USD/INR firmness (`₹92.97`) cushioned Gold despite silver softness |
+| **2026-12-04** | **₹1,32,406.78** | ₹1,21,372.88 | ₹99,305.08 | **-0.47%** | **₹1,59,880.00** | **-1.32%** | Settled pullback after RBI 50 bps repo rate hike to 6.0% & DXY > 105 |
 | **2026-12-03** | **₹1,33,025.58** | ₹1,21,940.11 | ₹99,769.18 | **+2.99%** | **₹1,62,013.00** | **+4.34%** | Pre-policy technical short-covering rally |
 | **2026-12-02** | ₹1,29,158.18 | ₹1,18,395.00 | ₹96,868.64 | **+1.71%** | ₹1,55,281.00 | **+3.65%** | Safe-haven bounce off early-December dip |
-| **2026-12-01** | ₹1,26,987.70 | ₹1,16,405.39 | ₹95,240.78 | **-1.80%** | ₹1,49,814.00 | **-1.05%** | Month-open profit taking & dollar firmness |
-| **2026-11-27** | ₹1,27,653.63 | ₹1,17,015.83 | ₹95,740.22 | **+3.17%** | ₹1,51,402.00 | **+8.03%** | Sharp relief rebound off 2026 close troughs |
-| **2026-11-20** | ₹1,24,424.58 | ₹1,14,055.87 | ₹93,318.44 | **-4.79%** | ₹1,43,667.00 | **-7.58%** | Heavy November margin liquidation wave |
+| **2026-11-23** | ₹1,28,376.54 | ₹1,17,678.50 | ₹96,282.40 | **+3.18%** | ₹1,51,697.00 | **+4.45%** | Autumn mean-reversion bounce off mid-November flush |
+| **2026-11-20** | ₹1,24,424.58 | ₹1,14,055.86 | ₹93,318.44 | **-4.79%** | ₹1,45,240.00 | **-7.58%** | Heavy November margin liquidation wave |
 | **2026-03-25** *(Top Rise)* | — | — | — | **+4.59%** | — | — | Single-largest 2026 Gold 1-day rebound (vs. Silver **+13.95%** on Jan 26) |
 | **2026-01-30** *(Top Drop)* | — | — | — | **-11.03%** | — | **-31.54%** | Historic CME margin hike liquidation day |
 
-##### Full 12-Month 2026 Trajectory Ledger (241 Sessions)
+##### Full 12-Month 2026 Trajectory Ledger (244 Sessions)
 
 | Month | 24K Gold Close | 22K Gold Close | 18K Gold Close | Gold MoM % | Silver 1 kg Close | Silver MoM % | Dominant 2026 Regime |
 |---|---|---|---|---|---|---|---|
 | **Jan 2026** | ₹1,65,224.89 | ₹1,51,456.15 | ₹1,23,918.67 | **+11.76%** | ₹2,72,607 | **+14.13%** | Parabolic ATH ($5,586 intraday) & Jan 30 crash |
-| **Feb 2026** | ₹1,81,190.46 | ₹1,66,091.26 | ₹1,35,892.85 | **+9.66%** | ₹3,19,996 | **+17.38%** | Secondary recovery surge |
+| **Feb 2026** | ₹1,81,190.46 | ₹1,66,091.25 | ₹1,35,892.85 | **+9.66%** | ₹3,19,996 | **+17.38%** | Secondary recovery surge |
 | **Mar 2026** | ₹1,66,368.42 | ₹1,52,504.39 | ₹1,24,776.32 | **-8.18%** | ₹2,67,365 | **-16.45%** | Yield shock retreat |
 | **Apr 2026** | ₹1,66,708.88 | ₹1,52,816.47 | ₹1,25,031.66 | **+0.20%** | ₹2,64,791 | **-0.96%** | Choppy consolidation |
 | **May 2026** | ₹1,67,362.73 | ₹1,53,415.84 | ₹1,25,522.05 | **+0.39%** | ₹2,75,535 | **+4.06%** | May 13 15%+3% customs duty reaffirmation |
@@ -350,16 +353,16 @@ Generated deterministically by [`ml_pipeline/data_engineering/yearly_2026_cycles
 | **Sep 2026** | ₹1,52,561.68 | ₹1,39,848.21 | ₹1,14,421.26 | **-5.92%** | ₹2,18,995 | **-8.61%** | Higher-for-longer breakdown |
 | **Oct 2026** | ₹1,40,745.62 | ₹1,29,016.82 | ₹1,05,559.21 | **-7.75%** | ₹1,77,234 | **-19.07%** | Psychological floor breach |
 | **Nov 2026** | ₹1,29,320.91 | ₹1,18,544.17 | ₹96,990.68 | **-8.12%** | ₹1,51,405 | **-14.57%** | 2026 trough & margin flush (₹1,20,597 Nov 25 low) |
-| **Dec 2026 (to Dec 4)** | ₹1,29,726.18 | ₹1,18,915.66 | ₹97,294.64 | **+0.31%** | ₹1,54,363 | **+1.95%** | Dec 3 rebound & Dec 4 Black Friday dip |
+| **Dec 2026 (to Dec 09)** | ₹1,33,614.21 | ₹1,22,479.69 | ₹1,00,210.66 | **+3.32%** | ₹1,59,322 | **+5.23%** | Recovery above ₹1.335L on PBoC buying & weak US payrolls |
 
 ---
 
 #### Feature 6: Interactive Vintage Manuscript Monograph & Attribution Footer
 ![Vintage Manuscript Monograph Modal — Chapter VIII & Deep Blur Backdrop](docs/screenshots/web_journal_v31_modal.png)
-![Web Sandbox & Animated Release v3.1 Obsidian-Gold Footer](docs/screenshots/web_alerts_sandbox.png)
+![Web Sandbox & Animated Release v3.2 Obsidian-Gold Footer](docs/screenshots/web_alerts_sandbox.png)
 
-1. **Burned-Edge Ink & Feather Monograph:** Accessible both as a deep-blurred pop-up modal (`backdrop-filter: blur(22px)`) directly from the dashboard footer and as a standalone SEO route (`/journal`), rendering all 8 chapters including **Chapter VIII (`The 2026 Bullion Supercycle & Dec 4 Re-Evaluation Proof`)**.
-2. **Release v3.1 Attribution & Network Bar:** Highlights verified LinkedIn, GitHub, Telegram bot links, SEBI compliance notices, and live release metadata (`Release v3.1 • CC AurumAI 2026`).
+1. **Burned-Edge Ink & Feather Monograph:** Accessible both as a deep-blurred pop-up modal (`backdrop-filter: blur(22px)`) directly from the dashboard footer and as a standalone SEO route (`/journal`), rendering all 8 chapters.
+2. **Release v3.2 Attribution & Network Bar:** Highlights verified LinkedIn, GitHub, Telegram bot links, SEBI compliance notices, and live release metadata (`Release v3.2 • CC AurumAI 2026`).
 
 ---
 
@@ -754,20 +757,26 @@ flowchart TD
   Condition: Current_Price <= User_Target
   ```
   - *Suppression:* Once per target crossing. Suppressed if triggered within 48 hours for the same target state.
-- **Rule 2: Moving Average Deviation:**
+- **Rule 2: Moving Average Downside Deviation:**
   ```text
   Deviation % = ((Current_Price - MA15) / MA15) * 100
   Condition:   Deviation % < -1.5%
   ```
-  - *Suppression:* Strict 48-hour cooldown per user per metal.
+  - *Suppression:* Strict 48-hour cooldown per user per metal (`ma_deviation`).
+- **Rule 3: Bidirectional Sudden Market Shock Monitor (Release v3.2):**
+  ```text
+  Gold (24K/22K/18K): |1D Change %| >= 1.5%  OR  Deviation % > +2.0% above MA15
+  Silver:             |1D Change %| >= 2.5%  OR  Deviation % > +3.0% above MA15
+  ```
+  - *Scope:* Evaluates **all registered users** (even without a custom price target), mapping sudden surges and sharp crashes into `alert_history` (`trend_anomaly`) with a strict 48-hour cooldown and mandatory Hindi disclaimer (`RULE-012`).
 - **Execution Architecture:**
-  Integrated directly inside the hourly GitHub Actions fetch job via [`ml_pipeline/alert_engine.py`](./ml_pipeline/alert_engine.py) and secured API route [`app/api/cron/process-alerts/route.ts`](./app/api/cron/process-alerts/route.ts).
+  Integrated inside the hourly GitHub Actions fetch job via [`ml_pipeline/alert_engine.py`](./ml_pipeline/alert_engine.py), runtime Yahoo self-healing in [`agent/tools/live_market_sync.ts`](./agent/tools/live_market_sync.ts), and secured API route [`app/api/cron/process-alerts/route.ts`](./app/api/cron/process-alerts/route.ts).
 
 #### 4. Acceptance Criteria Verification
 - Set test user target to ₹160,000 when market price was ₹157,000. Confirmed **exactly 1 alert fired**.
 - Evaluated identical conditions 1 hour and 24 hours later. Confirmed **0 alerts fired (100% suppressed)**.
-- Verified MA deviation trigger ($>1.5\%$ drop) fired once and suppressed repeat triggers within 48h.
-- Verified via [`tests/test_phase5_alerts.py`](./tests/test_phase5_alerts.py) (3/3 tests passed).
+- Verified MA downside deviation trigger ($>1.5\%$ drop) and bidirectional sudden rise/drop shock alerts fired once for both targeted and target-less users, suppressing repeat triggers within 48h.
+- Verified via [`tests/test_phase5_alerts.py`](./tests/test_phase5_alerts.py) (5/5 tests passed).
 
 ---
 
@@ -1426,7 +1435,54 @@ flowchart TD
 
 ---
 
-### Engineering Evolution & Release Progression (v1.0 → v3.1)
+### Phase 16: Autonomous Daily Self-Refresh & Bidirectional Sudden Shock Monitor (Release v3.2)
+
+#### 1. Layman's Explanation
+Financial dashboards and chat assistants go stale the moment you stop pushing manual commits—or only warn you when prices crash, missing sudden upward rallies. Phase 16 makes Aurum AI **100% self-sustaining**: twice every day GitHub Actions automatically rebuilds datasets and commits updates back to `main`, serverless APIs self-heal stale quotes directly from Yahoo Finance, the dashboard auto-polls every 5 minutes and on tab focus, and both Python & Telegram cron workers alert **every registered user** on sharp **1-day rises OR drops** (`trend_anomaly`) under strict 48-hour cooldown rules.
+
+#### 2. Release v3.2 Self-Sustaining Architecture
+
+```mermaid
+flowchart TD
+    AUTO["Daily Autonomous GitHub Actions<br/>07:00 IST & 19:00 IST"] -->|Rebuild CSV/EDA/2026 JSON| COMMIT["Auto-Commit [skip ci] -> main"]
+    HOURLY["Hourly Quote Fetch<br/>0 * * * *"] --> FETCH_PY["ml_pipeline/fetch.py<br/>Compute prev_close & 1D %"]
+    FETCH_PY --> SUPA["Supabase market_data"]
+    LIVE_API["/api/market/live & /history"] -->|If DB/Cache > 2h Stale| YSYNC["agent/tools/live_market_sync.ts<br/>Yahoo v8 Chart Self-Heal"]
+    YSYNC --> UI["5m Client Poll + Focus Revalidation<br/>1D Shock Badges & Radar"]
+    CRON_ALERTS["/api/cron/process-alerts"] -->|All Users - Bidir| SHOCK{"Sudden Rise/Fall?<br/>Gold ±1.5% | Silver ±2.5%"}
+    SHOCK -->|First Crossing in 48h| TG["Telegram Volatile Shock Alert<br/>(trend_anomaly + Disclaimer)"]
+```
+
+```
++-----------------------------------------------------------------------------------+
+|       PHASE 16: AUTONOMOUS SELF-SUSTAINING REFRESH & SUDDEN SHOCK ENGINE           |
++-----------------------------------------------------------------------------------+
+ [1. Zero-Touch Repo Automation (.github/workflows/daily_autonomous_refresh.yml)]
+   ├── Runs at 01:30 UTC (07:00 IST) & 13:30 UTC (19:00 IST)
+   ├── Executes fetch.py -> miner -> features -> eda -> yearly_2026 -> benchmark
+   └── Auto-commits refreshed ml_pipeline/data/ to main ([skip ci]) on changes
+ [2. Runtime Serverless Self-Healer (agent/tools/live_market_sync.ts)]
+   ├── Intercepts stale Supabase/cache rows (>2h) on /api/market/live & /history
+   ├── Queries Yahoo Finance Chart JSON (GC=F, SI=F, INR=X) with 5-min TTL guard
+   └── Merges newer trading bars into yearly_2026_cycles runtime payload
+ [3. Bidirectional Sudden Rise & Fall Engine (alert_engine.py & process-alerts)]
+   ├── Gold: |1D %| >= 1.5% or MA15 Upside Surge > +2.0%  -> trend_anomaly (48h CD)
+   ├── Silver: |1D %| >= 2.5% or MA15 Upside Surge > +3.0% -> trend_anomaly (48h CD)
+   └── Evaluates ALL users (removed mandatory target_price_inr IS NOT NULL filter)
++-----------------------------------------------------------------------------------+
+```
+
+#### 3. Engineering Justifications ("Why & How" of Phase 16)
+1. **Why Combine GitHub Auto-Commits with Runtime Serverless Self-Healing (`live_market_sync.ts`)?**
+   Vercel static JSON imports update on redeploy, whereas GitHub Actions without `contents: write` auto-commits leaves repository datasets frozen if nobody pushes code for weeks. Pairing `daily_autonomous_refresh.yml` (`[skip ci]` commits twice daily) with runtime stale detection (`>2h -> getLiveMarketSync()`) guarantees fresh rates instantaneously in memory even between commits.
+2. **Why Lift `.not("target_price_inr", "is", null)` and Map Shocks to `trend_anomaly`?**
+   Previously, users who only used `/start` without `/set_target` received zero volatility warnings, and only downward moves (`< -1.5%` MA15) were monitored. Evaluating all registered users on both sharp 1-day drops and sudden surges—and mapping sudden shocks onto the existing SQL `CHECK` enum value `trend_anomaly` (`alert_history`)—ships full bidirectional volatility radar with zero downtime against existing Postgres DDL.
+3. **Why Date-Agnostic Catalyst & Shock Extraction (`yearly_2026_cycles.py`)?**
+   Removing hardcoded December date labels ensures autonomous cron runs tomorrow automatically append Dec 10, Dec 11, and beyond into `sudden_shocks_2026`, `recent_catalysts`, and the Radar banner (`64 Surges / 60 Drops` tracked through Dec 9, 2026).
+
+---
+
+### Engineering Evolution & Release Progression (v1.0 → v3.2)
 
 | Release | Core Milestone | Engineering Problem Solved ("Why") | Implementation Mechanism ("How") | Quantified Result / Proof |
 |---|---|---|---|---|
@@ -1434,6 +1490,7 @@ flowchart TD
 | **v2.0** | **Multi-Asset ML, Red Team & Journal** (Phases 8–14) | Retail AI bots ignore transaction spread/GST friction & expose EXIF/timing side-channels. | 5-asset 38-feature mining, walk-forward gating, 4% physical Sharpe simulation, `timingSafeEqual`, Pillow EXIF purge, Vintage Journal UI. | `48/48` tests; Negative edge locked (`RULE-016`); `0` PII/secrets across git history. |
 | **v3.0** | **2026 Supercycle & Dec 4 Macro Refresh** (Phase 15a) | Users need full-year peaks, November troughs & Dec 4 RBI/DXY pullback visibility in sub-second UX. | `yearly_2026_cycles.py` pre-aggregator across 241 sessions, SVG observatory (`#market-2026`), trailing `NaN` holdout fix. | `49/49` tests; Holdout `-8.18` physical Sharpe; `<5ms` SSR cycle telemetry. |
 | **v3.1** | **Full 18K Jewelry Gold & UI Hardening** (Phase 15b) | Indian jewelry buyers price purchases in **18K (750)** alongside 22K/24K; live schema migration & 4-card density needed zero-downtime resilience. | Added `gold_18k` (`0.75×`) in SQL/migrations/API/Gemini/UI, per-row DB fallback, `4×1 -> 2×2` grid fix, `edge-tts>=7.4.2` fix, 9 scrubbed Playwright PNGs. | **50/50 tests green**, `0` build errors, `0px` desktop & mobile overflow. |
+| **v3.2** | **Autonomous Daily Refresh & Bidirectional Shock Radar** (Phase 16) | Dashboards & alerts stalled without manual pushes and missed sudden price spikes or target-less users. | `daily_autonomous_refresh.yml` auto-commit cron, `live_market_sync.ts` stale self-healing, `trend_anomaly` bidirectional sudden rise/drop alerts, 5m client auto-poll + Radar UI. | **54/54 tests green** (`22 Py + 32 TS`), `244` sessions synced to Dec 9, `0px` overflow. |
 
 ---
 
@@ -1474,7 +1531,7 @@ flowchart TD
 
 ---
 
-## 7. Local Development, Testing & Verification Guide (50/50 Tests Passing)
+## 7. Local Development, Testing & Verification Guide (54/54 Tests Passing)
 
 ### 1. Prerequisites
 - **Node.js:** v20.x or v22.x
@@ -1502,13 +1559,13 @@ Fill in the configuration parameters:
 - `GEMINI_API_KEY`: From Google AI Studio
 - `CRON_SECRET`: Shared secret for internal cron triggers
 
-### 4. Running Verification Test Suites (50/50 Passing - 100%)
+### 4. Running Verification Test Suites (54/54 Passing - 100%)
 
 ```bash
-# 1. Run all Python unit and integration tests (19 tests)
+# 1. Run all Python unit and integration tests (22 tests)
 python -m pytest tests/ -v
 
-# 2. Run all TypeScript integration, threat model & red team tests (30 tests)
+# 2. Run all TypeScript integration, threat model & red team tests (32 tests)
 npx tsx tests/test_daily_digest.mjs
 npx tsx tests/test_red_team_audit.mjs
 npx tsx tests/test_phase7_threat_model.mjs
@@ -1535,19 +1592,19 @@ Daily Digest & Retention Policy          tests/test_daily_digest.mjs            
 Timing Attack, DoS & IDOR Defense        tests/test_red_team_audit.mjs         12 / 12 PASSED
 Threat Model Attack Mitigations          tests/test_phase7_threat_model.mjs     5 / 5  PASSED
 Telegram Webhook & Secret Auth           tests/test_phase2_webhook.mjs          5 / 5  PASSED
-Tool Calling & Non-Directive Persona     tests/test_phase3_tools.mjs            7 / 7  PASSED
+Tool Calling & Shock Thresholds          tests/test_phase3_tools.mjs            8 / 8  PASSED
 --------------------------------------------------------------------------------
-SUBTOTAL TYPESCRIPT (NODE/TSX):                                                31 / 31 PASSED
+SUBTOTAL TYPESCRIPT (NODE/TSX):                                                32 / 32 PASSED
 
-Data Engineering & ML Invariants         tests/test_data_engineering_and_ml.py  5 / 5  PASSED
-Price Ingestion & Landed Tax Formulas    tests/test_phase1_ingestion.py         6 / 6  PASSED
+Data Engineering & 2026 Shocks           tests/test_data_engineering_and_ml.py  5 / 5  PASSED
+Price Ingestion & Landed Tax Formulas    tests/test_phase1_ingestion.py         7 / 7  PASSED
 Edge-TTS & Opus Audio Synthesis          tests/test_phase4_voice.py             2 / 2  PASSED
-Alert State Machine & 48h Suppression    tests/test_phase5_alerts.py            3 / 3  PASSED
+Alert State Machine & Shock Cooldown     tests/test_phase5_alerts.py            5 / 5  PASSED
 Walk-Forward Gating Verification         tests/test_phase6_gating.py            3 / 3  PASSED
 --------------------------------------------------------------------------------
-SUBTOTAL PYTHON (PYTEST):                                                      19 / 19 PASSED
+SUBTOTAL PYTHON (PYTEST):                                                      22 / 22 PASSED
 ================================================================================
-TOTAL VERIFIED AUTOMATED TEST SUITE:                                           50 / 50 PASSED (100%)
+TOTAL VERIFIED AUTOMATED TEST SUITE:                                           54 / 54 PASSED (100%)
 ================================================================================
 ```
 
@@ -1559,7 +1616,8 @@ TOTAL VERIFIED AUTOMATED TEST SUITE:                                           5
 aurum-ai/
 ├── .github/
 │   └── workflows/
-│       ├── hourly_fetch.yml               # Hourly GitHub Actions cron workflow
+│       ├── daily_autonomous_refresh.yml   # Twice-daily autonomous dataset rebuild & [skip ci] commit
+│       ├── hourly_fetch.yml               # Hourly GitHub Actions cron workflow + shock alerts
 │       ├── keepalive_check.yml            # Monthly 60-day auto-disable keepalive
 │       └── ml_pipeline_eval.yml           # Weekly ML retraining and invariant evaluation
 ├── agent/
@@ -1568,7 +1626,8 @@ aurum-ai/
 │   ├── telegram/
 │   │   └── sender.ts                      # MarkdownV2 and sendVoice Telegram dispatcher
 │   ├── tools/
-│   │   └── market_tools.ts                # The 4 tools with server-side identity binding
+│   │   ├── live_market_sync.ts            # Runtime Yahoo Finance self-healing sync & shock classifier
+│   │   └── market_tools.ts                # The 4 tools with server-side identity binding & auto-heal
 │   ├── tts/
 │   │   └── voice_pipeline.ts              # Voice wrapper with ephemeral file cleanup
 │   ├── utils/
@@ -1610,25 +1669,25 @@ aurum-ai/
 │       ├── telegram_voice_start.jpg       # Telegram /start and native voice waveform (Exif scrubbed)
 │       ├── telegram_affordability_query.jpg # Telegram affordability calculation (Exif scrubbed)
 │       ├── telegram_silver_query.jpg      # Telegram silver price & MA comparison (Exif scrubbed)
-│       ├── web_command_center_hero.png    # 4-card desktop hero (24K, 22K, 18K Gold & Silver, v3.1 scrubbed)
+│       ├── web_command_center_hero.png    # 4-card desktop hero with Telemetry Sync & 1D Shock badges (v3.2 scrubbed)
 │       ├── web_chart_calculator.png       # 30-Day SVG chart & 4-metal 18K affordability math (scrubbed)
-│       ├── web_2026_supercycle_recent.png # 2026 Supercycle peaks/lows, curve & Nov-Dec swaps (scrubbed)
+│       ├── web_2026_supercycle_recent.png # 2026 Supercycle Radar, Sudden Shocks toggle & Dec 9 moves (scrubbed)
 │       ├── web_2026_supercycle_18k_ledger.png # 18K 2026 trajectory & Full 12-Month Ledger (scrubbed)
-│       ├── web_ml_gating_lab.png          # Walk-forward Random Forest (43.88%) & ADF table (scrubbed)
+│       ├── web_ml_gating_lab.png          # Walk-forward Random Forest (47.96%) & ADF table (scrubbed)
 │       ├── web_alerts_console.png         # 18K Alert Console & COMEX-to-24K/22K/18K arbitrage (scrubbed)
-│       ├── web_alerts_sandbox.png         # Web conversation sandbox & Release v3.1 footer (scrubbed)
+│       ├── web_alerts_sandbox.png         # Web conversation sandbox & Release v3.2 footer (scrubbed)
 │       ├── web_journal_v31_modal.png      # Vintage Manuscript Chapter VIII modal with blur backdrop (scrubbed)
 │       └── web_mobile_responsive.png      # Mobile iPhone (390x844) responsive stack view (scrubbed)
 ├── ml_pipeline/
 │   ├── data_engineering/
-│   │   ├── multi_asset_miner.py           # 5-asset data miner (781 trading days through Dec 2026)
-│   │   ├── feature_engineer.py            # 38-factor quantitative matrix generator (581 aligned rows)
+│   │   ├── multi_asset_miner.py           # 5-asset data miner (780 trading days through Dec 9, 2026)
+│   │   ├── feature_engineer.py            # 38-factor quantitative matrix generator (580 aligned rows)
 │   │   ├── eda_profiler.py                # Econometric stationarity and kurtosis profiler
-│   │   └── yearly_2026_cycles.py          # Full-year 2026 cycles, peaks/troughs & recent movers engine
+│   │   └── yearly_2026_cycles.py          # Date-agnostic 2026 cycles, sudden shocks & market regime engine
 │   ├── trend_signal/
 │   │   ├── advanced_ml_benchmark.py       # 4-model walk-forward benchmark
 │   │   └── backtest.py                    # Foundational walk-forward validator
-│   ├── alert_engine.py                    # Target hit & MA deviation alert evaluator
+│   ├── alert_engine.py                    # Target hit, MA deviation & bidirectional sudden shock evaluator
 │   ├── evaluate_real_holdout.py           # Real-data out-of-sample holdout test (-4.63 Sharpe proof)
 │   ├── fetch.py                           # yfinance market ingestion & cache fallback
 │   ├── fetch_wrapper.ts                   # Landed price mathematical helper

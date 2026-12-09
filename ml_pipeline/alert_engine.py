@@ -19,6 +19,17 @@ if str(ROOT_DIR) not in sys.path:
 logger = logging.getLogger("aurum_alerts")
 
 
+MANDATORY_DISCLAIMER = (
+    "Yeh anumaanit keemat hai — sthaniya dukaandaar se alag ho sakti hai. Yeh salaah nahi hai."
+)
+
+# Asset-specific daily shock and MA upside surge thresholds (%)
+SUDDEN_SHOCK_THRESHOLDS = {
+    "silver": {"day_pct": 2.5, "ma_upside_pct": 3.0},
+    "default": {"day_pct": 1.5, "ma_upside_pct": 2.0},
+}
+
+
 class AlertEngine:
     def __init__(self, db_conn=None):
         self.db_conn = db_conn
@@ -164,14 +175,85 @@ class AlertEngine:
 
         return None
 
+    def check_sudden_market_move(
+        self,
+        user: Dict[str, Any],
+        current_price: float,
+        prev_close_inr: Optional[float],
+        change_1d_pct: Optional[float],
+        ma15: Optional[float],
+        metal: str
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Bidirectional market shock monitor for sudden rises and sudden falls.
+        Logs into DB using alert_type='trend_anomaly' with a 48h cooldown (RULE-003 & RULE-012 compliant).
+        """
+        thresholds = SUDDEN_SHOCK_THRESHOLDS["silver"] if metal == "silver" else SUDDEN_SHOCK_THRESHOLDS["default"]
+        chat_id = user["chat_id"]
+
+        direction: Optional[str] = None
+        trigger_reason: Optional[str] = None
+        reference_price: float = current_price
+        delta_pct: float = 0.0
+
+        if change_1d_pct is not None and abs(change_1d_pct) >= thresholds["day_pct"]:
+            direction = "rise" if change_1d_pct > 0 else "drop"
+            trigger_reason = "sudden_rise" if direction == "rise" else "sudden_drop"
+            reference_price = prev_close_inr if (prev_close_inr and prev_close_inr > 0) else current_price
+            delta_pct = float(change_1d_pct)
+        elif ma15 is not None and ma15 > 0:
+            deviation_pct = ((current_price - ma15) / ma15) * 100.0
+            if deviation_pct > thresholds["ma_upside_pct"]:
+                direction = "rise"
+                trigger_reason = "ma_upside_surge"
+                reference_price = ma15
+                delta_pct = deviation_pct
+
+        if not direction or not trigger_reason:
+            return None
+
+        recent = self.get_recent_alerts(chat_id, "trend_anomaly", metal, within_hours=48.0)
+        if recent:
+            logger.info(
+                "Sudden %s for chat_id %s on %s (%.2f%%) SUPPRESSED by 48h cooldown.",
+                direction, chat_id, metal, delta_pct,
+            )
+            return None
+
+        if trigger_reason == "sudden_rise":
+            headline = f"📈 Sudden Rise Alert: {metal} aaj ek hi din mein +{abs(delta_pct):.2f}% upar aaya hai"
+            context_line = f"Pichle close (₹{reference_price:,.2f}) se badhkar ab rate ₹{current_price:,.2f}/10g par hai."
+        elif trigger_reason == "sudden_drop":
+            headline = f"📉 Sudden Fall Alert: {metal} aaj ek hi din mein -{abs(delta_pct):.2f}% gira hai"
+            context_line = f"Pichle close (₹{reference_price:,.2f}) se girkar ab rate ₹{current_price:,.2f}/10g par hai."
+        else:
+            headline = f"🚀 Market Surge Update: {metal} apne 15-din ke average (₹{reference_price:,.2f}) se +{abs(delta_pct):.1f}% upar chal raha hai"
+            context_line = f"Abhi ka landed bhav ₹{current_price:,.2f}/10g darj kiya gaya hai."
+
+        return {
+            "chat_id": chat_id,
+            "alert_type": "trend_anomaly",
+            "trigger_reason": trigger_reason,
+            "direction": direction,
+            "change_pct": round(delta_pct, 2),
+            "metal": metal,
+            "price_at_alert": current_price,
+            "reference_price": reference_price,
+            "message": (
+                f"Namaste! Market Volatility Update:\n"
+                f"{headline}.\n{context_line}\n\n"
+                f"Note: {MANDATORY_DISCLAIMER}"
+            ),
+        }
+
     def evaluate_user_alerts(
         self,
         users: List[Dict[str, Any]],
         market_records: List[Dict[str, Any]]
     ) -> List[Dict[str, Any]]:
         """
-        Evaluates all alert rules for all users against current market records.
-        Returns list of fired alerts, and records them in history.
+        Evaluates all alert rules (target hit, MA downside deviation, and bidirectional sudden shocks)
+        for all users against current market records, recording fired alerts in history.
         """
         market_by_metal = {r["metal"]: r for r in market_records}
         fired_alerts = []
@@ -197,7 +279,7 @@ class AlertEngine:
                 )
                 fired_alerts.append(target_alert)
 
-            # 2. MA deviation check
+            # 2. MA downside deviation check
             ma_alert = self.check_ma_deviation(user, current_price, ma15, preferred_metal)
             if ma_alert:
                 self.record_alert(
@@ -209,4 +291,36 @@ class AlertEngine:
                 )
                 fired_alerts.append(ma_alert)
 
+            # 3. Bidirectional sudden drop / rise shock check
+            shock_alert = self.check_sudden_market_move(
+                user=user,
+                current_price=current_price,
+                prev_close_inr=record.get("prev_close_inr"),
+                change_1d_pct=record.get("change_1d_pct"),
+                ma15=ma15,
+                metal=preferred_metal,
+            )
+            if shock_alert:
+                self.record_alert(
+                    chat_id=user["chat_id"],
+                    alert_type="trend_anomaly",
+                    metal=preferred_metal,
+                    price_at_alert=current_price,
+                    reference_price=shock_alert["reference_price"]
+                )
+                fired_alerts.append(shock_alert)
+
         return fired_alerts
+
+
+if __name__ == "__main__":
+    from ml_pipeline.fetch import fetch_raw_market_data, build_market_records
+
+    raw, src = fetch_raw_market_data()
+    records = build_market_records(raw, src)
+    print(f"Loaded {len(records)} market records from {src}:")
+    for rec in records:
+        print(
+            f"  - {rec['metal']}: ₹{rec['price_inr']:,.2f} | "
+            f"1D: {rec.get('change_1d_pct')}% | MA15: ₹{rec.get('ma15')}"
+        )

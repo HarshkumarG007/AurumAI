@@ -131,6 +131,53 @@ def load_from_cache() -> Optional[Dict[str, Any]]:
         return None
 
 
+def compute_daily_change(series: List[float]) -> Dict[str, Optional[float]]:
+    """Computes prior close and 1-day percentage change from a landed INR price series."""
+    if not series or len(series) < 2:
+        return {"prev_close_inr": None, "change_1d_pct": None}
+    prev_close = float(series[-2])
+    curr_close = float(series[-1])
+    if prev_close <= 0:
+        return {"prev_close_inr": round(prev_close, 2), "change_1d_pct": None}
+    pct = ((curr_close - prev_close) / prev_close) * 100.0
+    return {
+        "prev_close_inr": round(prev_close, 2),
+        "change_1d_pct": round(pct, 2),
+    }
+
+
+def _build_metal_record(
+    metal: str,
+    spot_usd: float,
+    fx_rate: float,
+    duty_pct: float,
+    gst_pct: float,
+    inr_series: List[float],
+    source: str,
+    fetched_at: str,
+) -> Dict[str, Any]:
+    """Constructs a single standardized metal snapshot record."""
+    mas = compute_all_mas(inr_series)
+    daily = compute_daily_change(inr_series)
+    return {
+        "metal": metal,
+        "price_inr": inr_series[-1],
+        "prev_close_inr": daily["prev_close_inr"],
+        "change_1d_pct": daily["change_1d_pct"],
+        "price_usd": round(spot_usd, 4),
+        "fx_rate": round(fx_rate, 4),
+        "duty_pct": duty_pct,
+        "gst_pct": gst_pct,
+        "ma7": mas["ma7"],
+        "ma15": mas["ma15"],
+        "ma30": mas["ma30"],
+        "trend_signal_value": None,
+        "trend_signal_validated": False,  # RULE-017
+        "source": source,
+        "fetched_at": fetched_at,
+    }
+
+
 def build_market_records(raw_data: Dict[str, Any], source: str) -> List[Dict[str, Any]]:
     """
     Constructs the 4 metal records (gold_24k, gold_22k, gold_18k, silver) with MAs and landed INR prices.
@@ -153,92 +200,30 @@ def build_market_records(raw_data: Dict[str, Any], source: str) -> List[Dict[str
         calculate_landed_inr(g_usd, fx, duty_pct, gst_pct, grams=10.0)
         for g_usd, fx in zip(gold_hist_usd, fx_hist)
     ]
-    gold_22k_inr_series = [
-        round(p * (22.0 / 24.0), 2)
-        for p in gold_24k_inr_series
-    ]
-    gold_18k_inr_series = [
-        round(p * (18.0 / 24.0), 2)
-        for p in gold_24k_inr_series
-    ]
+    gold_22k_inr_series = [round(p * (22.0 / 24.0), 2) for p in gold_24k_inr_series]
+    gold_18k_inr_series = [round(p * (18.0 / 24.0), 2) for p in gold_24k_inr_series]
     silver_inr_series = [
         calculate_landed_inr(s_usd, fx, duty_pct, gst_pct, grams=10.0)
         for s_usd, fx in zip(silver_hist_usd, fx_hist)
     ]
 
-    current_gold_24k = gold_24k_inr_series[-1]
-    current_gold_22k = gold_22k_inr_series[-1]
-    current_gold_18k = gold_18k_inr_series[-1]
-    current_silver = silver_inr_series[-1]
-
-    mas_24k = compute_all_mas(gold_24k_inr_series)
-    mas_22k = compute_all_mas(gold_22k_inr_series)
-    mas_18k = compute_all_mas(gold_18k_inr_series)
-    mas_silver = compute_all_mas(silver_inr_series)
-
-    records = [
-        {
-            "metal": "gold_24k",
-            "price_inr": current_gold_24k,
-            "price_usd": round(gold_spot, 4),
-            "fx_rate": round(fx_rate, 4),
-            "duty_pct": duty_pct,
-            "gst_pct": gst_pct,
-            "ma7": mas_24k["ma7"],
-            "ma15": mas_24k["ma15"],
-            "ma30": mas_24k["ma30"],
-            "trend_signal_value": None,
-            "trend_signal_validated": False,  # RULE-017
-            "source": source,
-            "fetched_at": fetched_at,
-        },
-        {
-            "metal": "gold_22k",
-            "price_inr": current_gold_22k,
-            "price_usd": round(gold_spot * (22.0 / 24.0), 4),
-            "fx_rate": round(fx_rate, 4),
-            "duty_pct": duty_pct,
-            "gst_pct": gst_pct,
-            "ma7": mas_22k["ma7"],
-            "ma15": mas_22k["ma15"],
-            "ma30": mas_22k["ma30"],
-            "trend_signal_value": None,
-            "trend_signal_validated": False,  # RULE-017
-            "source": source,
-            "fetched_at": fetched_at,
-        },
-        {
-            "metal": "gold_18k",
-            "price_inr": current_gold_18k,
-            "price_usd": round(gold_spot * (18.0 / 24.0), 4),
-            "fx_rate": round(fx_rate, 4),
-            "duty_pct": duty_pct,
-            "gst_pct": gst_pct,
-            "ma7": mas_18k["ma7"],
-            "ma15": mas_18k["ma15"],
-            "ma30": mas_18k["ma30"],
-            "trend_signal_value": None,
-            "trend_signal_validated": False,  # RULE-017
-            "source": source,
-            "fetched_at": fetched_at,
-        },
-        {
-            "metal": "silver",
-            "price_inr": current_silver,
-            "price_usd": round(silver_spot, 4),
-            "fx_rate": round(fx_rate, 4),
-            "duty_pct": duty_pct,
-            "gst_pct": gst_pct,
-            "ma7": mas_silver["ma7"],
-            "ma15": mas_silver["ma15"],
-            "ma30": mas_silver["ma30"],
-            "trend_signal_value": None,
-            "trend_signal_validated": False,  # RULE-017
-            "source": source,
-            "fetched_at": fetched_at,
-        }
+    metal_specs = (
+        ("gold_24k", gold_spot, gold_24k_inr_series),
+        ("gold_22k", gold_spot * (22.0 / 24.0), gold_22k_inr_series),
+        ("gold_18k", gold_spot * (18.0 / 24.0), gold_18k_inr_series),
+        ("silver", silver_spot, silver_inr_series),
+    )
+    return [
+        _build_metal_record(metal, spot, fx_rate, duty_pct, gst_pct, series, source, fetched_at)
+        for metal, spot, series in metal_specs
     ]
-    return records
+
+
+SUPABASE_MARKET_DATA_FIELDS = (
+    "metal", "price_inr", "price_usd", "fx_rate", "duty_pct", "gst_pct",
+    "ma7", "ma15", "ma30", "trend_signal_value", "trend_signal_validated",
+    "source", "fetched_at",
+)
 
 
 def write_records_to_supabase(records: List[Dict[str, Any]]) -> bool:
@@ -250,21 +235,27 @@ def write_records_to_supabase(records: List[Dict[str, Any]]) -> bool:
     supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
     supabase_db_url = os.getenv("SUPABASE_DB_URL")
 
+    # Strip local-only enriched fields (prev_close_inr, change_1d_pct) before Postgres insert
+    db_records = [
+        {k: record[k] for k in SUPABASE_MARKET_DATA_FIELDS if k in record}
+        for record in records
+    ]
+
     # If supabase client credentials exist
     if supabase_url and supabase_key and "your-project" not in supabase_url:
         try:
             from supabase import create_client
             supabase = create_client(supabase_url, supabase_key)
             inserted = 0
-            for record in records:
+            for db_record in db_records:
                 try:
-                    supabase.table("market_data").insert(record).execute()
+                    supabase.table("market_data").insert(db_record).execute()
                     inserted += 1
                 except Exception as rec_err:
                     # Graceful per-row degradation if remote DB CHECK constraint hasn't added gold_18k yet
-                    logger.warning("Skipped record '%s' during Supabase REST insert: %s", record.get("metal"), rec_err)
+                    logger.warning("Skipped record '%s' during Supabase REST insert: %s", db_record.get("metal"), rec_err)
             if inserted > 0:
-                logger.info("Successfully inserted %d/%d records to Supabase via REST API.", inserted, len(records))
+                logger.info("Successfully inserted %d/%d records to Supabase via REST API.", inserted, len(db_records))
                 return True
         except Exception as e:
             logger.error("Error inserting via Supabase REST API: %s", e)
@@ -318,7 +309,8 @@ if __name__ == "__main__":
     print("\n--- Pipeline Run Summary ---")
     for r in records:
         print(f"Metal: {r['metal']}")
-        print(f"  Price (INR/10g): ₹{r['price_inr']:,.2f} [Source: {r['source']}]")
+        pct_str = f" | 1D: {r['change_1d_pct']:+.2f}%" if r.get("change_1d_pct") is not None else ""
+        print(f"  Price (INR/10g): ₹{r['price_inr']:,.2f}{pct_str} [Source: {r['source']}]")
         print(f"  Spot (USD): ${r['price_usd']:,.2f} | FX: {r['fx_rate']}")
         print(f"  MA7: ₹{r['ma7']} | MA15: ₹{r['ma15']} | MA30: ₹{r['ma30']}")
         print(f"  Trend Validated: {r['trend_signal_validated']}")

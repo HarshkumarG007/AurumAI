@@ -1,0 +1,94 @@
+name: Aurum AI Daily Autonomous Refresh & Volatility Scan
+
+on:
+  schedule:
+    # 07:00 AM IST (01:30 UTC) morning sync & 07:00 PM IST (13:30 UTC) COMEX evening sync
+    - cron: '30 1 * * *'
+    - cron: '30 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-autonomous-market-refresh
+  cancel-in-progress: false
+
+jobs:
+  autonomous-market-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
+
+      - name: Install pipeline dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch latest Gold, Silver & USD/INR closes
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          DUTY_PCT: "0.15"
+          GST_PCT: "0.03"
+        run: python ml_pipeline/fetch.py
+
+      - name: Rebuild 3-year multi-asset dataset, EDA, 2026 cycles & ML benchmark
+        env:
+          DUTY_PCT: "0.15"
+          GST_PCT: "0.03"
+        run: |
+          python ml_pipeline/data_engineering/multi_asset_miner.py
+          python ml_pipeline/data_engineering/feature_engineer.py
+          python ml_pipeline/data_engineering/eda_profiler.py
+          python ml_pipeline/data_engineering/yearly_2026_cycles.py
+          python ml_pipeline/advanced_ml_benchmark.py
+          python ml_pipeline/evaluate_real_holdout.py
+
+      - name: Enforce RULE-016 ML Gating Invariant
+        run: |
+          python -c "
+          import json
+          with open('ml_pipeline/data/ml_benchmark_results.json', 'r') as f:
+              data = json.load(f)
+          edge = data['gating_verdict']['statistical_edge_pct']
+          verdict = data['gating_verdict']['gating_result']
+          print(f'ML Edge: {edge}% | Verdict: {verdict}')
+          if edge <= 3.0 and 'FAIL' not in verdict:
+              raise AssertionError('RULE-016 violation: insufficient edge was not properly gated')
+          "
+
+      - name: Verify Core Python Ingestion & Sudden Shock Suites
+        run: python -m pytest tests/test_phase1_ingestion.py tests/test_phase5_alerts.py tests/test_data_engineering_and_ml.py -v
+
+      - name: Auto-commit & push refreshed datasets if changed
+        run: |
+          git config user.name "aurum-ai-bot[bot]"
+          git config user.email "aurum-ai-bot[bot]@users.noreply.github.com"
+          git add ml_pipeline/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): autonomous daily gold & silver market refresh [skip ci]"
+            git push
+          else
+            echo "No dataset delta detected; repository is already synchronized."
+          fi
+
+      - name: Trigger Bidirectional Sudden Shock & Target Alerts Webhook
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -n "$APP_URL" ] && [ -n "$CRON_SECRET" ]; then
+            curl -sf -X POST "${APP_URL}/api/cron/process-alerts" \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              -H "Content-Type: application/json" || echo "Alert webhook returned non-2xx"
+          else
+            echo "APP_URL or CRON_SECRET not set; skipping remote alert webhook dispatch."
+          fi

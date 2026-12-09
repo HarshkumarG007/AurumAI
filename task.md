@@ -141,4 +141,14 @@
 - [x] Resolved visual QA typography & SVG findings (`JournalManuscript.tsx` raw math delimiters converted to semantic HTML, `globals.css` `nowrap` badge/MA rows, `Market2026Observatory.tsx` `"2026 Low"` marker offset below trough)
 - [x] Captured 9 high-DPI Playwright screenshots (`2880×1800` desktop + `780×1688` mobile `390×844` with `0px` horizontal overflow), scrubbed 100% of PNG ancillary metadata via Pillow (`RULE-027`), and expanded `README.md` with new screenshots & engineering `"Why & How"` justifications across Phases 14–15 and Release Progression (`v1.0 → v3.1`)
 
+## Phase 16 — Autonomous Daily Self-Refresh & Bidirectional Sudden Shock Monitor (Release v3.2, Dec 9, 2026)
+- [x] Refreshed live & 3-year bullion datasets through `2026-12-09` (`244` 2026 trading sessions; 24K `₹1,33,589.53` live / `₹1,33,614.21` settled close; Silver `₹1,593.18/10g` live; `multi_asset_cleaned.csv` 780 rows; `features_matrix.csv` 580×38; `ml_benchmark_results.json` `-7.14%` best edge; `evaluate_real_holdout.py` `-9.37` physical Sharpe)
+- [x] Upgraded `ml_pipeline/fetch.py` (`prev_close_inr` & `change_1d_pct` tracking + strict Postgres column whitelist) and `ml_pipeline/alert_engine.py` (`check_sudden_market_move` bidirectional 1D spike/crash & MA15 upside surge alerts mapped to `trend_anomaly` with 48h suppression & `RULE-003`/`RULE-012` compliance)
+- [x] Refactored `ml_pipeline/data_engineering/yearly_2026_cycles.py` to be completely date-agnostic with live current-month labels, auto-detected `recent_catalysts`, `market_regime`, and `sudden_shocks_2026` (`64` surges & `60` drops tracked)
+- [x] Built runtime serverless self-healing layer `agent/tools/live_market_sync.ts` (Yahoo v8 Chart JSON auto-sync with 5m TTL cache when DB/cache exceeds 2h), wired into `agent/tools/market_tools.ts`, `/api/market/live` (`market_pulse`, `change_1d_pct`, `shock_status`), `/api/market/history` (runtime merge of newer trading days), and `/api/cron/process-alerts` (monitors ALL registered users cleanly)
+- [x] Created `.github/workflows/daily_autonomous_refresh.yml` (twice daily `01:30 UTC` & `13:30 UTC` full rebuild + `[skip ci]` repo auto-commit + alert trigger) and upgraded `.github/workflows/hourly_fetch.yml`
+- [x] Upgraded UI (`app/page.tsx`, `app/components/Market2026Observatory.tsx`, `app/globals.css`) with 5-minute auto-polling + visibility-change revalidation + `⟳ Sync Live Rates` button, live `1D %` & `SUDDEN SURGE / DROP` badges across all 4 bullion cards, and Market Shock & Volatility Radar (`Recent 15 Days` / `Sudden Shocks (30)` filter)
+- [x] Verified **54/54 automated tests passing** (`22/22` Python pytest + `32/32` TypeScript `tsx`), clean Next.js `3.2.0` build (`0` errors), recaptured & Pillow-scrubbed screenshots (`0px` overflow)
+
+
 

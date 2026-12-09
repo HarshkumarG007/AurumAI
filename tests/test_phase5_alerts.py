@@ -119,3 +119,74 @@ def test_no_alert_when_thresholds_not_met():
 
     alerts = engine.evaluate_user_alerts([test_user], market_records)
     assert len(alerts) == 0, "No alert should fire when conditions are not met"
+
+
+def test_sudden_rise_and_sudden_fall_shock_alerts_with_48h_suppression():
+    """
+    Verify bidirectional Sudden Market Shock alerts trigger on sharp 1D rises/falls
+    even for users without custom targets, enforce 48h suppression, and obey RULE-003/RULE-012.
+    """
+    engine = AlertEngine()
+    gold_user = {"chat_id": 77112233, "preferred_metal": "gold_24k", "target_price_inr": None}
+    silver_user = {"chat_id": 77112244, "preferred_metal": "silver", "target_price_inr": None}
+
+    # Gold +2.10% 1D sudden rise (>= 1.5% threshold) and Silver -3.40% 1D sudden drop (<= -2.5%)
+    records = [
+        {
+            "metal": "gold_24k",
+            "price_inr": 135000.00,
+            "prev_close_inr": 132223.31,
+            "change_1d_pct": 2.10,
+            "ma15": 133800.00,
+            "trend_signal_validated": False,
+        },
+        {
+            "metal": "silver",
+            "price_inr": 1540.00,
+            "prev_close_inr": 1594.20,
+            "change_1d_pct": -3.40,
+            "ma15": 1555.00,
+            "trend_signal_validated": False,
+        },
+    ]
+
+    alerts = engine.evaluate_user_alerts([gold_user, silver_user], records)
+    assert len(alerts) == 2
+    by_metal = {a["metal"]: a for a in alerts}
+    assert by_metal["gold_24k"]["alert_type"] == "trend_anomaly"
+    assert by_metal["gold_24k"]["direction"] == "rise"
+    assert by_metal["gold_24k"]["trigger_reason"] == "sudden_rise"
+    assert by_metal["silver"]["alert_type"] == "trend_anomaly"
+    assert by_metal["silver"]["direction"] == "drop"
+    assert by_metal["silver"]["trigger_reason"] == "sudden_drop"
+
+    for alert in alerts:
+        msg_lower = alert["message"].lower()
+        assert "salaah nahi" in msg_lower or "anumaanit keemat" in msg_lower
+        assert "khareed lijiye" not in msg_lower and "bech dijiye" not in msg_lower
+
+    # Identical shock within 48h must be suppressed
+    alerts_repeat = engine.evaluate_user_alerts([gold_user, silver_user], records)
+    assert len(alerts_repeat) == 0
+
+
+def test_ma15_upside_surge_without_daily_pct():
+    """Verify MA15 upside surge (> +2.0% Gold / > +3.0% Silver) triggers when 1D delta is absent."""
+    engine = AlertEngine()
+    user = {"chat_id": 88990011, "preferred_metal": "gold_24k", "target_price_inr": None}
+    records = [
+        {
+            "metal": "gold_24k",
+            "price_inr": 134000.00,
+            "prev_close_inr": None,
+            "change_1d_pct": None,
+            "ma15": 129500.00,  # +3.47% above MA15 (> 2.0%)
+            "trend_signal_validated": False,
+        }
+    ]
+    alerts = engine.evaluate_user_alerts([user], records)
+    assert len(alerts) == 1
+    assert alerts[0]["alert_type"] == "trend_anomaly"
+    assert alerts[0]["trigger_reason"] == "ma_upside_surge"
+    assert alerts[0]["direction"] == "rise"
+

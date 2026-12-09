@@ -71,6 +71,37 @@ export interface FullYearSeriesPoint {
   silver_usd: number;
 }
 
+export interface SuddenShockItem {
+  date: string;
+  asset: string;
+  direction: "rise" | "drop";
+  severity: string;
+  gold_1d_pct: number;
+  silver_1d_pct: number;
+  gold_24k_inr: number;
+  silver_1kg_inr: number;
+  gold_usd: number;
+  silver_usd: number;
+}
+
+export interface MarketRegimeInfo {
+  latest_date: string;
+  gold_1d_pct: number;
+  silver_1d_pct: number;
+  gold_7d_pct: number;
+  silver_7d_pct: number;
+  gold_shock_state: "SURGE" | "DROP" | "NORMAL";
+  silver_shock_state: "SURGE" | "DROP" | "NORMAL";
+  regime_label: string;
+  thresholds?: {
+    gold_1d_pct: number;
+    silver_1d_pct: number;
+  };
+  total_sudden_rises_2026: number;
+  total_sudden_drops_2026: number;
+  total_shocks_2026: number;
+}
+
 export interface Yearly2026Data {
   metadata: {
     year: number;
@@ -88,6 +119,7 @@ export interface Yearly2026Data {
     ytd_gold_pct: number;
     ytd_silver_pct: number;
   };
+  market_regime?: MarketRegimeInfo;
   extremes: {
     gold_24k: {
       peak_close: ExtremePoint;
@@ -129,6 +161,7 @@ export interface Yearly2026Data {
   top_single_day_drops_silver: DayMoverItem[];
   top_single_day_rises_silver: DayMoverItem[];
   recent_rises_and_drops: RecentSessionItem[];
+  sudden_shocks_2026?: SuddenShockItem[];
   recent_catalysts: RecentCatalystItem[];
   full_year_series: FullYearSeriesPoint[];
 }
@@ -141,6 +174,7 @@ interface Market2026ObservatoryProps {
 export default function Market2026Observatory({ data, formatINR }: Market2026ObservatoryProps) {
   const [metalView, setMetalView] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver_1kg">("gold_24k");
   const [activeTab, setActiveTab] = useState<"recent" | "extremes" | "monthly">("recent");
+  const [sessionFilter, setSessionFilter] = useState<"recent15" | "shocks">("recent15");
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const isSilver = metalView === "silver_1kg";
@@ -255,7 +289,7 @@ export default function Market2026Observatory({ data, formatINR }: Market2026Obs
       peakIdx >= 0 ? { idx: peakIdx, label: "ATH Peak", color: "#F59E0B" } : null,
       junCrashIdx >= 0 ? { idx: junCrashIdx, label: "Jun NFP", color: "#94A3B8" } : null,
       troughIdx >= 0 ? { idx: troughIdx, label: "2026 Low", color: "#EF4444" } : null,
-      { idx: lastIdx, label: "Dec 4", color: "#10B981" },
+      { idx: lastIdx, label: meta.end_date.slice(5), color: "#10B981" },
     ].filter(Boolean) as Array<{ idx: number; label: string; color: string }>;
 
     return { width, height, padX, padY, linePath, areaPath, peakY, troughY, toX, toY, pts, vals, markers, minVal, maxVal };
@@ -506,6 +540,26 @@ export default function Market2026Observatory({ data, formatINR }: Market2026Obs
         </div>
       </div>
 
+      {/* Autonomous Shock & Market Regime Radar Banner */}
+      {data.market_regime && (
+        <div className="shock-radar-banner" aria-label="Autonomous Market Shock Radar">
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <span className={`shock-badge ${data.market_regime.gold_shock_state === "DROP" || data.market_regime.silver_shock_state === "DROP" ? "drop" : data.market_regime.gold_shock_state === "SURGE" || data.market_regime.silver_shock_state === "SURGE" ? "surge" : "steady"}`}>
+              ⚡ RADAR: {data.market_regime.regime_label}
+            </span>
+            <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
+              Auto-monitoring Gold (±{data.market_regime.thresholds?.gold_1d_pct ?? 1.5}%/1D) &amp; Silver (±{data.market_regime.thresholds?.silver_1d_pct ?? 2.5}%/1D) surges &amp; drops
+            </span>
+          </div>
+          <div className="shock-radar-metrics">
+            <span className="radar-pill">Gold 7D: <strong style={{ color: data.market_regime.gold_7d_pct >= 0 ? "var(--emerald)" : "#F87171" }}>{data.market_regime.gold_7d_pct > 0 ? "+" : ""}{data.market_regime.gold_7d_pct}%</strong></span>
+            <span className="radar-pill">Silver 7D: <strong style={{ color: data.market_regime.silver_7d_pct >= 0 ? "var(--emerald)" : "#F87171" }}>{data.market_regime.silver_7d_pct > 0 ? "+" : ""}{data.market_regime.silver_7d_pct}%</strong></span>
+            <span className="radar-pill">2026 Surges: <strong style={{ color: "var(--emerald)" }}>{data.market_regime.total_sudden_rises_2026}</strong></span>
+            <span className="radar-pill">2026 Drops: <strong style={{ color: "#F87171" }}>{data.market_regime.total_sudden_drops_2026}</strong></span>
+          </div>
+        </div>
+      )}
+
       {/* Sub-Section Tab Switcher */}
       <div className="model-tab-bar" style={{ marginTop: 22 }}>
         <button
@@ -514,7 +568,7 @@ export default function Market2026Observatory({ data, formatINR }: Market2026Obs
           onClick={() => setActiveTab("recent")}
           id="tab-2026-recent"
         >
-          1. Most Recent Rises &amp; Drops (Nov–Dec 2026)
+          1. Most Recent Rises, Drops &amp; Shocks ({meta.end_date})
         </button>
         <button
           type="button"
@@ -552,48 +606,112 @@ export default function Market2026Observatory({ data, formatINR }: Market2026Obs
             ))}
           </div>
 
-          <h4 style={{ fontFamily: "var(--font-heading)", fontSize: 14, color: "var(--gold-light)", marginTop: 22, marginBottom: 8 }}>
-            Last 15 Trading Sessions — Daily Rises &amp; Drops ({meta.end_date} Reverse Chronological):
-          </h4>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginTop: 22, marginBottom: 10 }}>
+            <h4 style={{ fontFamily: "var(--font-heading)", fontSize: 14, color: "var(--gold-light)", margin: 0 }}>
+              {sessionFilter === "shocks"
+                ? `2026 Sudden Market Shocks Log (${data.sudden_shocks_2026?.length || 0} High-Volatility Days):`
+                : `Last 15 Trading Sessions — Daily Rises & Drops (${meta.end_date} Reverse Chronological):`}
+            </h4>
+            <div className="chart-controls">
+              <button
+                type="button"
+                className={`chart-btn ${sessionFilter === "recent15" ? "active" : ""}`}
+                onClick={() => setSessionFilter("recent15")}
+              >
+                Recent 15 Days
+              </button>
+              <button
+                type="button"
+                className={`chart-btn ${sessionFilter === "shocks" ? "active" : ""}`}
+                onClick={() => setSessionFilter("shocks")}
+              >
+                Sudden Shocks ({data.sudden_shocks_2026?.length || 0})
+              </button>
+            </div>
+          </div>
+
           <div className="data-table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>24K Gold (10g)</th>
-                  <th>22K Gold (10g)</th>
-                  <th>18K Gold (10g)</th>
-                  <th>Gold 1D Move</th>
-                  <th>999 Silver (1kg)</th>
-                  <th>Silver 1D Move</th>
-                  <th>USD/INR</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.recent_rises_and_drops.map((row) => (
-                  <tr key={row.date}>
-                    <td style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{row.date}</td>
-                    <td style={{ fontWeight: 700, color: "var(--gold-light)" }}>{formatINR(row.gold_24k_inr)}</td>
-                    <td style={{ fontWeight: 600 }}>{formatINR(row.gold_22k_inr ?? row.gold_24k_inr * (22 / 24))}</td>
-                    <td style={{ fontWeight: 600, color: "#E5C158" }}>{formatINR(row.gold_18k_inr ?? row.gold_24k_inr * 0.75)}</td>
-                    <td>
-                      <span className={`ma-dev-tag ${row.gold_1d_pct >= 0 ? "below" : "above"}`}>
-                        {row.gold_1d_pct > 0 ? "+" : ""}
-                        {row.gold_1d_pct}%
-                      </span>
-                    </td>
-                    <td style={{ fontWeight: 600 }}>{formatINR(row.silver_1kg_inr)}</td>
-                    <td>
-                      <span className={`ma-dev-tag ${row.silver_1d_pct >= 0 ? "below" : "above"}`}>
-                        {row.silver_1d_pct > 0 ? "+" : ""}
-                        {row.silver_1d_pct}%
-                      </span>
-                    </td>
-                    <td style={{ fontFamily: "var(--font-mono)", color: "var(--text-muted)" }}>₹{row.fx_rate}</td>
+            {sessionFilter === "shocks" && data.sudden_shocks_2026 && data.sudden_shocks_2026.length > 0 ? (
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Asset Trigger</th>
+                    <th>Severity</th>
+                    <th>24K Gold (10g)</th>
+                    <th>Gold 1D %</th>
+                    <th>999 Silver (1kg)</th>
+                    <th>Silver 1D %</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.sudden_shocks_2026.map((s) => (
+                    <tr key={`${s.date}-${s.asset}`}>
+                      <td style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{s.date}</td>
+                      <td style={{ fontWeight: 600 }}>{s.asset}</td>
+                      <td>
+                        <span className={`shock-badge ${s.direction === "rise" ? "surge" : "drop"}`}>
+                          {s.direction === "rise" ? "▲" : "▼"} {s.severity}
+                        </span>
+                      </td>
+                      <td style={{ fontWeight: 700, color: "var(--gold-light)" }}>{formatINR(s.gold_24k_inr)}</td>
+                      <td>
+                        <span className={`ma-dev-tag ${s.gold_1d_pct >= 0 ? "below" : "above"}`}>
+                          {s.gold_1d_pct > 0 ? "+" : ""}
+                          {s.gold_1d_pct}%
+                        </span>
+                      </td>
+                      <td style={{ fontWeight: 600 }}>{formatINR(s.silver_1kg_inr)}</td>
+                      <td>
+                        <span className={`ma-dev-tag ${s.silver_1d_pct >= 0 ? "below" : "above"}`}>
+                          {s.silver_1d_pct > 0 ? "+" : ""}
+                          {s.silver_1d_pct}%
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>24K Gold (10g)</th>
+                    <th>22K Gold (10g)</th>
+                    <th>18K Gold (10g)</th>
+                    <th>Gold 1D Move</th>
+                    <th>999 Silver (1kg)</th>
+                    <th>Silver 1D Move</th>
+                    <th>USD/INR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.recent_rises_and_drops.map((row) => (
+                    <tr key={row.date}>
+                      <td style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{row.date}</td>
+                      <td style={{ fontWeight: 700, color: "var(--gold-light)" }}>{formatINR(row.gold_24k_inr)}</td>
+                      <td style={{ fontWeight: 600 }}>{formatINR(row.gold_22k_inr ?? row.gold_24k_inr * (22 / 24))}</td>
+                      <td style={{ fontWeight: 600, color: "#E5C158" }}>{formatINR(row.gold_18k_inr ?? row.gold_24k_inr * 0.75)}</td>
+                      <td>
+                        <span className={`ma-dev-tag ${row.gold_1d_pct >= 0 ? "below" : "above"}`}>
+                          {row.gold_1d_pct > 0 ? "+" : ""}
+                          {row.gold_1d_pct}%
+                        </span>
+                      </td>
+                      <td style={{ fontWeight: 600 }}>{formatINR(row.silver_1kg_inr)}</td>
+                      <td>
+                        <span className={`ma-dev-tag ${row.silver_1d_pct >= 0 ? "below" : "above"}`}>
+                          {row.silver_1d_pct > 0 ? "+" : ""}
+                          {row.silver_1d_pct}%
+                        </span>
+                      </td>
+                      <td style={{ fontFamily: "var(--font-mono)", color: "var(--text-muted)" }}>₹{row.fx_rate}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       )}

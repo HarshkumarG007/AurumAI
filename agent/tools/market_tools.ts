@@ -7,12 +7,15 @@ import fs from "fs";
 import path from "path";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { calculate_landed_inr } from "@/ml_pipeline/fetch_wrapper";
+import { getLiveMarketSync, persistLiveSyncToSupabase } from "./live_market_sync";
 
 export type MetalType = "gold_24k" | "gold_22k" | "gold_18k" | "silver";
 
 export interface MarketSnapshot {
   metal: MetalType;
   price_inr: number;
+  prev_close_inr?: number | null;
+  change_1d_pct?: number | null;
   ma7: number | null;
   ma15: number | null;
   ma30: number | null;
@@ -46,169 +49,196 @@ function getSupabaseClient(): SupabaseClient | null {
   return null;
 }
 
+const STALE_AFTER_MS = 2 * 60 * 60 * 1000; // Self-heal if DB/cache exceeds 2 hours
+let lastAutoPersistMs = 0;
+
+function getCacheSnapshotData(metal: MetalType): MarketSnapshot | null {
+  const cachePath = path.resolve(process.cwd(), "ml_pipeline", "cache.json");
+  if (!fs.existsSync(cachePath)) return null;
+  try {
+    const raw = JSON.parse(fs.readFileSync(cachePath, "utf-8"));
+    const goldSpot = raw.gold_spot_usd;
+    const silverSpot = raw.silver_spot_usd;
+    const fxRate = raw.fx_rate;
+    const duty = Number(process.env.DUTY_PCT || 0.15);
+    const gst = Number(process.env.GST_PCT || 0.03);
+
+    const scale = metal === "gold_22k" ? 22.0 / 24.0 : metal === "gold_18k" ? 18.0 / 24.0 : 1.0;
+    const baseSpot = metal === "silver" ? silverSpot : goldSpot;
+    const priceInr = Math.round(calculate_landed_inr(baseSpot, fxRate, duty, gst, 10.0) * scale * 100) / 100;
+
+    const histUsd = metal === "silver" ? raw.silver_history_usd : raw.gold_history_usd;
+    const fxHist = raw.fx_history || [fxRate];
+    const inrSeries: number[] = [];
+    if (histUsd && fxHist) {
+      const len = Math.min(histUsd.length, fxHist.length);
+      for (let i = 0; i < len; i++) {
+        const p = calculate_landed_inr(histUsd[i], fxHist[i], duty, gst, 10.0);
+        inrSeries.push(Math.round(p * scale * 100) / 100);
+      }
+    }
+
+    const computeWindowAvg = (series: number[], w: number) => {
+      if (!series.length) return null;
+      const sub = series.length >= w ? series.slice(-w) : series;
+      const sum = sub.reduce((a, b) => a + b, 0);
+      return Math.round((sum / sub.length) * 100) / 100;
+    };
+
+    const prevClose = inrSeries.length >= 2 ? inrSeries[inrSeries.length - 2] : null;
+    const currClose = inrSeries.length >= 1 ? inrSeries[inrSeries.length - 1] : priceInr;
+    const change1dPct =
+      prevClose && prevClose > 0 ? Math.round(((currClose - prevClose) / prevClose) * 10000) / 100 : null;
+
+    return {
+      metal,
+      price_inr: priceInr,
+      prev_close_inr: prevClose,
+      change_1d_pct: change1dPct,
+      ma7: computeWindowAvg(inrSeries, 7),
+      ma15: computeWindowAvg(inrSeries, 15),
+      ma30: computeWindowAvg(inrSeries, 30),
+      trend_signal_validated: false, // Default FALSE (RULE-017)
+      trend_signal_value: null,
+      source: "cache_fallback",
+      fetched_at: raw.fetched_at || new Date().toISOString(),
+    };
+  } catch (err) {
+    console.error("Failed to parse cache.json:", err);
+    return null;
+  }
+}
+
 /**
  * Tool 1: get_market_snapshot(metal)
- * Returns current landed price, MA7, MA15, MA30, and trend_signal_validated flag.
+ * Returns current landed price, 1D change, MA7/MA15/MA30, and trend_signal_validated flag.
+ * Self-heals via live Yahoo Chart sync whenever DB/cache records are older than 2 hours.
  */
 export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapshot> {
   const supabase = getSupabaseClient();
+  const cachedSnap = getCacheSnapshotData(metal);
+
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      const queryMetal = metal === "gold_18k" ? "gold_24k" : metal;
+      const { data: exactRows, error } = await supabase
         .from("market_data")
         .select("*")
         .eq("metal", metal)
         .order("fetched_at", { ascending: false })
-        .limit(1)
-        .single();
+        .limit(40);
 
-      if (!error && data) {
-        return {
-          metal: data.metal as MetalType,
-          price_inr: Number(data.price_inr),
-          ma7: data.ma7 ? Number(data.ma7) : null,
-          ma15: data.ma15 ? Number(data.ma15) : null,
-          ma30: data.ma30 ? Number(data.ma30) : null,
-          // RULE-017: trend_signal_validated must be boolean, strictly respected
-          trend_signal_validated: Boolean(data.trend_signal_validated),
-          trend_signal_value: data.trend_signal_value ? Number(data.trend_signal_value) : null,
-          source: data.source || "supabase",
-          fetched_at: data.fetched_at,
-        };
-      }
+      let rows = !error && exactRows && exactRows.length > 0 ? exactRows : null;
+      let derivedFrom24k = false;
 
-      // Derive 18K Gold (75% purity) live from Supabase 24K row if gold_18k row is absent before migration
-      if (metal === "gold_18k") {
-        const { data: g24, error: g24Err } = await supabase
+      if (!rows && metal === "gold_18k") {
+        const { data: g24Rows, error: g24Err } = await supabase
           .from("market_data")
           .select("*")
-          .eq("metal", "gold_24k")
+          .eq("metal", queryMetal)
           .order("fetched_at", { ascending: false })
-          .limit(1)
-          .single();
-
-        if (!g24Err && g24) {
-          const scale = 18.0 / 24.0;
-          return {
-            metal: "gold_18k",
-            price_inr: Math.round(Number(g24.price_inr) * scale * 100) / 100,
-            ma7: g24.ma7 ? Math.round(Number(g24.ma7) * scale * 100) / 100 : null,
-            ma15: g24.ma15 ? Math.round(Number(g24.ma15) * scale * 100) / 100 : null,
-            ma30: g24.ma30 ? Math.round(Number(g24.ma30) * scale * 100) / 100 : null,
-            trend_signal_validated: Boolean(g24.trend_signal_validated),
-            trend_signal_value: g24.trend_signal_value ? Number(g24.trend_signal_value) : null,
-            source: `${g24.source || "supabase"}_derived_18k`,
-            fetched_at: g24.fetched_at,
-          };
+          .limit(40);
+        if (!g24Err && g24Rows && g24Rows.length > 0) {
+          rows = g24Rows;
+          derivedFrom24k = true;
         }
+      }
+
+      if (rows && rows.length > 0) {
+        const latest = rows[0];
+        const ageMs = Date.now() - new Date(latest.fetched_at).getTime();
+
+        // Self-heal stale Supabase rows with live Yahoo Chart quotes
+        if (ageMs > STALE_AFTER_MS) {
+          const liveSync = await getLiveMarketSync();
+          if (liveSync?.metals[metal]) {
+            if (Date.now() - lastAutoPersistMs > STALE_AFTER_MS) {
+              lastAutoPersistMs = Date.now();
+              await persistLiveSyncToSupabase(supabase, liveSync);
+            }
+            return {
+              ...liveSync.metals[metal],
+              trend_signal_validated: false,
+              trend_signal_value: null,
+            };
+          }
+        }
+
+        const scale = derivedFrom24k ? 18.0 / 24.0 : 1.0;
+        const currPrice = Math.round(Number(latest.price_inr) * scale * 100) / 100;
+        const latestDay = String(latest.fetched_at).slice(0, 10);
+        const prevDayRow = rows.find((r) => String(r.fetched_at).slice(0, 10) !== latestDay);
+
+        let prevClose = prevDayRow ? Math.round(Number(prevDayRow.price_inr) * scale * 100) / 100 : null;
+        let change1dPct =
+          prevClose && prevClose > 0 ? Math.round(((currPrice - prevClose) / prevClose) * 10000) / 100 : null;
+
+        if (prevClose === null && cachedSnap?.prev_close_inr) {
+          prevClose = cachedSnap.prev_close_inr;
+          change1dPct = Math.round(((currPrice - prevClose) / prevClose) * 10000) / 100;
+        }
+
+        return {
+          metal,
+          price_inr: currPrice,
+          prev_close_inr: prevClose,
+          change_1d_pct: change1dPct,
+          ma7: latest.ma7 ? Math.round(Number(latest.ma7) * scale * 100) / 100 : null,
+          ma15: latest.ma15 ? Math.round(Number(latest.ma15) * scale * 100) / 100 : null,
+          ma30: latest.ma30 ? Math.round(Number(latest.ma30) * scale * 100) / 100 : null,
+          trend_signal_validated: Boolean(latest.trend_signal_validated),
+          trend_signal_value: latest.trend_signal_value ? Number(latest.trend_signal_value) : null,
+          source: derivedFrom24k ? `${latest.source || "supabase"}_derived_18k` : latest.source || "supabase",
+          fetched_at: latest.fetched_at,
+        };
       }
     } catch (e) {
-      console.warn("Supabase query failed, falling back to cache file:", e);
+      console.warn("Supabase query failed, falling back to live/cache:", e);
     }
   }
 
-  // Fallback to local cache.json (RULE-011)
-  const cachePath = path.resolve(process.cwd(), "ml_pipeline", "cache.json");
-  if (fs.existsSync(cachePath)) {
-    try {
-      const raw = JSON.parse(fs.readFileSync(cachePath, "utf-8"));
-      // Landed calculation matching Python pipeline
-      const goldSpot = raw.gold_spot_usd;
-      const silverSpot = raw.silver_spot_usd;
-      const fxRate = raw.fx_rate;
-      const duty = Number(process.env.DUTY_PCT || 0.15);
-      const gst = Number(process.env.GST_PCT || 0.03);
-
-      let priceInr = 0;
-      if (metal === "gold_24k") {
-        priceInr = calculate_landed_inr(goldSpot, fxRate, duty, gst, 10.0);
-      } else if (metal === "gold_22k") {
-        const p24 = calculate_landed_inr(goldSpot, fxRate, duty, gst, 10.0);
-        priceInr = Math.round(p24 * (22.0 / 24.0) * 100) / 100;
-      } else if (metal === "gold_18k") {
-        const p24 = calculate_landed_inr(goldSpot, fxRate, duty, gst, 10.0);
-        priceInr = Math.round(p24 * (18.0 / 24.0) * 100) / 100;
-      } else {
-        priceInr = calculate_landed_inr(silverSpot, fxRate, duty, gst, 10.0);
+  // Fallback to local cache.json, auto-refreshing if cache is >2h stale
+  if (cachedSnap) {
+    const cacheAgeMs = Date.now() - new Date(cachedSnap.fetched_at).getTime();
+    if (cacheAgeMs > STALE_AFTER_MS) {
+      const liveSync = await getLiveMarketSync();
+      if (liveSync?.metals[metal]) {
+        return {
+          ...liveSync.metals[metal],
+          trend_signal_validated: false,
+          trend_signal_value: null,
+        };
       }
-
-      // Compute simple MAs from cached series if available
-      const histUsd = metal === "silver" ? raw.silver_history_usd : raw.gold_history_usd;
-      const fxHist = raw.fx_history || [fxRate];
-      const inrSeries: number[] = [];
-      if (histUsd && fxHist) {
-        const len = Math.min(histUsd.length, fxHist.length);
-        for (let i = 0; i < len; i++) {
-          let p = calculate_landed_inr(histUsd[i], fxHist[i], duty, gst, 10.0);
-          if (metal === "gold_22k") p = Math.round(p * (22.0 / 24.0) * 100) / 100;
-          else if (metal === "gold_18k") p = Math.round(p * (18.0 / 24.0) * 100) / 100;
-          inrSeries.push(p);
-        }
-      }
-
-      const computeWindowAvg = (series: number[], w: number) => {
-        if (!series.length) return null;
-        const sub = series.length >= w ? series.slice(-w) : series;
-        const sum = sub.reduce((a, b) => a + b, 0);
-        return Math.round((sum / sub.length) * 100) / 100;
-      };
-
-      return {
-        metal,
-        price_inr: priceInr,
-        ma7: computeWindowAvg(inrSeries, 7),
-        ma15: computeWindowAvg(inrSeries, 15),
-        ma30: computeWindowAvg(inrSeries, 30),
-        trend_signal_validated: false, // Default FALSE (RULE-017)
-        trend_signal_value: null,
-        source: "cache_fallback",
-        fetched_at: raw.fetched_at || new Date().toISOString(),
-      };
-    } catch (err) {
-      console.error("Failed to parse cache.json:", err);
     }
+    return cachedSnap;
   }
 
-  // Baseline fallback if neither DB nor cache exists (synced Dec 4, 2026)
-  const fallbackPrice =
-    metal === "silver"
-      ? 1546.27
-      : metal === "gold_18k"
-      ? 97360.77
-      : metal === "gold_22k"
-      ? 118996.5
-      : 129814.36;
-  const fallbackMa7 =
-    metal === "silver"
-      ? 1520.99
-      : metal === "gold_18k"
-      ? 96395.2
-      : metal === "gold_22k"
-      ? 117816.36
-      : 128526.94;
-  const fallbackMa15 =
-    metal === "silver"
-      ? 1553.84
-      : metal === "gold_18k"
-      ? 97693.02
-      : metal === "gold_22k"
-      ? 119402.59
-      : 130257.37;
-  const fallbackMa30 =
-    metal === "silver"
-      ? 1708.39
-      : metal === "gold_18k"
-      ? 102935.43
-      : metal === "gold_22k"
-      ? 125809.97
-      : 137247.23;
+  // Try live Yahoo sync before ultimate static baseline
+  const liveSync = await getLiveMarketSync();
+  if (liveSync?.metals[metal]) {
+    return {
+      ...liveSync.metals[metal],
+      trend_signal_validated: false,
+      trend_signal_value: null,
+    };
+  }
 
+  // Baseline fallback if neither DB, live upstream, nor cache exists (synced Dec 9, 2026)
+  const fallbackTable: Record<MetalType, { price: number; prev: number; ma7: number; ma15: number; ma30: number }> = {
+    gold_24k: { price: 133589.53, prev: 133555.28, ma7: 131748.93, ma15: 129586.07, ma30: 136111.92 },
+    gold_22k: { price: 122457.07, prev: 122425.67, ma7: 120769.85, ma15: 118787.23, ma30: 124769.26 },
+    gold_18k: { price: 100192.15, prev: 100166.46, ma7: 98811.7, ma15: 97189.55, ma30: 102083.94 },
+    silver: { price: 1593.18, prev: 1580.42, ma7: 1573.97, ma15: 1534.02, ma30: 1673.44 },
+  };
+  const fb = fallbackTable[metal];
   return {
     metal,
-    price_inr: fallbackPrice,
-    ma7: fallbackMa7,
-    ma15: fallbackMa15,
-    ma30: fallbackMa30,
+    price_inr: fb.price,
+    prev_close_inr: fb.prev,
+    change_1d_pct: Math.round(((fb.price - fb.prev) / fb.prev) * 10000) / 100,
+    ma7: fb.ma7,
+    ma15: fb.ma15,
+    ma30: fb.ma30,
     trend_signal_validated: false,
     trend_signal_value: null,
     source: "default_fallback",

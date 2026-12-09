@@ -109,3 +109,7 @@ def test_yearly_2026_cycles_integrity():
     assert "gold_18k_inr" in cycles["recent_rises_and_drops"][0]
     assert len(cycles["top_single_day_drops_gold"]) >= 5
     assert len(cycles["top_single_day_rises_gold"]) >= 5
+    assert "market_regime" in cycles
+    assert "sudden_shocks_2026" in cycles
+    assert cycles["market_regime"]["total_shocks_2026"] >= len(cycles["sudden_shocks_2026"]) > 0
+

@@ -216,4 +216,16 @@
 - **Verified**:
   - 50/50 tests passing (19/19 Python pytest + 31/31 TypeScript `tsx`), clean Next.js `3.1.0` production build (`0` errors), and 9/9 metadata-scrubbed screenshots visually inspected.
 
+### Phase 16: Autonomous Daily Self-Refresh & Bidirectional Sudden Shock Monitor (Release v3.2, Dec 9, 2026) — VERIFIED COMPLETE
+- **Built & Refreshed**:
+  - Refreshed full bullion pipeline through `2026-12-09` (`244` 2026 sessions, `multi_asset_cleaned.csv` `780` rows, `features_matrix.csv` `580×38`, `eda_report.json` kurtosis `5.138` / ADF log returns `-25.665`, `ml_benchmark_results.json` `-7.14%` best edge, `evaluate_real_holdout.py` `44.05%` vs `61.51%` naive / `-9.37` physical Sharpe).
+  - Upgraded `ml_pipeline/fetch.py` (`prev_close_inr`, `change_1d_pct`, explicit Supabase column whitelist) & `ml_pipeline/alert_engine.py` (`check_sudden_market_move`: Gold `±1.5%/1D` or `>+2.0%` MA15, Silver `±2.5%/1D` or `>+3.0%` MA15 -> `trend_anomaly` with 48h cooldown).
+  - Made `ml_pipeline/data_engineering/yearly_2026_cycles.py` fully date-agnostic (`market_regime`, `sudden_shocks_2026`, auto-computed `recent_catalysts` and current-month summary: `64` surges, `60` drops through Dec 9).
+  - Created `agent/tools/live_market_sync.ts` (Yahoo v8 Chart runtime self-healing when DB/cache exceeds 2h), wired into `market_tools.ts`, `/api/market/live`, `/api/market/history`, and `/api/cron/process-alerts` (removed `target_price_inr IS NOT NULL` restriction so every registered user gets bidirectional sudden drop/rise alerts).
+  - Added `.github/workflows/daily_autonomous_refresh.yml` (`30 1 * * *` & `30 13 * * *` UTC with `contents: write` auto-commit `[skip ci]`) and upgraded `.github/workflows/hourly_fetch.yml`.
+  - Upgraded `app/page.tsx`, `app/components/Market2026Observatory.tsx`, `app/globals.css`, and `package.json` (`3.2.0`) with 5-minute auto-polling, tab-focus revalidation, manual Sync button, `1D %` / `Shock Status` badges, and `Market Shock & Volatility Radar`.
+- **Verified**:
+  - **54/54 tests passing** (`22/22` Python pytest + `32/32` TypeScript `tsx`), clean `aurum-ai@3.2.0` production build (`0` errors), recaptured & Pillow-scrubbed desktop (`0px` overflow) & mobile (`0px` overflow) PNG screenshots, OPSEC verified.
+
+
 

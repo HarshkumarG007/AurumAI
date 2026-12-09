@@ -167,3 +167,22 @@ def test_no_sql_string_interpolation_rule_010():
     assert "f\"INSERT INTO" not in fetch_code, "RULE-010 violation: f-string used in SQL insert"
     assert "f'INSERT INTO" not in fetch_code, "RULE-010 violation: f-string used in SQL insert"
     assert "%s" in fetch_code or "supabase.table" in fetch_code, "Must use parameterized bindings or client SDK"
+
+
+def test_build_market_records_computes_1d_change_cleanly():
+    """Verify prev_close_inr and change_1d_pct are computed accurately across multi-day series."""
+    raw_multi = {
+        "gold_spot_usd": 3850.0,
+        "silver_spot_usd": 45.0,
+        "fx_rate": 90.0,
+        "gold_history_usd": [3750.0, 3850.0],
+        "silver_history_usd": [46.0, 45.0],
+        "fx_history": [90.0, 90.0],
+        "fetched_at": "2026-12-09T10:00:00+00:00",
+    }
+    records = build_market_records(raw_multi, "test_synthetic")
+    by_metal = {r["metal"]: r for r in records}
+    assert by_metal["gold_24k"]["prev_close_inr"] is not None
+    assert by_metal["gold_24k"]["change_1d_pct"] > 2.0
+    assert by_metal["silver"]["change_1d_pct"] < -2.0
+
