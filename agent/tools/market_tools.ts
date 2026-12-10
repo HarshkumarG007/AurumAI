@@ -7,7 +7,7 @@ import fs from "fs";
 import path from "path";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { calculate_landed_inr } from "@/ml_pipeline/fetch_wrapper";
-import { getLiveMarketSync, persistLiveSyncToSupabase } from "./live_market_sync";
+import { classifyShockStatus, getLiveMarketSync, persistLiveSyncToSupabase } from "./live_market_sync";
 
 export type MetalType = "gold_24k" | "gold_22k" | "gold_18k" | "silver";
 
@@ -35,10 +35,49 @@ export interface AffordabilityResult {
 export interface UserTargetResult {
   target_price_inr: number | null;
   preferred_metal: MetalType;
+  shock_alerts_enabled?: boolean;
+  custom_shock_pct?: number | null;
 }
 
-// In-memory fallback user targets store (when database is offline or during testing)
-const mockUserStore = new Map<number | string, { target_price_inr: number | null; preferred_metal: MetalType }>();
+export interface VolatilityAndExtremesResult {
+  metal: MetalType;
+  current_price_inr: number;
+  change_1d_pct: number | null;
+  shock_status: "SURGE" | "DROP" | "NORMAL";
+  shock_reason: string | null;
+  year_start_date: string;
+  year_end_date: string;
+  trading_days_2026: number;
+  peak_close_inr: number;
+  peak_close_date: string;
+  peak_intraday_inr: number;
+  trough_close_inr: number;
+  trough_close_date: string;
+  trough_intraday_inr: number;
+  drawdown_from_peak_pct: number;
+  recovery_from_trough_pct: number;
+  ytd_pct: number;
+  regime_label: string;
+  recent_shocks: Array<{
+    date: string;
+    asset: string;
+    direction: string;
+    gold_1d_pct: number;
+    silver_1d_pct: number;
+  }>;
+  trend_signal_validated: false;
+}
+
+// In-memory fallback user preferences & targets store (offline / pre-migration DB)
+const mockUserStore = new Map<
+  number | string,
+  {
+    target_price_inr: number | null;
+    preferred_metal: MetalType;
+    shock_alerts_enabled: boolean;
+    custom_shock_pct: number | null;
+  }
+>();
 
 function getSupabaseClient(): SupabaseClient | null {
   const url = process.env.SUPABASE_URL;
@@ -223,12 +262,12 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
     };
   }
 
-  // Baseline fallback if neither DB, live upstream, nor cache exists (synced Dec 9, 2026)
+  // Baseline fallback if neither DB, live upstream, nor cache exists (synced Dec 10, 2026)
   const fallbackTable: Record<MetalType, { price: number; prev: number; ma7: number; ma15: number; ma30: number }> = {
-    gold_24k: { price: 133589.53, prev: 133555.28, ma7: 131748.93, ma15: 129586.07, ma30: 136111.92 },
-    gold_22k: { price: 122457.07, prev: 122425.67, ma7: 120769.85, ma15: 118787.23, ma30: 124769.26 },
-    gold_18k: { price: 100192.15, prev: 100166.46, ma7: 98811.7, ma15: 97189.55, ma30: 102083.94 },
-    silver: { price: 1593.18, prev: 1580.42, ma7: 1573.97, ma15: 1534.02, ma30: 1673.44 },
+    gold_24k: { price: 131472.38, prev: 133475.83, ma7: 132373.35, ma15: 129497.77, ma30: 135612.35 },
+    gold_22k: { price: 120516.35, prev: 122352.84, ma7: 121342.24, ma15: 118706.29, ma30: 124311.32 },
+    gold_18k: { price: 98604.29, prev: 100106.87, ma7: 99280.01, ma15: 97123.33, ma30: 101709.26 },
+    silver: { price: 1559.35, prev: 1596.28, ma7: 1583.15, ma15: 1531.81, ma30: 1661.16 },
   };
   const fb = fallbackTable[metal];
   return {
@@ -279,6 +318,24 @@ export async function checkUserTarget(
   const supabase = getSupabaseClient();
   if (supabase) {
     try {
+      const { data: fullData, error: fullErr } = await supabase
+        .from("users")
+        .select("target_price_inr, preferred_metal, shock_alerts_enabled, custom_shock_pct")
+        .eq("chat_id", authenticatedChatId)
+        .single();
+
+      if (!fullErr && fullData) {
+        return {
+          target_price_inr: fullData.target_price_inr ? Number(fullData.target_price_inr) : null,
+          preferred_metal: (fullData.preferred_metal as MetalType) || "gold_24k",
+          shock_alerts_enabled: fullData.shock_alerts_enabled !== false,
+          custom_shock_pct:
+            fullData.custom_shock_pct !== null && fullData.custom_shock_pct !== undefined
+              ? Number(fullData.custom_shock_pct)
+              : null,
+        };
+      }
+
       const { data } = await supabase
         .from("users")
         .select("target_price_inr, preferred_metal")
@@ -286,9 +343,12 @@ export async function checkUserTarget(
         .single();
 
       if (data) {
+        const mem = mockUserStore.get(authenticatedChatId);
         return {
           target_price_inr: data.target_price_inr ? Number(data.target_price_inr) : null,
           preferred_metal: (data.preferred_metal as MetalType) || "gold_24k",
+          shock_alerts_enabled: mem ? mem.shock_alerts_enabled : true,
+          custom_shock_pct: mem ? mem.custom_shock_pct : null,
         };
       }
     } catch (e) {
@@ -301,6 +361,8 @@ export async function checkUserTarget(
   return {
     target_price_inr: stored ? stored.target_price_inr : null,
     preferred_metal: stored ? stored.preferred_metal : "gold_24k",
+    shock_alerts_enabled: stored ? stored.shock_alerts_enabled : true,
+    custom_shock_pct: stored ? stored.custom_shock_pct : null,
   };
 }
 
@@ -333,6 +395,145 @@ export async function updateUserTarget(
   }
 
   // Fallback to in-memory store
-  mockUserStore.set(authenticatedChatId, { target_price_inr: newTargetInr, preferred_metal: metal });
+  const existing = mockUserStore.get(authenticatedChatId);
+  mockUserStore.set(authenticatedChatId, {
+    target_price_inr: newTargetInr,
+    preferred_metal: metal,
+    shock_alerts_enabled: existing ? existing.shock_alerts_enabled : true,
+    custom_shock_pct: existing ? existing.custom_shock_pct : null,
+  });
   return { success: true, target_price_inr: newTargetInr, preferred_metal: metal };
+}
+
+/**
+ * Tool 5: get_market_volatility_and_extremes(metal?)
+ * Returns factual 2026 highs/lows, drawdowns, live 1D shock classification, and recent volatility events.
+ */
+export async function getMarketVolatilityAndExtremes(
+  metal: MetalType = "gold_24k"
+): Promise<VolatilityAndExtremesResult> {
+  const snap = await getMarketSnapshot(metal);
+  const devMa15 =
+    snap.ma15 && snap.ma15 > 0 ? Math.round(((snap.price_inr - snap.ma15) / snap.ma15) * 10000) / 100 : null;
+  const shock = classifyShockStatus(metal, snap.change_1d_pct ?? null, devMa15);
+
+  const cyclesPath = path.resolve(process.cwd(), "ml_pipeline", "data", "yearly_2026_cycles.json");
+  let cycles: any = null;
+  if (fs.existsSync(cyclesPath)) {
+    try {
+      cycles = JSON.parse(fs.readFileSync(cyclesPath, "utf-8"));
+    } catch {
+      cycles = null;
+    }
+  }
+
+  const scale = metal === "gold_22k" ? 22.0 / 24.0 : metal === "gold_18k" ? 18.0 / 24.0 : 1.0;
+  const isSilver = metal === "silver";
+  const gExt = cycles?.extremes?.gold_24k;
+  const sExt = cycles?.extremes?.silver_1kg;
+
+  const peakCloseInr = isSilver
+    ? Number(sExt?.peak_close?.price_inr ?? 399483.0)
+    : Math.round(Number(gExt?.peak_close?.price_inr ?? 185709.64) * scale * 100) / 100;
+  const peakIntradayInr = isSilver
+    ? Number(sExt?.peak_intraday?.price_inr ?? 423559.0)
+    : Math.round(Number(gExt?.peak_intraday?.price_inr ?? 195060.78) * scale * 100) / 100;
+  const troughCloseInr = isSilver
+    ? Number(sExt?.trough_close?.price_inr ?? 140154.0)
+    : Math.round(Number(gExt?.trough_close?.price_inr ?? 123728.22) * scale * 100) / 100;
+  const troughIntradayInr = isSilver
+    ? Number(sExt?.trough_intraday?.price_inr ?? 141019.0)
+    : Math.round(Number(gExt?.trough_intraday?.price_inr ?? 120597.38) * scale * 100) / 100;
+
+  return {
+    metal,
+    current_price_inr: isSilver ? Math.round(snap.price_inr * 100 * 100) / 100 : snap.price_inr,
+    change_1d_pct: snap.change_1d_pct ?? null,
+    shock_status: shock.status,
+    shock_reason: shock.reason,
+    year_start_date: cycles?.metadata?.start_date ?? "2026-01-02",
+    year_end_date: cycles?.metadata?.end_date ?? snap.fetched_at.slice(0, 10),
+    trading_days_2026: Number(cycles?.metadata?.trading_days ?? 244),
+    peak_close_inr: peakCloseInr,
+    peak_close_date: isSilver ? sExt?.peak_close?.date ?? "2026-01-26" : gExt?.peak_close?.date ?? "2026-01-29",
+    peak_intraday_inr: peakIntradayInr,
+    trough_close_inr: troughCloseInr,
+    trough_close_date: isSilver ? sExt?.trough_close?.date ?? "2026-11-26" : gExt?.trough_close?.date ?? "2026-11-26",
+    trough_intraday_inr: troughIntradayInr,
+    drawdown_from_peak_pct: Number(
+      isSilver ? sExt?.drawdown_from_peak_close_pct ?? -60.12 : gExt?.drawdown_from_peak_close_pct ?? -28.05
+    ),
+    recovery_from_trough_pct: Number(
+      isSilver ? sExt?.recovery_from_trough_close_pct ?? 13.68 : gExt?.recovery_from_trough_close_pct ?? 7.99
+    ),
+    ytd_pct: Number(isSilver ? cycles?.metadata?.ytd_silver_pct ?? -33.3 : cycles?.metadata?.ytd_gold_pct ?? -9.62),
+    regime_label: cycles?.market_regime?.regime_label ?? "Active Two-Way Range",
+    recent_shocks: (cycles?.sudden_shocks_2026 || []).slice(0, 5).map((s: any) => ({
+      date: s.date,
+      asset: s.asset,
+      direction: s.direction,
+      gold_1d_pct: s.gold_1d_pct,
+      silver_1d_pct: s.silver_1d_pct,
+    })),
+    trend_signal_validated: false,
+  };
+}
+
+/**
+ * Tool 6: update_shock_preferences(chat_id, shock_alerts_enabled, custom_shock_pct?)
+ * RULE-009: chat_id is strictly resolved server-side.
+ */
+export async function updateShockPreferences(
+  authenticatedChatId: number | string,
+  shockAlertsEnabled: boolean,
+  customShockPct?: number | null
+): Promise<{
+  success: boolean;
+  shock_alerts_enabled: boolean;
+  custom_shock_pct: number | null;
+  persisted_in_db: boolean;
+}> {
+  const clampedPct =
+    typeof customShockPct === "number" && Number.isFinite(customShockPct)
+      ? Math.min(15.0, Math.max(0.5, Math.round(customShockPct * 100) / 100))
+      : null;
+
+  const existingMem = mockUserStore.get(authenticatedChatId);
+  mockUserStore.set(authenticatedChatId, {
+    target_price_inr: existingMem ? existingMem.target_price_inr : null,
+    preferred_metal: existingMem ? existingMem.preferred_metal : "gold_24k",
+    shock_alerts_enabled: shockAlertsEnabled,
+    custom_shock_pct: clampedPct,
+  });
+
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const payload: Record<string, any> = {
+        chat_id: authenticatedChatId,
+        shock_alerts_enabled: shockAlertsEnabled,
+      };
+      if (customShockPct !== undefined) {
+        payload.custom_shock_pct = clampedPct;
+      }
+      const { error } = await supabase.from("users").upsert(payload, { onConflict: "chat_id" });
+      if (!error) {
+        return {
+          success: true,
+          shock_alerts_enabled: shockAlertsEnabled,
+          custom_shock_pct: clampedPct,
+          persisted_in_db: true,
+        };
+      }
+    } catch {
+      // Gracefully fall back if v3.3 migration columns are pending on remote Postgres
+    }
+  }
+
+  return {
+    success: true,
+    shock_alerts_enabled: shockAlertsEnabled,
+    custom_shock_pct: clampedPct,
+    persisted_in_db: false,
+  };
 }

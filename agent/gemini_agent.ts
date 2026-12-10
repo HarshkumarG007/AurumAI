@@ -10,6 +10,8 @@ import {
   calculateAffordability,
   checkUserTarget,
   updateUserTarget,
+  getMarketVolatilityAndExtremes,
+  updateShockPreferences,
   MetalType,
 } from "@/agent/tools/market_tools";
 import { ensureDisclaimer } from "@/agent/utils/disclaimer";
@@ -25,7 +27,7 @@ const TOOL_DEFINITIONS = [
       {
         name: "get_market_snapshot",
         description:
-          "Returns current landed retail market price (per 10g), MA7, MA15, MA30 and trend validation flag for gold_24k, gold_22k, gold_18k, or silver.",
+          "Returns current landed retail market price (per 10g), prev_close_inr, change_1d_pct, MA7, MA15, MA30 and trend validation flag for gold_24k, gold_22k, gold_18k, or silver.",
         parameters: {
           type: "OBJECT",
           properties: {
@@ -59,9 +61,24 @@ const TOOL_DEFINITIONS = [
         },
       },
       {
+        name: "get_market_volatility_and_extremes",
+        description:
+          "Returns factual 2026 highs/lows (peak_close_inr, trough_close_inr), peak drawdown %, recovery %, live 1D % change, shock status, and recent 2026 sudden rises/drops.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            metal: {
+              type: "STRING",
+              enum: ["gold_24k", "gold_22k", "gold_18k", "silver"],
+              description: "Optional metal to inspect (defaults to gold_24k)",
+            },
+          },
+        },
+      },
+      {
         name: "check_user_target",
         description:
-          "Fetches the user's current price target alert and preferred metal. Requires no arguments; user is resolved server-side.",
+          "Fetches the user's current price target alert, preferred metal, and sudden shock alert settings. Requires no arguments; user is resolved server-side.",
         parameters: {
           type: "OBJECT",
           properties: {},
@@ -85,6 +102,25 @@ const TOOL_DEFINITIONS = [
             },
           },
           required: ["new_target_inr"],
+        },
+      },
+      {
+        name: "update_shock_preferences",
+        description:
+          "Enables or pauses sudden market shock alerts and optionally sets custom 1-day sensitivity percentage (0.5 to 15.0). Identity is resolved server-side.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            shock_alerts_enabled: {
+              type: "BOOLEAN",
+              description: "Whether sudden rise/fall alerts are active",
+            },
+            custom_shock_pct: {
+              type: "NUMBER",
+              description: "Optional custom 1-day move threshold % (between 0.5 and 15.0)",
+            },
+          },
+          required: ["shock_alerts_enabled"],
         },
       },
     ],
@@ -116,7 +152,6 @@ export async function generateCannedFallback(
     metal = "gold_22k";
   }
 
-  const snapshot = await getMarketSnapshot(metal);
   const metalName =
     metal === "gold_24k"
       ? "24K Gold"
@@ -126,6 +161,40 @@ export async function generateCannedFallback(
       ? "18K Gold"
       : "Silver";
 
+  // Check if user asks about 2026 extremes, crashes, rallies, or sudden shocks
+  const asksVolatilityOr2026 =
+    lower.includes("2026") ||
+    lower.includes("peak") ||
+    lower.includes("high") ||
+    lower.includes("low") ||
+    lower.includes("trough") ||
+    lower.includes("shock") ||
+    lower.includes("achanak") ||
+    lower.includes("crash");
+
+  if (asksVolatilityOr2026) {
+    const vol = await getMarketVolatilityAndExtremes(metal);
+    const unitLabel = metal === "silver" ? "prati 1 kg" : "prati 10 gram";
+    const pctStr =
+      vol.change_1d_pct !== null ? `${vol.change_1d_pct > 0 ? "+" : ""}${vol.change_1d_pct}%` : "steady";
+    const rawText =
+      `Namaste! ${metalName} ka 2026 market context (${vol.year_start_date} se ${vol.year_end_date}):\n` +
+      `• Abhi ka rate (${unitLabel}): ${formatIndianCurrency(vol.current_price_inr)} (1D move: ${pctStr}, status: ${vol.shock_status})\n` +
+      `• 2026 Highest Close: ${formatIndianCurrency(vol.peak_close_inr)} (${vol.peak_close_date})\n` +
+      `• 2026 Lowest Close: ${formatIndianCurrency(vol.trough_close_inr)} (${vol.trough_close_date})\n` +
+      `• Bottom se recovery: ${vol.recovery_from_trough_pct > 0 ? "+" : ""}${vol.recovery_from_trough_pct}% | Peak se gap: ${vol.drawdown_from_peak_pct}%`;
+
+    return {
+      text: ensureDisclaimer(rawText, true),
+      toolsCalled: ["get_market_volatility_and_extremes"],
+      toolOutputs: { get_market_volatility_and_extremes: vol },
+      usedFallback: true,
+      modelUsed: "canned_fallback",
+    };
+  }
+
+  const snapshot = await getMarketSnapshot(metal);
+
   let maComparison = "";
   if (snapshot.ma15) {
     const diff = snapshot.price_inr - snapshot.ma15;
@@ -133,9 +202,14 @@ export async function generateCannedFallback(
     maComparison = ` Yeh pichle 15 din ke average (${formatIndianCurrency(snapshot.ma15)}) se ${rel} hai.`;
   }
 
+  const dayDeltaNote =
+    snapshot.change_1d_pct !== null && snapshot.change_1d_pct !== undefined
+      ? ` (1-din badlav: ${snapshot.change_1d_pct > 0 ? "+" : ""}${snapshot.change_1d_pct}%)`
+      : "";
+
   const rawText = `Namaste! Aaj ${metalName} ka anumaanit rate ${formatIndianCurrency(
     snapshot.price_inr
-  )} (prati 10 gram) hai.${maComparison}`;
+  )} (prati 10 gram) hai${dayDeltaNote}.${maComparison}`;
 
   return {
     text: ensureDisclaimer(rawText, true),
@@ -144,6 +218,45 @@ export async function generateCannedFallback(
     usedFallback: true,
     modelUsed: "canned_fallback",
   };
+}
+
+/**
+ * Ephemeral in-memory Speech-to-Text helper for Telegram voice messages (RULE-021 compliant).
+ * Never writes audio buffers to disk; routes transcript cleanly through runAurumAgent.
+ */
+export async function transcribeTelegramVoiceAudio(
+  audioBytes: Uint8Array,
+  mimeType: string = "audio/ogg"
+): Promise<string | null> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey.includes("your-google-ai-studio") || !audioBytes || audioBytes.length === 0) {
+    return null;
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const base64Audio = Buffer.from(audioBytes).toString("base64");
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { inlineData: { data: base64Audio, mimeType } },
+            {
+              text: "Transcribe the spoken Hindi, Hinglish, or English question in this short audio clip verbatim as plain text. Return only the transcription, no commentary.",
+            },
+          ],
+        },
+      ],
+      config: { temperature: 0 },
+    });
+    const transcript = (response.text || "").trim().slice(0, 500);
+    return transcript || null;
+  } catch (err) {
+    console.warn("Voice note transcription failed, using fallback guidance:", err);
+    return null;
+  }
 }
 
 /**
@@ -227,6 +340,9 @@ export async function runAurumAgent(
           const budget = Number(args.budget_inr) || 0;
           const metal = (args.metal as MetalType) || "gold_24k";
           result = await calculateAffordability(budget, metal);
+        } else if (name === "get_market_volatility_and_extremes") {
+          const metal = (args.metal as MetalType) || "gold_24k";
+          result = await getMarketVolatilityAndExtremes(metal);
         } else if (name === "check_user_target") {
           // RULE-009: Chat ID is ALWAYS supplied server-side from authenticatedChatId
           result = await checkUserTarget(authenticatedChatId);
@@ -235,6 +351,11 @@ export async function runAurumAgent(
           const newTarget = Number(args.new_target_inr) || 0;
           const metal = (args.preferred_metal as MetalType) || "gold_24k";
           result = await updateUserTarget(authenticatedChatId, newTarget, metal);
+        } else if (name === "update_shock_preferences") {
+          // RULE-009: Chat ID is ALWAYS supplied server-side from authenticatedChatId
+          const enabled = args.shock_alerts_enabled !== false;
+          const pct = args.custom_shock_pct !== undefined ? Number(args.custom_shock_pct) : null;
+          result = await updateShockPreferences(authenticatedChatId, enabled, pct);
         } else {
           result = { error: `Unknown tool: ${name}` };
         }

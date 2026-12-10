@@ -190,3 +190,34 @@ def test_ma15_upside_surge_without_daily_pct():
     assert alerts[0]["trigger_reason"] == "ma_upside_surge"
     assert alerts[0]["direction"] == "rise"
 
+
+def test_user_can_mute_shocks_and_set_custom_threshold():
+    """Verify per-user shock_alerts_enabled=False mute and custom_shock_pct override."""
+    engine = AlertEngine()
+    muted_user = {
+        "chat_id": 99110011,
+        "preferred_metal": "gold_24k",
+        "target_price_inr": None,
+        "shock_alerts_enabled": False,
+    }
+    strict_user = {
+        "chat_id": 99110022,
+        "preferred_metal": "gold_24k",
+        "target_price_inr": None,
+        "shock_alerts_enabled": True,
+        "custom_shock_pct": 3.0,
+    }
+    records = [
+        {
+            "metal": "gold_24k",
+            "price_inr": 136000.00,
+            "prev_close_inr": 133000.00,
+            "change_1d_pct": 2.26,  # Above default 1.5%, below strict_user's 3.0%
+            "ma15": 134500.00,
+            "trend_signal_validated": False,
+        }
+    ]
+    alerts = engine.evaluate_user_alerts([muted_user, strict_user], records)
+    assert len(alerts) == 0, "Muted users and higher custom threshold users must not receive spurious alerts"
+
+

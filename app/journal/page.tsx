@@ -6,11 +6,11 @@ import JournalManuscript from "../components/JournalManuscript";
 export const metadata: Metadata = {
   title: "The Chronicle of Aurum AI — Engineering Monograph & First-Person Retrospective",
   description:
-    "First-person engineering journal by Harsh Kumar Gupta, Lead AI/ML Engineer, detailing the architectural journey from household dilemma to 782-day cross-asset econometric mining, spoken Hindi voice synthesis, and the physical bullion friction invariant.",
+    "First-person engineering journal by Harsh Kumar Gupta, Lead AI/ML Engineer, detailing the architectural journey from household dilemma to 3-year cross-asset econometric mining, autonomous self-healing voice AI (v3.3), and the physical bullion friction invariant.",
   openGraph: {
     title: "The Chronicle of Aurum AI — Engineering Monograph by Harsh Kumar Gupta",
     description:
-      "From a kitchen table dilemma to institutional-grade bullion intelligence. The complete engineering memoir of Aurum AI.",
+      "From a kitchen table dilemma to institutional-grade autonomous bullion intelligence (Release v3.3). The complete engineering memoir of Aurum AI.",
     type: "article",
   },
 };

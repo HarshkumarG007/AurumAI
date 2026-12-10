@@ -49,7 +49,7 @@ jobs:
           python ml_pipeline/data_engineering/feature_engineer.py
           python ml_pipeline/data_engineering/eda_profiler.py
           python ml_pipeline/data_engineering/yearly_2026_cycles.py
-          python ml_pipeline/advanced_ml_benchmark.py
+          python ml_pipeline/trend_signal/advanced_ml_benchmark.py
           python ml_pipeline/evaluate_real_holdout.py
 
       - name: Enforce RULE-016 ML Gating Invariant
@@ -75,6 +75,7 @@ jobs:
           git add ml_pipeline/data/
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): autonomous daily gold & silver market refresh [skip ci]"
+            git pull --rebase origin main || true
             git push
           else
             echo "No dataset delta detected; repository is already synchronized."

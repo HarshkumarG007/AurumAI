@@ -227,5 +227,15 @@
 - **Verified**:
   - **54/54 tests passing** (`22/22` Python pytest + `32/32` TypeScript `tsx`), clean `aurum-ai@3.2.0` production build (`0` errors), recaptured & Pillow-scrubbed desktop (`0px` overflow) & mobile (`0px` overflow) PNG screenshots, OPSEC verified.
 
+### Phase 17: Voice STT, Telegram Extremes Tooling & Custom Shock Preferences (Release v3.3, Dec 10, 2026) — VERIFIED COMPLETE
+- **Diagnosed, Built & Refreshed**:
+  - Live Actions diagnostics confirmed hourly `hourly_fetch.yml` succeeded on `2026-12-10`, whereas `daily_autonomous_refresh.yml` failed because line 52 invoked `ml_pipeline/advanced_ml_benchmark.py` instead of `ml_pipeline/trend_signal/advanced_ml_benchmark.py`; fixed path and added `git pull --rebase origin main || true`.
+  - Refreshed datasets through `2026-12-10` (`245` 2026 trading sessions; live 24K Gold pulled back `-1.50%` to `₹1,31,472.38/10g` triggering the sudden drop threshold; settled close `₹1,31,493.46`, `580` aligned feature rows, ADF log returns `-25.625`, kurtosis `5.11`, 7-fold RF `47.96%` vs `54.76%` Naive = `-6.80%` edge, untouched holdout `46.43%` vs `61.51%`, Physical 4% Sharpe `-9.11`, `RULE-016` locked `FALSE`).
+  - Added `database/migrations/20261210_alert_preferences.sql` (`shock_alerts_enabled`, `custom_shock_pct` `0.5–15.0%`), shared `agent/alerts/process_alerts_service.ts` with pre-migration SQL safety, 6-tool Gemini surface (`get_market_volatility_and_extremes`, `update_shock_preferences`), ephemeral in-memory `transcribeTelegramVoiceAudio` (`RULE-021`), and slash commands (`/rates`, `/shocks`, `/2026`, `/alerts`, `/shock_threshold`).
+  - Synced `Aurum_AI_Build_Rules_and_Prompt.md` (v3.3, all 30 rules), `JOURNAL_ARTICLE.md` (Section 9B), `JournalManuscript.tsx` (Chapter IX), `README.md`, and `package.json` (`3.3.0`).
+- **Verified**:
+  - **61/61 tests passing** (`23/23` Python pytest + `38/38` TypeScript `tsx`), clean `aurum-ai@3.3.0` Next.js production build (`0` errors), and OPSEC secret/metadata checks passing.
+
+
 
 

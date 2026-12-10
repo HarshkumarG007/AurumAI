@@ -150,5 +150,13 @@
 - [x] Upgraded UI (`app/page.tsx`, `app/components/Market2026Observatory.tsx`, `app/globals.css`) with 5-minute auto-polling + visibility-change revalidation + `⟳ Sync Live Rates` button, live `1D %` & `SUDDEN SURGE / DROP` badges across all 4 bullion cards, and Market Shock & Volatility Radar (`Recent 15 Days` / `Sudden Shocks (30)` filter)
 - [x] Verified **54/54 automated tests passing** (`22/22` Python pytest + `32/32` TypeScript `tsx`), clean Next.js `3.2.0` build (`0` errors), recaptured & Pillow-scrubbed screenshots (`0px` overflow)
 
+## Phase 17 — Voice STT, Telegram Extremes Tooling & Custom Shock Preferences (Release v3.3, Dec 10, 2026)
+- [x] Diagnosed live Dec 10 GitHub Actions runs via API: fixed `.github/workflows/daily_autonomous_refresh.yml` script path (`ml_pipeline/trend_signal/advanced_ml_benchmark.py` + `git pull --rebase`) so twice-daily `[skip ci]` auto-commits execute cleanly
+- [x] Created `database/migrations/20261210_alert_preferences.sql` and updated `database/schema.sql` (`shock_alerts_enabled`, `custom_shock_pct` `0.5–15.0%`) with graceful pre-migration query fallbacks across `agent/tools/market_tools.ts` & `agent/alerts/process_alerts_service.ts`
+- [x] Extended `agent/gemini_agent.ts` & `agent/tools/market_tools.ts` with deterministic `get_market_volatility_and_extremes` & `update_shock_preferences` tools plus `transcribeTelegramVoiceAudio` (ephemeral in-memory Gemini STT per `RULE-021`, zero disk persistence)
+- [x] Added Telegram slash commands (`/rates`, `/shocks`, `/2026`, `/alerts pause|resume`, `/shock_threshold <pct>`) and spoken voice-note handling in `app/api/telegram/webhook/handler.ts`
+- [x] Added route/voice/preference tests (`tests/test_v33_routes_and_voice.mjs` 6/6, `tests/test_phase5_alerts.py` 6/6), refreshed full 3-year & 2026 datasets through `2026-12-10` (`245` sessions, Gold `₹1,31,472.38` live `-1.50%` sudden drop / `₹1,31,493.46` close, `-6.80%` ML edge, `-9.11` physical Sharpe), and synchronized `Aurum_AI_Build_Rules_and_Prompt.md` (v3.3, `RULE-001`..`RULE-030`), `JOURNAL_ARTICLE.md` (Section 9B), `JournalManuscript.tsx` (Chapter IX), `README.md`, and `package.json` (`3.3.0`) -> **61/61 tests green**
+
+
 
 

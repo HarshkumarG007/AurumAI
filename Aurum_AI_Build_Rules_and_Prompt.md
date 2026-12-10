@@ -1,6 +1,6 @@
 # Aurum AI — Engineering Rules & AI Agent Build Prompt
 
-**Version:** 3.0 — 2026-12-04 (Full-Year 2026 Supercycle & Observatory Update; v2.0 baseline 2026-09-27)
+**Version:** 3.3 — 2026-12-10 (Autonomous Self-Sustaining Refresh, Voice STT & Customizable Shock Radar; v3.0 2026-12-04; v2.0 baseline 2026-09-27)
 **Companion to:** `Aurum_AI_Specification.md` — read that first; this document assumes it.
 **Maps to the source master prompt's §24–26** (implementation phases, engineering rules, and the build prompt to hand to an agent).
 
@@ -62,22 +62,31 @@ RULE-022: The system prompt instructs the model to treat all user-supplied text 
 RULE-023: GitHub Actions scheduled workflows auto-disable after 60 days of repository inactivity — a
           recurring task exists to check this, since a silently-stopped cron job fails invisibly.
 RULE-024: Do not add a component, service, or abstraction that has no concrete task in the roadmap
-          below driving it. If it isn't needed for Phases 1–7, it doesn't get built yet.
+          below driving it. If it isn't needed for verified roadmap phases, it stays out of scope.
+RULE-025: Holdout Testing Invariant: Strictly unseen out-of-sample data with zero lookahead leakage.
+RULE-026: Physical Bullion Friction Invariant: Deduct 3% GST, 1% spread, and slippage in strategy tests.
+RULE-027: Red Team Privacy & Ephemeral Handling: Zero PII, stripped EXIF/PNG metadata, zero secret leaks.
+RULE-028: Timing-Safe Authentication: Webhook and cron secret comparison via crypto.timingSafeEqual.
+RULE-029: Data Minimization & Retention: Chat logs pruned after 90 days; zero message metadata leaks.
+RULE-030: CI/CD Runner Provisioning: Provision system-level binaries (FFmpeg) with defensive local skips.
 ```
 
 ---
 
-## Part 2 — Implementation Roadmap (phases, objective, acceptance criteria)
+## Part 2 — Implementation Roadmap (Phases 1–17 Overview & Acceptance Criteria)
 
-| Phase                                 | Objective                                                                                                                            | Acceptance Criteria                                                                                                                                                                                                       |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Database & Ingestion**           | Schema live; Python fetch script pulling real prices, computing MA7/15/30, writing to Supabase                                       | Schema applies cleanly; a manual run produces a row with all MA columns populated and a hand-computed spot-check of one MA value matches                                                                                  |
-| **2. Webhook & Bot Setup**            | Telegram bot registered; webhook receives and acks updates; secret token verified                                                    | A test message round-trips end-to-end; a request with a wrong/missing secret token is rejected per RULE-004                                                                                                               |
-| **3. LLM Integration & Tool Calling** | Gemini wired with the four tools from the spec's §5                                                                                  | For 5 varied test questions, confirm the correct tool is called and no response contains an un-tool-sourced number (RULE-001 checked directly, not assumed)                                                               |
-| **4. Voice Pipeline**                 | Edge-TTS + FFmpeg producing valid Telegram voice notes                                                                               | A generated `.ogg` file is confirmed to play as a native voice note in an actual Telegram client, not just "the file was created"                                                                                         |
-| **5. Alert Engine**                   | Target-hit and MA-deviation rules running inside the hourly job, with suppression                                                    | Deliberately set a target that should trigger; confirm exactly one alert fires, and confirm a second identical condition within 48h is suppressed                                                                         |
-| **6. Trend Signal — gated, optional** | Only start if Phases 1–5 have run stably for several weeks                                                                           | Walk-forward backtest completed and reported honestly; `trend_signal_validated` only set TRUE if the backtest actually shows edge; if not, this phase's deliverable is the honest negative finding, not a shipped feature |
-| **7. Deployment & Hardening**         | Full threat-model checklist reviewed; free-tier assumptions re-verified against current docs at deploy time, not just at design time | Every row in the Threat Model table (spec §9) has a confirmed, tested mitigation, not just a documented intention                                                                                                         |
+| Phase | Objective | Acceptance Criteria |
+|---|---|---|
+| **1. Database & Ingestion** | Schema live; Python fetch script pulling real prices, computing MA7/15/30 & 1D delta | Schema applies cleanly; manual run produces all MA columns + exact hand-computed math match |
+| **2. Webhook & Bot Setup** | Telegram bot registered; async webhook ack; timing-safe secret verification | Mismatched secret returns silent 200 OK (`RULE-004`); valid message round-trips via `after()` |
+| **3. LLM Integration & Tool Calling** | Gemini wired with deterministic bullion, 2026 extremes & shock preference tools | Correct tools called on every query; zero un-tool-sourced numbers (`RULE-001`) |
+| **4. Voice Pipeline (TTS + STT)** | Edge-TTS + FFmpeg `libopus` OGG voice-out & ephemeral in-memory Gemini STT | `.ogg` Opus audio plays natively in Telegram; zero disk audio retention (`RULE-021`) |
+| **5. Alert Engine & Bidirectional Shocks** | Target-hit, MA15 dip & sudden rise/fall shock triggers (`trend_anomaly`) with 48h cooldown | Targetless & custom-threshold users evaluated cleanly; muted users skipped; 48h suppression enforced |
+| **6. Trend Signal — Gated Honest Result** | Walk-forward backtest + 4% physical friction Sharpe gating (`ml_pipeline/`) | Honest `-6.80%` edge & `-9.11` physical Sharpe logged (`2026-12-10`); `trend_signal_validated = FALSE` |
+| **7. Deployment & Hardening** | Full threat model checklist + free-tier quota verification across Vercel/Supabase/GH Actions | Every threat mitigation covered by automated tests (`test_phase7_threat_model.mjs`) |
+| **8–13. Command Center, 3Y EDA & Red Team** | Responsive Next.js Obsidian-Gold UI, multi-asset 38-feature EDA, Red Team CWE-208/400 fixes, CI/CD | Zero errors on `next build`; ADF proofs; 12/12 Red Team security tests green |
+| **14–15. Vintage Journal & 2026 Supercycle** | Burned-edge parchment modal/page (`/journal`), 18K Jewelry Gold, full-year 2026 observatory | Zero horizontal overflow desktop & mobile; 100% metadata-scrubbed Playwright PNGs |
+| **16–17. Autonomous Self-Refresh & Voice STT** | Twice-daily `[skip ci]` workflow, runtime Yahoo self-heal, `/rates`, `/shocks`, `/2026`, `/alerts`, STT | **61/61 tests green** (`23 Py + 38 TS`); self-sustaining pipeline verified cleanly through Dec 10, 2026 |
 
 ---
 
@@ -98,7 +107,3 @@ Before deploying anything publicly (Phase 7), stop and get explicit human confir
 Test the audio pipeline (Phase 4) against an actual Telegram client, not just "the file was written to disk." Verify webhook secret-token validation (Phase 2) with an actual mismatched-token request before considering that phase done.
 
 Maintain a decision/progress log as you work: what you built, what you verified, what you assumed and why, and any free-tier claim you checked against current provider documentation (RULE-019) with its source and date. If you're unsure whether something is safe to ship given the rules above, stop and ask rather than shipping the more impressive-sounding version.
-
----
-
-1

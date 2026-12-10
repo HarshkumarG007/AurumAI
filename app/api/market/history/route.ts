@@ -115,14 +115,14 @@ export async function GET() {
       }
     }
 
-    // Ultimate fallback if neither Supabase, live upstream, nor cache.json exists (synced Dec 9, 2026)
+    // Ultimate fallback if neither Supabase, live upstream, nor cache.json exists (synced Dec 10, 2026)
     if (historyPoints.length === 0) {
       const variations = [
-        142550.44, 138111.49, 138641.54, 137752.07, 137749.48, 132696.31, 130683.24,
+        138111.49, 138641.54, 137752.07, 137749.48, 132696.31, 130683.24,
         124424.58, 128376.54, 125557.18, 124491.48, 123728.22, 127653.63, 129320.91,
-        126987.7, 129158.18, 133025.58, 129726.18, 130958.42, 133555.28, 133589.53,
+        126987.7, 129158.18, 133025.58, 132406.78, 133497.41, 133577.32, 133475.83, 131472.38,
       ];
-      const baseEnd = new Date("2026-12-09T12:00:00Z").getTime();
+      const baseEnd = new Date("2026-12-10T12:00:00Z").getTime();
       historyPoints = variations.map((p, idx) => ({
         metal: "gold_24k",
         price_inr: p,
@@ -133,16 +133,16 @@ export async function GET() {
       }));
     }
 
-    // Load dynamic ML Benchmark Results (Updated Dec 9, 2026)
+    // Load dynamic ML Benchmark Results (Updated Dec 10, 2026)
     const mlJson = readJsonFileSafe<any>("ml_pipeline/data/ml_benchmark_results.json");
     const perf = mlJson?.models_performance;
     const verdict = mlJson?.gating_verdict;
 
-    const naiveAcc = perf?.naive_majority?.mean_out_of_sample_accuracy_pct ?? 55.1;
-    const logisticAcc = perf?.regularized_logistic?.mean_out_of_sample_accuracy_pct ?? 43.54;
+    const naiveAcc = perf?.naive_majority?.mean_out_of_sample_accuracy_pct ?? 54.76;
+    const logisticAcc = perf?.regularized_logistic?.mean_out_of_sample_accuracy_pct ?? 42.86;
     const rfAcc = perf?.random_forest?.mean_out_of_sample_accuracy_pct ?? 47.96;
-    const hgbAcc = perf?.hist_gradient_boosting?.mean_out_of_sample_accuracy_pct ?? 39.46;
-    const edgePct = verdict?.statistical_edge_pct ?? -7.14;
+    const hgbAcc = perf?.hist_gradient_boosting?.mean_out_of_sample_accuracy_pct ?? 41.84;
+    const edgePct = verdict?.statistical_edge_pct ?? -6.8;
     const totalFolds = mlJson?.total_folds ?? 7;
 
     const mlBacktest = {
@@ -156,7 +156,7 @@ export async function GET() {
         statistical_edge: edgePct,
         severe_drawdown_fold: {
           fold_number: totalFolds,
-          accuracy: perf?.hist_gradient_boosting?.worst_fold_accuracy_pct ?? 28.57,
+          accuracy: perf?.hist_gradient_boosting?.worst_fold_accuracy_pct ?? 30.95,
         },
       },
       gating_status: {
@@ -178,43 +178,43 @@ export async function GET() {
         naive_majority: {
           name: "Naive Majority Class Baseline",
           accuracy_pct: naiveAcc,
-          precision_pct: perf?.naive_majority?.mean_precision_pct ?? 55.1,
+          precision_pct: perf?.naive_majority?.mean_precision_pct ?? 54.76,
           recall_pct: perf?.naive_majority?.mean_recall_pct ?? 100.0,
-          brier_score: perf?.naive_majority?.mean_brier_score ?? 0.449,
+          brier_score: perf?.naive_majority?.mean_brier_score ?? 0.4524,
           worst_fold_accuracy_pct: perf?.naive_majority?.worst_fold_accuracy_pct ?? 28.57,
           status: "BENCHMARK_ANCHOR",
         },
         regularized_logistic: {
           name: "ElasticNet / L2 Regularized Logistic",
           accuracy_pct: logisticAcc,
-          precision_pct: perf?.regularized_logistic?.mean_precision_pct ?? 56.23,
-          recall_pct: perf?.regularized_logistic?.mean_recall_pct ?? 58.28,
-          brier_score: perf?.regularized_logistic?.mean_brier_score ?? 0.3646,
+          precision_pct: perf?.regularized_logistic?.mean_precision_pct ?? 55.41,
+          recall_pct: perf?.regularized_logistic?.mean_recall_pct ?? 58.76,
+          brier_score: perf?.regularized_logistic?.mean_brier_score ?? 0.3584,
           worst_fold_accuracy_pct: perf?.regularized_logistic?.worst_fold_accuracy_pct ?? 28.57,
           status: `FAILED_EDGE (${(logisticAcc - naiveAcc).toFixed(2)}%)`,
         },
         random_forest: {
           name: "Random Forest (100 Trees, Depth 6)",
           accuracy_pct: rfAcc,
-          precision_pct: perf?.random_forest?.mean_precision_pct ?? 55.16,
-          recall_pct: perf?.random_forest?.mean_recall_pct ?? 74.97,
-          brier_score: perf?.random_forest?.mean_brier_score ?? 0.2845,
+          precision_pct: perf?.random_forest?.mean_precision_pct ?? 61.07,
+          recall_pct: perf?.random_forest?.mean_recall_pct ?? 73.3,
+          brier_score: perf?.random_forest?.mean_brier_score ?? 0.2861,
           worst_fold_accuracy_pct: perf?.random_forest?.worst_fold_accuracy_pct ?? 28.57,
           status: `FAILED_EDGE (${(rfAcc - naiveAcc).toFixed(2)}%)`,
         },
         hist_gradient_boosting: {
           name: "HistGradientBoosting (LightGBM type)",
           accuracy_pct: hgbAcc,
-          precision_pct: perf?.hist_gradient_boosting?.mean_precision_pct ?? 57.4,
-          recall_pct: perf?.hist_gradient_boosting?.mean_recall_pct ?? 52.22,
-          brier_score: perf?.hist_gradient_boosting?.mean_brier_score ?? 0.4039,
+          precision_pct: perf?.hist_gradient_boosting?.mean_precision_pct ?? 56.71,
+          recall_pct: perf?.hist_gradient_boosting?.mean_recall_pct ?? 61.58,
+          brier_score: perf?.hist_gradient_boosting?.mean_brier_score ?? 0.3845,
           worst_fold_accuracy_pct: perf?.hist_gradient_boosting?.worst_fold_accuracy_pct ?? 30.95,
           status: `FAILED_EDGE (${(hgbAcc - naiveAcc).toFixed(2)}%)`,
         },
       },
     };
 
-    // Load dynamic EDA Results (Updated Dec 9, 2026)
+    // Load dynamic EDA Results (Updated Dec 10, 2026)
     const edaJson = readJsonFileSafe<any>("ml_pipeline/data/eda_report.json");
     const stTests = edaJson?.stationarity_tests;
     const dist = edaJson?.daily_returns_distribution;
@@ -232,47 +232,47 @@ export async function GET() {
       insights: [
         "Gold and Silver exhibited extreme 2026 supercycle volatility (Jan 29 ATH ₹1,85,710/10g followed by Jan 30 crash -11.03% Gold / -31.54% Silver).",
         "US Dollar Index (DXY > 105) & hawkish central bank repricing drove a -33.38% peak-to-trough close drawdown in Gold through Nov 26.",
-        "Dec 2026 recovery lifted Gold +7.99% off Nov closing lows back toward ₹1.336L/10g amid PBoC bullion purchases and weak US payrolls.",
+        "Dec 2026 whipsaws lifted Gold off Nov lows before a -1.50% pullback to ₹1,31,493.46/10g on Dec 10.",
         "Silver lost over 60% from winter peaks due to dual industrial-demand sensitivity and violent margin liquidations.",
       ],
       stationarity_tests: [
         {
           series: "Raw Gold Landed Price (INR)",
-          t_stat: stTests?.raw_gold_price?.t_statistic ?? -1.538,
+          t_stat: stTests?.raw_gold_price?.t_statistic ?? -1.552,
           is_stationary: stTests?.raw_gold_price?.is_stationary_5pct ?? false,
           p_value_desc: "> 0.10 (Unit Root)",
           verdict: "Non-Stationary (Random Walk)",
         },
         {
           series: "Daily Log Returns (Gold)",
-          t_stat: stTests?.daily_log_returns?.t_statistic ?? -25.665,
+          t_stat: stTests?.daily_log_returns?.t_statistic ?? -25.625,
           is_stationary: stTests?.daily_log_returns?.is_stationary_5pct ?? true,
           p_value_desc: "< 0.001 (Stationary)",
           verdict: "Stationary (Mean-Reverting)",
         },
         {
           series: "Gold / Silver Ratio",
-          t_stat: stTests?.gold_silver_ratio?.t_statistic ?? -1.415,
+          t_stat: stTests?.gold_silver_ratio?.t_statistic ?? -1.408,
           is_stationary: stTests?.gold_silver_ratio?.is_stationary_5pct ?? false,
           p_value_desc: "> 0.10 (Unit Root)",
           verdict: "Non-Stationary (Persistent Trend)",
         },
         {
           series: "RSI-14 Momentum Oscillator",
-          t_stat: stTests?.rsi_14?.t_statistic ?? -4.762,
+          t_stat: stTests?.rsi_14?.t_statistic ?? -4.732,
           is_stationary: stTests?.rsi_14?.is_stationary_5pct ?? true,
           p_value_desc: "< 0.001 (Stationary)",
           verdict: "Stationary (Bounded Oscillations)",
         },
       ],
       distribution: {
-        annualized_mean_return_pct: dist?.annualized_mean_return_pct ?? 24.14,
-        annualized_volatility_pct: dist?.annualized_volatility_pct ?? 24.56,
-        skewness: dist?.skewness ?? -0.961,
-        kurtosis: dist?.kurtosis ?? 5.138,
+        annualized_mean_return_pct: dist?.annualized_mean_return_pct ?? 22.97,
+        annualized_volatility_pct: dist?.annualized_volatility_pct ?? 24.58,
+        skewness: dist?.skewness ?? -0.953,
+        kurtosis: dist?.kurtosis ?? 5.11,
         max_single_day_gain_pct: dist?.max_single_day_gain_pct ?? 4.59,
         max_single_day_drop_pct: dist?.max_single_day_drop_pct ?? -11.03,
-        fat_tails: `Leptokurtic Fat-Tailed Risk Distribution (${(dist?.kurtosis ?? 5.138).toFixed(2)} Excess Kurtosis)`,
+        fat_tails: `Leptokurtic Fat-Tailed Risk Distribution (${(dist?.kurtosis ?? 5.11).toFixed(2)} Excess Kurtosis)`,
       },
     };
 

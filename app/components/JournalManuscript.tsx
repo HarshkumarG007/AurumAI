@@ -181,6 +181,13 @@ export default function JournalManuscript({ onClose, isModal = false }: JournalM
             </button>
             <button
               type="button"
+              className={`toc-pill ${activeChapter === "autonomous" ? "active" : ""}`}
+              onClick={() => scrollToSection("autonomous")}
+            >
+              IX. Autonomous v3.3
+            </button>
+            <button
+              type="button"
               className={`toc-pill ${activeChapter === "author" ? "active" : ""}`}
               onClick={() => scrollToSection("author")}
             >
@@ -532,6 +539,28 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
 
           <div className="flourish-break">❦ ❦ ❦</div>
 
+          {/* Chapter IX */}
+          <section id="autonomous" className="manuscript-section">
+            <h2 className="chapter-heading">
+              <span className="chapter-num">Chapter IX</span>
+              Self-Sustaining Automation, Bidirectional Shocks &amp; Voice-In Accessibility (v3.3)
+            </h2>
+            <p className="drop-cap">
+              A trusted household tool must never quietly go stale when maintainers stop pushing manual commits, nor warn families only when prices fall while ignoring sudden rallies. In Release v3.3 (December 10, 2026), Aurum AI became genuinely self-sustaining: twice daily GitHub Actions rebuilds multi-asset features and auto-commits fresh 2026 telemetry back to <code>main</code>, serverless APIs self-heal via live Yahoo Chart JSON whenever database quotes exceed 2 hours, and the web dashboard auto-polls every 5 minutes and on tab focus.
+            </p>
+            <p>
+              Equally critical, alert evaluation expanded beyond target-only downside triggers to monitor <strong>all registered users</strong> for sharp bidirectional 1-day drops and rallies (<code>±1.5%</code> Gold, <code>±2.5%</code> Silver, enforced with user mute and custom sensitivity controls under strict 48-hour cooldowns). On December 10, 2026, live gold fell right onto that tripwire (<strong>-1.50% to ₹1,31,472.38/10g</strong>; Dec 10 close <code>₹1,31,493.46</code> across 245 sessions). On Telegram, family members can now query <code>/rates</code>, <code>/shocks</code>, <code>/2026</code>, and even speak natural Hindi voice notes processed strictly in-memory with zero disk persistence (<code>RULE-021</code>).
+            </p>
+            <div className="parchment-box">
+              <h4 className="box-title">Dec 10, 2026 Production Verification &amp; Gating Ledger (v3.3)</h4>
+              <p>
+                Re-evaluating all 580 feature rows through December 10, 2026 (ADF Log Returns <em>t</em> = -25.625, Excess Kurtosis 5.11) confirmed Random Forest accuracy at <strong>47.96%</strong> vs <strong>54.76%</strong> baseline (<strong>-6.80% edge</strong>), with an untouched holdout physical 4% Sharpe of <strong>-9.11</strong> (Sortino -10.63). Across <strong>61 / 61 automated Python and TypeScript tests</strong>, deterministic math, OPSEC privacy, and <code>RULE-016</code> silence held firm.
+              </p>
+            </div>
+          </section>
+
+          <div className="flourish-break">❦ ❦ ❦</div>
+
           {/* Epilogue & Author Profile */}
           <section id="author" className="manuscript-section author-epilogue-section">
             <h2 className="chapter-heading">
@@ -553,7 +582,7 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
                 <div className="author-details">
                   <h3 className="author-name">Harsh Kumar Gupta</h3>
                   <p className="author-title">Lead AI/ML Engineer &amp; System Architect</p>
-                  <p className="author-location">India • December 2026 (v3.0)</p>
+                  <p className="author-location">India • December 2026 (v3.3)</p>
                 </div>
               </div>
               <p className="author-bio">

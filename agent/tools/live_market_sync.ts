@@ -62,7 +62,11 @@ let cachedBundle: { timestamp: number; data: LiveMarketSyncBundle } | null = nul
 
 function isTestExecutionContext(): boolean {
   if (process.env.AURUM_ENABLE_LIVE_FETCH === "true") return false;
-  return process.env.NODE_ENV === "test" || process.argv.some((a) => a.includes("--test"));
+  return (
+    Boolean(process.env.NODE_TEST_CONTEXT) ||
+    process.env.NODE_ENV === "test" ||
+    process.argv.some((a) => a.includes("--test"))
+  );
 }
 
 /**
@@ -71,15 +75,23 @@ function isTestExecutionContext(): boolean {
 export function classifyShockStatus(
   metal: SyncMetalType,
   change1dPct: number | null | undefined,
-  devMa15Pct: number | null | undefined
+  devMa15Pct: number | null | undefined,
+  customThresholdPct?: number | null
 ): ShockClassification {
   const cfg = metal === "silver" ? SHOCK_THRESHOLDS.silver : SHOCK_THRESHOLDS.gold;
+  const activeDayPct =
+    typeof customThresholdPct === "number" &&
+    Number.isFinite(customThresholdPct) &&
+    customThresholdPct >= 0.5 &&
+    customThresholdPct <= 15.0
+      ? customThresholdPct
+      : cfg.dayPct;
 
   if (typeof change1dPct === "number" && Number.isFinite(change1dPct)) {
-    if (change1dPct >= cfg.dayPct) {
+    if (change1dPct >= activeDayPct) {
       return { status: "SURGE", reason: "sudden_rise", pct_value: Math.round(change1dPct * 100) / 100 };
     }
-    if (change1dPct <= -cfg.dayPct) {
+    if (change1dPct <= -activeDayPct) {
       return { status: "DROP", reason: "sudden_drop", pct_value: Math.round(change1dPct * 100) / 100 };
     }
   }

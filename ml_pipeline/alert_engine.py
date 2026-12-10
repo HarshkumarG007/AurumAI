@@ -188,7 +188,16 @@ class AlertEngine:
         Bidirectional market shock monitor for sudden rises and sudden falls.
         Logs into DB using alert_type='trend_anomaly' with a 48h cooldown (RULE-003 & RULE-012 compliant).
         """
+        if user.get("shock_alerts_enabled") is False:
+            return None
+
         thresholds = SUDDEN_SHOCK_THRESHOLDS["silver"] if metal == "silver" else SUDDEN_SHOCK_THRESHOLDS["default"]
+        custom_pct = user.get("custom_shock_pct")
+        day_threshold = (
+            float(custom_pct)
+            if custom_pct is not None and 0.5 <= float(custom_pct) <= 15.0
+            else thresholds["day_pct"]
+        )
         chat_id = user["chat_id"]
 
         direction: Optional[str] = None
@@ -196,7 +205,7 @@ class AlertEngine:
         reference_price: float = current_price
         delta_pct: float = 0.0
 
-        if change_1d_pct is not None and abs(change_1d_pct) >= thresholds["day_pct"]:
+        if change_1d_pct is not None and abs(change_1d_pct) >= day_threshold:
             direction = "rise" if change_1d_pct > 0 else "drop"
             trigger_reason = "sudden_rise" if direction == "rise" else "sudden_drop"
             reference_price = prev_close_inr if (prev_close_inr and prev_close_inr > 0) else current_price

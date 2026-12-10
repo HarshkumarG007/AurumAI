@@ -1,6 +1,6 @@
 {
   "name": "aurum-ai",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Telegram-based Hindi voice agent for gold/silver price context",
   "private": true,
   "scripts": {

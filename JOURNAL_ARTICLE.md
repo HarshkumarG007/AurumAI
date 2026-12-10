@@ -3,7 +3,7 @@
 **Author:** Harsh Kumar Gupta  
 **Role:** Lead AI/ML Engineer & Systems Architect  
 **Project:** Aurum AI (औरम एआई) — Indian Bullion Intelligence Platform & Voice Companion  
-**Date:** December 4, 2026 (Release v3.1 — Full-Year Supercycle & 18K Jewelry Gold Edition; originally published September 2026)  
+**Date:** December 10, 2026 (Release v3.3 — Autonomous Daily Refresh, Voice STT & Customizable Shock Radar Edition; originally published September 2026)  
 **Repository:** [https://github.com/HarshkumarG007/AurumAI](https://github.com/HarshkumarG007/AurumAI)  
 **Live Production Platform:** [https://aurumai-opal.vercel.app](https://aurumai-opal.vercel.app)  
 
@@ -359,6 +359,16 @@ Across all **241 trading sessions** from `2026-01-02` through `2026-12-04`, prec
 - **Historic Single-Day & Autumn Liquidation Drops:** On January 30, 2026, COMEX margin hikes triggered a single-session crash of **-11.03% in Gold** and **-31.54% in Silver**. Subsequent macro shocks—June 10 post-NFP (-3.90% Gold), September 28 (-3.91%), and the Oct–Nov liquidation cascade—drove 24K Gold down **-33.38%** to its 2026 close floor of **₹1,23,728.22/10g** (18K close floor **₹92,796.17**, intraday low **₹90,448.04** alongside 24K intraday **₹1,20,597.38** on Nov 25) and dragged Silver down **-64.92%** to **₹1,40,154/kg**.
 - **Most Recent Nov–Dec 2026 Swings, Dec 4 Standing & Full 18K Support:** Following a volatile bounce to **₹1,33,025.58 (+2.99%)** on Dec 3, bullion retreated sharply on December 4 (**-2.48% Gold**, **-4.72% Silver**) after the RBI surprised markets with a 50 bps repo rate hike to 6.0% alongside DXY strength above 105, putting live Dec 4 retail rates at **₹1,29,814.36/10g** (24K Gold), **₹1,18,996.50/10g** (22K 916 Gold), **₹97,360.77/10g** (18K 750 Gold), and **₹1,546.27/10g** (Silver). Full 18K Gold support (`gold_18k`, $0.75\times$ purity factor) is now wired end-to-end across SQL schemas, ingestion pipelines, Gemini tools, the 4-card Command Center grid, and the 2026 Supercycle Observatory.
 - **Dec 4, 2026 Econometric & ML Re-Evaluation (Phase 15):** Re-executing the pipeline across **781 multi-asset rows** (581 aligned feature vectors, ADF Log Returns $t = -25.692$, Excess Kurtosis $5.069$) produced a best 7-fold walk-forward accuracy of **43.88%** (Random Forest) vs. **56.12%** naive baseline (**-12.24% edge deficit**). On the untouched Dec 4 holdout set (`ml_pipeline/evaluate_real_holdout.py`), directional accuracy fell to **47.62%** vs. **60.71%** naive baseline, yielding a frictionless Sharpe of **-1.58** and a 4% physical friction Sharpe of **-8.18** (Sortino **-10.01**). **`RULE-016` remains strictly enforced: `trend_signal_validated = FALSE`.**
+
+---
+
+## 9B. Addendum (Releases v3.2–v3.3 — December 9–10, 2026): Self-Sustaining Refresh, Bidirectional Shock Radar & Telegram Voice STT
+
+After shipping the 2026 Supercycle Observatory and 18K Gold support in v3.1, one operational flaw remained clear: static JSON snapshots only updated on manual commits, and alert rules only warned targeted users when prices fell below MA15—leaving sudden rallies and targetless family users unmonitored.
+
+- **Self-Sustaining Multi-Layer Sync (`v3.2`–`v3.3`):** I introduced [`.github/workflows/daily_autonomous_refresh.yml`](./.github/workflows/daily_autonomous_refresh.yml) (`01:30 UTC` / `07:00 IST` and `13:30 UTC` / `19:00 IST`) to rebuild all datasets and commit `[skip ci]` changes back to `main`, paired with [`agent/tools/live_market_sync.ts`](./agent/tools/live_market_sync.ts) so serverless `/api/market/live` and `/api/market/history` routes automatically self-heal stale DB/cache rows (`> 2h`) via Yahoo Finance v8 Chart JSON, and the Next.js Command Center polls every 5 minutes plus tab-focus revalidation.
+- **Bidirectional Sudden Shock Engine & Per-User Sensitivity (`trend_anomaly`):** Both [`ml_pipeline/alert_engine.py`](./ml_pipeline/alert_engine.py) and [`agent/alerts/process_alerts_service.ts`](./agent/alerts/process_alerts_service.ts) now monitor all registered users (with optional mute via `/alerts pause` and custom thresholds via `/shock_threshold`, persisted cleanly via [`database/migrations/20261210_alert_preferences.sql`](./database/migrations/20261210_alert_preferences.sql) and graceful pre-migration fallbacks) across sudden 1-day drops/surges (`±1.5%` Gold, `±2.5%` Silver) under 48-hour cooldowns. On **December 10, 2026**, live COMEX gold pulled back `-1.50%` to **₹1,31,472.38/10g** (`$3,740.10/oz`, `245` 2026 trading sessions; Dec 10 close `₹1,31,493.46`), landing directly on the autonomous sudden-drop detector tripwire.
+- **Voice-In + Voice-Out & 2026 Extremes Tooling (`v3.3`):** Added deterministic tool `get_market_volatility_and_extremes`, slash commands (`/rates`, `/shocks`, `/2026`, `/alerts`, `/shock_threshold`), and ephemeral in-memory Telegram voice transcription (`transcribeTelegramVoiceAudio`, zero disk persistence per `RULE-021`), expanding verification to **61 / 61 passing tests** (`23` Python pytest + `38` TypeScript `tsx`) alongside a Dec 10 walk-forward re-evaluation (`-6.80%` edge; `-9.11` Physical 4% Sharpe, `trend_signal_validated` locked `FALSE`).
 
 ---
 

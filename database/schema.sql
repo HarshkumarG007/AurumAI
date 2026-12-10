@@ -1,5 +1,5 @@
 -- Aurum AI Database Schema
--- Version: 3.1 (2026-12-04 — Added 18K Gold support)
+-- Version: 3.3 (2026-12-10 — Added 18K Gold + customizable sudden shock alert preferences)
 -- Compliant with Aurum_AI_Specification.md §7 and RULE-017
 
 -- 1. Users table
@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
     chat_id BIGINT PRIMARY KEY,
     preferred_metal TEXT NOT NULL DEFAULT 'gold_24k' CHECK (preferred_metal IN ('gold_24k', 'gold_22k', 'gold_18k', 'silver')),
     target_price_inr NUMERIC(12, 2),
+    shock_alerts_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    custom_shock_pct NUMERIC(5, 2) CHECK (custom_shock_pct IS NULL OR (custom_shock_pct >= 0.5 AND custom_shock_pct <= 15.0)),
     tts_voice TEXT NOT NULL DEFAULT 'hi-IN-SwaraNeural',
     interaction_count INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
