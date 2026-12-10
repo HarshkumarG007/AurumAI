@@ -86,7 +86,7 @@ RULE-030: CI/CD Runner Provisioning: Provision system-level binaries (FFmpeg) wi
 | **7. Deployment & Hardening** | Full threat model checklist + free-tier quota verification across Vercel/Supabase/GH Actions | Every threat mitigation covered by automated tests (`test_phase7_threat_model.mjs`) |
 | **8–13. Command Center, 3Y EDA & Red Team** | Responsive Next.js Obsidian-Gold UI, multi-asset 38-feature EDA, Red Team CWE-208/400 fixes, CI/CD | Zero errors on `next build`; ADF proofs; 12/12 Red Team security tests green |
 | **14–15. Vintage Journal & 2026 Supercycle** | Burned-edge parchment modal/page (`/journal`), 18K Jewelry Gold, full-year 2026 observatory | Zero horizontal overflow desktop & mobile; 100% metadata-scrubbed Playwright PNGs |
-| **16–17. Autonomous Self-Refresh & Voice STT** | Twice-daily `[skip ci]` workflow, runtime Yahoo self-heal, `/rates`, `/shocks`, `/2026`, `/alerts`, STT | **61/61 tests green** (`23 Py + 38 TS`); self-sustaining pipeline verified cleanly through Dec 10, 2026 |
+| **16–17. Autonomous Self-Refresh & Voice STT** | Twice-daily `[skip ci]` workflow, runtime Yahoo self-heal, `/rates`, `/shocks`, `/2026`, `/alerts`, STT | **63/63 tests green** (`23 Py + 40 TS`); self-sustaining pipeline verified cleanly through Dec 10, 2026 |
 
 ---
 

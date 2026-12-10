@@ -10,6 +10,8 @@ interface AlertRequestBody {
   chat_id?: number | string;
   preferred_metal: "gold_24k" | "gold_22k" | "gold_18k" | "silver";
   target_price_inr: number;
+  shock_alerts_enabled?: boolean;
+  custom_shock_pct?: number | null;
 }
 
 // Sandbox IDs allowed for public interactive web demonstration
@@ -35,7 +37,13 @@ export async function POST(req: NextRequest) {
     }
 
     const body: AlertRequestBody = await req.json();
-    const { chat_id, preferred_metal, target_price_inr } = body;
+    const {
+      chat_id,
+      preferred_metal,
+      target_price_inr,
+      shock_alerts_enabled = true,
+      custom_shock_pct = null,
+    } = body;
 
     // 2. Strict input validation (Threat Model Mitigation 4)
     if (!preferred_metal || !["gold_24k", "gold_22k", "gold_18k", "silver"].includes(preferred_metal)) {
@@ -51,6 +59,18 @@ export async function POST(req: NextRequest) {
         { ok: false, error: "Invalid target price. Must be a numeric value between ₹500 and ₹50,00,000." },
         { status: 400 }
       );
+    }
+
+    let parsedShockPct: number | null = null;
+    if (custom_shock_pct !== undefined && custom_shock_pct !== null && String(custom_shock_pct) !== "") {
+      const shockNum = Number(custom_shock_pct);
+      if (isNaN(shockNum) || shockNum < 0.5 || shockNum > 15.0) {
+        return NextResponse.json(
+          { ok: false, error: "Invalid shock threshold %. Must be between 0.5% and 15.0%." },
+          { status: 400 }
+        );
+      }
+      parsedShockPct = Math.round(shockNum * 100) / 100;
     }
 
     const userChatId = chat_id ? Number(chat_id) : 87654321;
@@ -115,12 +135,26 @@ export async function POST(req: NextRequest) {
             chat_id: userChatId,
             preferred_metal,
             target_price_inr: targetVal,
+            shock_alerts_enabled: Boolean(shock_alerts_enabled),
+            custom_shock_pct: parsedShockPct,
             tts_voice: "hi-IN-SwaraNeural",
           },
           { onConflict: "chat_id" }
         );
         if (upsertErr) {
-          console.warn("Supabase alert upsert deferred cleanly:", upsertErr.message);
+          // Retry core columns cleanly if v3.3 SQL migration is pending on remote Supabase
+          const { error: fallbackErr } = await supabase.from("users").upsert(
+            {
+              chat_id: userChatId,
+              preferred_metal,
+              target_price_inr: targetVal,
+              tts_voice: "hi-IN-SwaraNeural",
+            },
+            { onConflict: "chat_id" }
+          );
+          if (fallbackErr) {
+            console.warn("Supabase alert upsert deferred cleanly:", fallbackErr.message);
+          }
         }
       }
     }
@@ -130,17 +164,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       message: allowDatabasePersist
-        ? `Alert trigger successfully configured for ₹${targetVal.toLocaleString("en-IN")}.`
+        ? `Alert trigger & shock profile configured for ₹${targetVal.toLocaleString("en-IN")}.`
         : `Simulation complete: Alert threshold set to ₹${targetVal.toLocaleString("en-IN")} (Sandbox Isolated Mode).`,
       alert_config: {
         chat_id: userChatId,
         metal: preferred_metal,
         target_price_inr: targetVal,
+        shock_alerts_enabled: Boolean(shock_alerts_enabled),
+        custom_shock_pct: parsedShockPct,
         current_market_price: currentPrice,
         is_triggered_now: isTriggered,
         status: isTriggered ? "TARGET_REACHED" : "WATCHING",
         mode: allowDatabasePersist ? "PERSISTED" : "SANDBOX_SIMULATION",
-        state_machine: "48h suppression window active to prevent notification spam.",
+        state_machine: "48h suppression window active on target_hit, ma_deviation & trend_anomaly shocks.",
       },
     });
   } catch (err: any) {

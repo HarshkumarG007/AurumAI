@@ -554,7 +554,7 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
             <div className="parchment-box">
               <h4 className="box-title">Dec 10, 2026 Production Verification &amp; Gating Ledger (v3.3)</h4>
               <p>
-                Re-evaluating all 580 feature rows through December 10, 2026 (ADF Log Returns <em>t</em> = -25.625, Excess Kurtosis 5.11) confirmed Random Forest accuracy at <strong>47.96%</strong> vs <strong>54.76%</strong> baseline (<strong>-6.80% edge</strong>), with an untouched holdout physical 4% Sharpe of <strong>-9.11</strong> (Sortino -10.63). Across <strong>61 / 61 automated Python and TypeScript tests</strong>, deterministic math, OPSEC privacy, and <code>RULE-016</code> silence held firm.
+                Re-evaluating all 580 feature rows through December 10, 2026 (ADF Log Returns <em>t</em> = -25.625, Excess Kurtosis 5.11) confirmed Random Forest accuracy at <strong>47.96%</strong> vs <strong>54.76%</strong> baseline (<strong>-6.80% edge</strong>), with an untouched holdout physical 4% Sharpe of <strong>-9.11</strong> (Sortino -10.63). Across <strong>63 / 63 automated Python and TypeScript tests</strong>, deterministic math, OPSEC privacy, and <code>RULE-016</code> silence held firm.
               </p>
             </div>
           </section>

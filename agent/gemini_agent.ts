@@ -170,7 +170,12 @@ export async function generateCannedFallback(
     lower.includes("trough") ||
     lower.includes("shock") ||
     lower.includes("achanak") ||
-    lower.includes("crash");
+    lower.includes("crash") ||
+    lower.includes("gira") ||
+    lower.includes("badha") ||
+    lower.includes("sabse upar") ||
+    lower.includes("sabse niche") ||
+    lower.includes("fluctuation");
 
   if (asksVolatilityOr2026) {
     const vol = await getMarketVolatilityAndExtremes(metal);

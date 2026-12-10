@@ -1,6 +1,6 @@
 # Aurum AI — Voice-Native Gold & Silver Market Agent: Specification
 
-**Version:** 3.1 — 2026-12-04 (Added 18K Jewelry Gold, Full-Year 2026 Supercycle & Observatory; v2.0 baseline 2026-09-27)
+**Version:** 3.3 — 2026-12-10 (Autonomous Self-Sustaining Sync, Bidirectional Shock Radar & Ephemeral Voice STT; v3.1 2026-12-04; v2.0 2026-09-27)
 **Supersedes:** `PRD.md`, `architecture.md`, `design.md` from the prior round — where they conflict, this document is authoritative. `rules.md`/`task.md` are superseded by the companion `Aurum_AI_Build_Rules_and_Prompt.md`.
 **Maps to the requested 17-section format:** §1–13 and §16–17 below; engineering rules and the build prompt live in the companion document (their requested §14–15).
 
@@ -56,7 +56,7 @@
 - **TTS:** Edge-TTS, `hi-IN-SwaraNeural` default (male alternative `hi-IN-MadhurNeural` as a per-user setting).
 - **Edge-TTS's native output is MP3 — Telegram's `sendVoice` requires an OGG container with the Opus codec to render as a native, playable voice note**, not an attached file. This conversion step was missing from the prior round's design and is required, not optional.
 - **Pipeline:** Edge-TTS → in-memory MP3 buffer → FFmpeg (`ffmpeg -i input.mp3 -c:a libopus -b:a 24k -ar 48000 -ac 1 output.ogg`) → attach to `sendVoice` as multipart form data.
-- **Storage:** the buffer/temp file is never written to persistent storage — generate, convert, send, delete. No audio is retained after delivery (privacy-by-default, and serverless functions have ephemeral disk anyway).
+- **Storage:** the buffer/temp file is never written to persistent storage — generate, convert, send, delete (`RULE-021`). Incoming Telegram `voice` notes are downloaded into memory only and transcribed ephemerally via `transcribeTelegramVoiceAudio` before invoking the same deterministic tool loop.
 
 ---
 
@@ -90,20 +90,26 @@ An XGBoost/Prophet directional forecast may be added later, but only after a wal
 
 ```
 get_market_snapshot(metal: "gold_24k" | "gold_22k" | "gold_18k" | "silver") -> 
-    { price_inr, ma7, ma15, ma30, trend_signal_validated, trend_signal_value? }
+    { price_inr, prev_close_inr, change_1d_pct, ma7, ma15, ma30, trend_signal_validated, trend_signal_value? }
 
 calculate_affordability(budget_inr: number, metal: "gold_24k"|"gold_22k"|"gold_18k"|"silver") ->
     { quantity_grams }   // pure arithmetic, no LLM involvement
 
-check_user_target(chat_id: string) -> { target_price_inr, metal }
+get_market_volatility_and_extremes(metal?: "gold_24k"|"gold_22k"|"gold_18k"|"silver") ->
+    { current_price_inr, change_1d_pct, shock_status, peak_close_inr, trough_close_inr, recent_shocks, trend_signal_validated: false }
+
+check_user_target(chat_id: string) -> { target_price_inr, preferred_metal, shock_alerts_enabled, custom_shock_pct }
     // chat_id is always taken from the authenticated webhook payload server-side,
     // NEVER accepted as a parameter the LLM supplies — see Threat Model §9
 
 update_user_target(chat_id: string, new_target_inr: number) -> { success: bool }
     // same chat_id isolation rule applies
+
+update_shock_preferences(chat_id: string, shock_alerts_enabled: bool, custom_shock_pct?: number) -> { success: bool }
+    // custom_shock_pct bounded cleanly [0.5, 15.0], server-side chat_id isolation
 ```
 
-**Text vs. voice decision:** quick lookups (single price check) → text with MarkdownV2 formatting; anything with historical context or an alert explanation → voice note, since that's the content this project exists to make comfortable to consume.
+**Text vs. voice decision:** quick lookups (single price check or slash commands `/rates`, `/alerts`) → text; historical context, 2026 extremes (`/shocks`, `/2026`), or responses to incoming voice notes (`message.voice`) → voice note.
 
 ---
 
@@ -113,9 +119,9 @@ update_user_target(chat_id: string, new_target_inr: number) -> { success: bool }
 |---|---|---|
 | Target hit | current price ≤ user's target | Once per target per crossing — resets only when price moves back above target and crosses again |
 | MA deviation | current price < 15-day MA by >1.5% | 48-hour cooldown per user per metal |
-| Trend anomaly (optional, gated) | only active once §4.2's validation gate passes | Same 48-hour cooldown |
+| Bidirectional Sudden Shock (`trend_anomaly`) | 1D \|change\| ≥ 1.5% (Gold) / 2.5% (Silver) — or user `custom_shock_pct` — OR MA15 upside surge (`>+2.0%` / `>+3.0%`); evaluates all users unless `shock_alerts_enabled = false` | 48-hour cooldown per user per metal |
 
-All alert checks run inside the same hourly fetch job — no separate polling process.
+All alert checks execute across hourly GitHub Actions (`hourly_fetch.yml`), twice-daily repo refreshes (`daily_autonomous_refresh.yml`), and `/api/cron/process-alerts` (`agent/alerts/process_alerts_service.ts`).
 
 ---
 
@@ -123,7 +129,8 @@ All alert checks run inside the same hourly fetch job — no separate polling pr
 
 ```sql
 users (
-    chat_id, preferred_metal, target_price_inr, tts_voice, interaction_count, created_at
+    chat_id, preferred_metal, target_price_inr, shock_alerts_enabled, custom_shock_pct,
+    tts_voice, interaction_count, created_at
 )
 
 market_data (

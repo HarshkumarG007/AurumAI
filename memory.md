@@ -234,7 +234,7 @@
   - Added `database/migrations/20261210_alert_preferences.sql` (`shock_alerts_enabled`, `custom_shock_pct` `0.5–15.0%`), shared `agent/alerts/process_alerts_service.ts` with pre-migration SQL safety, 6-tool Gemini surface (`get_market_volatility_and_extremes`, `update_shock_preferences`), ephemeral in-memory `transcribeTelegramVoiceAudio` (`RULE-021`), and slash commands (`/rates`, `/shocks`, `/2026`, `/alerts`, `/shock_threshold`).
   - Synced `Aurum_AI_Build_Rules_and_Prompt.md` (v3.3, all 30 rules), `JOURNAL_ARTICLE.md` (Section 9B), `JournalManuscript.tsx` (Chapter IX), `README.md`, and `package.json` (`3.3.0`).
 - **Verified**:
-  - **61/61 tests passing** (`23/23` Python pytest + `38/38` TypeScript `tsx`), clean `aurum-ai@3.3.0` Next.js production build (`0` errors), and OPSEC secret/metadata checks passing.
+  - **63/63 tests passing** (`23/23` Python pytest + `40/40` TypeScript `tsx`), clean `aurum-ai@3.3.0` Next.js production build (`0` errors), live Vercel (`/api/market/live` & `/api/market/history`) and GitHub CI verified green, and OPSEC secret/metadata checks passing.
 
 
 

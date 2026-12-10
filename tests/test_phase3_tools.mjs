@@ -167,4 +167,15 @@ describe("Phase 3: LLM Integration & Tool Calling (RULE-001, RULE-002, RULE-003,
     assert.strictEqual(steady.status, "NORMAL");
     assert.strictEqual(steady.reason, null);
   });
+
+  test("Hinglish volatility queries route deterministically to get_market_volatility_and_extremes", async () => {
+    const response = await generateCannedFallback(
+      "Aaj sona kitna gira aur sabse upar kab gaya?",
+      testChatId
+    );
+    assert.ok(response.toolsCalled.includes("get_market_volatility_and_extremes"));
+    assert.ok(response.text.includes("Highest Close"));
+    assert.ok(response.text.includes("Lowest Close"));
+    assert.ok(response.text.includes(MANDATORY_DISCLAIMER_HINDI));
+  });
 });

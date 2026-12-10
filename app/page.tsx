@@ -386,6 +386,8 @@ export default function AurumDashboard() {
   const [alertMetal, setAlertMetal] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver">("gold_24k");
   const [alertTargetPrice, setAlertTargetPrice] = useState<number>(125000);
   const [alertChatId, setAlertChatId] = useState<string>("87654321");
+  const [shockAlertsEnabled, setShockAlertsEnabled] = useState<boolean>(true);
+  const [customShockPct, setCustomShockPct] = useState<string>("1.5");
   const [alertLoading, setAlertLoading] = useState(false);
   const [alertResponse, setAlertResponse] = useState<any>(null);
 
@@ -503,7 +505,23 @@ export default function AurumDashboard() {
       const lower = textToSend.toLowerCase();
       let botReply = "";
 
-      if (lower.includes("18k") || lower.includes("18 carat") || lower.includes("750")) {
+      if (
+        lower.includes("2026") ||
+        lower.includes("peak") ||
+        lower.includes("high") ||
+        lower.includes("low") ||
+        lower.includes("shock") ||
+        lower.includes("achanak") ||
+        lower.includes("gira") ||
+        lower.includes("badha")
+      ) {
+        const y26 = historyData?.yearly_2026;
+        const gExt = y26?.extremes?.gold_24k;
+        const gLive = liveData?.metals?.gold_24k;
+        const dPct = gLive?.change_1d_pct;
+        const pctNote = dPct !== undefined && dPct !== null ? `${dPct > 0 ? "+" : ""}${dPct.toFixed(2)}% (1D)` : "steady";
+        botReply = `Namaste! 2026 Gold 24K snapshot (${y26?.metadata?.end_date || "2026-12-10"}): Live rate ${formatINR(gLive?.price_inr)} [${pctNote}, ${gLive?.shock_status || "NORMAL"}]. 2026 Highest Close ${formatINR(gExt?.peak_close?.price_inr)} (${gExt?.peak_close?.date}) aur Lowest Close ${formatINR(gExt?.trough_close?.price_inr)} (${gExt?.trough_close?.date}) raha hai.`;
+      } else if (lower.includes("18k") || lower.includes("18 carat") || lower.includes("750")) {
         const p = liveData ? liveData.metals.gold_18k.price_inr : 98604.29;
         const ma15 = liveData ? liveData.metals.gold_18k.ma15 : 97123.33;
         botReply = `Namaste! Aaj 18K (750 hallmarked) jewelry gold ka bhav ${formatINR(p)} prati 10 gram hai. Pichle 15 dino ke average (${formatINR(ma15)}) se current comparison darj hai.`;
@@ -532,7 +550,7 @@ export default function AurumDashboard() {
             : "chandi";
         botReply = `Namaste! ₹${calcBudget.toLocaleString("en-IN")} mein aapko lagbhag ${g} gram ${activeMetalLabel} mil sakta hai (taxes milakar). Yeh pure landed cost ka anumaan hai.`;
       } else {
-        botReply = `Namaste! Aap mujhse sona ya chandi ke taaza bhav, moving average comparisons, ya budget ke hisaab se quantity ke baare mein pooch sakte hain.`;
+        botReply = `Namaste! Aap mujhse sona ya chandi ke taaza bhav, 2026 highs/lows, 1D shocks, ya budget ke hisaab se quantity ke baare mein pooch sakte hain.`;
       }
 
       setChatMessages([
@@ -560,6 +578,8 @@ export default function AurumDashboard() {
           chat_id: alertChatId,
           preferred_metal: alertMetal,
           target_price_inr: Number(alertTargetPrice),
+          shock_alerts_enabled: shockAlertsEnabled,
+          custom_shock_pct: customShockPct ? Number(customShockPct) : null,
         }),
       });
       const data = await res.json();
@@ -579,8 +599,9 @@ export default function AurumDashboard() {
         setIsPlayingAudio(false);
         return;
       }
-      const text =
-        "नमस्ते! मैं औरम एआई हूँ। आज चौबीस कैरेट सोने का भाव एक लाख उनतीस हज़ार आठ सौ चौदह रुपये प्रति दस ग्राम और अठारह कैरेट सोने का भाव सत्तानवे हज़ार तीन सौ साठ रुपये प्रति दस ग्राम है।";
+      const g24Val = Math.round(liveData?.metals?.gold_24k?.price_inr || 131472).toLocaleString("en-IN");
+      const g18Val = Math.round(liveData?.metals?.gold_18k?.price_inr || 98604).toLocaleString("en-IN");
+      const text = `नमस्ते! मैं औरम एआई हूँ। आज 24 कैरेट सोने का अनुमानित भाव ${g24Val} रुपये प्रति 10 ग्राम और 18 कैरेट सोने का भाव ${g18Val} रुपये प्रति 10 ग्राम है। यह अनुमानित कीमत है, स्थानीय दुकानदार से अलग हो सकती है, यह सलाह नहीं है।`;
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "hi-IN";
       utterance.rate = 0.95;
@@ -1358,8 +1379,38 @@ export default function AurumDashboard() {
               />
             </div>
 
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <div className="calc-field">
+                <label htmlFor="alert-shock-toggle">Sudden Rise / Fall Radar</label>
+                <button
+                  id="alert-shock-toggle"
+                  type="button"
+                  className={`chart-btn ${shockAlertsEnabled ? "active" : ""}`}
+                  style={{ width: "100%", padding: "10px 12px" }}
+                  onClick={() => setShockAlertsEnabled(!shockAlertsEnabled)}
+                >
+                  {shockAlertsEnabled ? "🔔 Shocks Active" : "🔕 Shocks Muted"}
+                </button>
+              </div>
+              <div className="calc-field">
+                <label htmlFor="alert-shock-pct">Custom 1D Sensitivity (%)</label>
+                <input
+                  id="alert-shock-pct"
+                  type="number"
+                  min="0.5"
+                  max="15.0"
+                  step="0.25"
+                  className="chat-input-field"
+                  value={customShockPct}
+                  onChange={(e) => setCustomShockPct(e.target.value)}
+                  disabled={!shockAlertsEnabled}
+                  placeholder="1.5"
+                />
+              </div>
+            </div>
+
             <button type="submit" className="chat-send-btn" style={{ padding: "12px", width: "100%" }} disabled={alertLoading}>
-              {alertLoading ? "Registering Alert in Supabase..." : "Register / Test Price Alert Trigger"}
+              {alertLoading ? "Registering Alert in Supabase..." : "Register / Test Price & Shock Trigger"}
             </button>
           </form>
 
@@ -1371,7 +1422,7 @@ export default function AurumDashboard() {
               <p style={{ fontSize: 13, color: "var(--text-main)" }}>{alertResponse.message || alertResponse.error}</p>
               {alertResponse.alert_config && (
                 <div style={{ marginTop: 8, fontSize: 12, color: "var(--text-muted)", lineHeight: 1.5 }}>
-                  <div>Metal: <strong>{alertResponse.alert_config.metal}</strong> • Target: <strong>{formatINR(alertResponse.alert_config.target_price_inr)}</strong></div>
+                  <div>Metal: <strong>{alertResponse.alert_config.metal}</strong> • Target: <strong>{formatINR(alertResponse.alert_config.target_price_inr)}</strong> • Shock Radar: <strong>{alertResponse.alert_config.shock_alerts_enabled ? `±${alertResponse.alert_config.custom_shock_pct ?? 1.5}% Active` : "Muted"}</strong></div>
                   <div>Current Market: <strong>{formatINR(alertResponse.alert_config.current_market_price)}</strong> • Status: <strong style={{ color: alertResponse.alert_config.is_triggered_now ? "var(--ruby)" : "var(--emerald)" }}>{alertResponse.alert_config.status}</strong></div>
                   <div>Cooldown Policy: <em>{alertResponse.alert_config.state_machine}</em></div>
                 </div>
@@ -1495,6 +1546,9 @@ export default function AurumDashboard() {
             <button className="chart-btn" onClick={() => handleSendChat("50,000 rupaye mein kitna sona aayega?")}>
               ₹50,000 mein sona?
             </button>
+            <button className="chart-btn" onClick={() => handleSendChat("2026 gold high low aur aaj 1D shock batao")}>
+              2026 High/Low &amp; Shock
+            </button>
             <button className="chart-btn" onClick={() => handleSendChat("Kya mujhe aaj sona khareedna chahiye?")}>
               Should I buy today? (Test)
             </button>
@@ -1543,6 +1597,7 @@ export default function AurumDashboard() {
               <ul style={{ fontSize: 13, color: "var(--text-muted)", paddingLeft: 18, lineHeight: 1.6 }}>
                 <li><strong>Target Hit:</strong> Fires when market price reaches user target, then enters 48h cooldown.</li>
                 <li><strong>MA Deviation:</strong> Fires if price drops more than 1.5% below the 15-day moving average.</li>
+                <li><strong>Bidirectional Shocks:</strong> Alerts all users on ±1.5% Gold / ±2.5% Silver 1D swings (or custom % / `/alerts pause`), plus ephemeral Voice STT.</li>
               </ul>
             </div>
 

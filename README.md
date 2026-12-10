@@ -34,7 +34,7 @@
    - [Engineering Evolution & Release Progression (v1.0 → v3.3)](#engineering-evolution--release-progression-v10--v33)
    - [2026 Bullion Supercycle: Full-Year Rises, Drops, Peaks & Troughs](#feature-5-2026-bullion-supercycle-observatory-peaks-troughs--recent-risesdrops)
 6. [The 30 Numbered Engineering Rules](#6-the-30-numbered-engineering-rules)
-7. [Local Development, Testing & Verification Guide (61/61 Tests Passing)](#7-local-development-testing--verification-guide-6161-tests-passing)
+7. [Local Development, Testing & Verification Guide (63/63 Tests Passing)](#7-local-development-testing--verification-guide-6363-tests-passing)
 8. [Repository Structure](#8-repository-structure)
 9. [License, Attribution & Developer Network](#9-license-attribution--developer-network)
 
@@ -83,7 +83,7 @@ Explore the complete technical literature of Aurum AI through this interactive d
 
 | Badge / Category | Document & File Link | Context & Focus Area | Highlights & Why You Should Read It | Primary Audience |
 |---|---|---|---|---|
-| 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide (v3.3)** | Central operational manual covering the 17-phase autonomous engineering architecture, self-sustaining daily market sync, ephemeral voice STT, customizable shock alerting, 18K/22K/24K/Silver pipeline, and the 61/61 automated test suite. | All Engineers & Reviewers |
+| 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide (v3.3)** | Central operational manual covering the 17-phase autonomous engineering architecture, self-sustaining daily market sync, ephemeral voice STT, customizable shock alerting, 18K/22K/24K/Silver pipeline, and the 63/63 automated test suite. | All Engineers & Reviewers |
 | 📖 **Technical Monograph** | [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) | **First-Person Engineering Retrospective & Whitepaper (v3.3)** | Exhaustive engineering narrative by **Harsh Kumar Gupta**. Covers the kitchen-table origin, 3-year econometrics, Dec 10 supercycle & `-9.11` Physical Sharpe proof, and Chapter IX (`v3.2–v3.3` autonomous refresh & voice STT). | AI/ML Engineers, Quants & Architects |
 | 📐 **Bullion Specification** | [`Aurum_AI_Specification.md`](./Aurum_AI_Specification.md) | **Mathematical Pricing & Physical Bullion Invariants (v3.1)** | Exact deterministic formulas converting global COMEX spot ($/oz) to Indian landed INR per 10g ($1.18\times$ duty/GST multiplier), 22K (`916`) & **18K (`750`)** purity scaling, and alert suppression rules. | Quants, Financial Analysts, Backend Devs |
 | 🤖 **Agent Build Architecture** | [`Aurum_AI_Build_Rules_and_Prompt.md`](./Aurum_AI_Build_Rules_and_Prompt.md) | **30 Engineering Rules & AI Prompt Masterfile (v3.3)** | Master blueprint codifying all 30 invariant rules (`RULE-001`..`RULE-030`), Gemini Flash function schemas, non-directive Hindi persona constraints, and Phases 1–17 roadmap gates. | LLM Engineers, Prompt Architects |
@@ -92,7 +92,7 @@ Explore the complete technical literature of Aurum AI through this interactive d
 | 🏗️ **System Topology** | [`architecture.md`](./architecture.md) | **Decoupled Lifecycles & Async Cloud Blueprint** | Complete system topology mapping the hourly GitHub Actions ingestion job, real-time Next.js webhook gateway, Edge-TTS audio pipeline, and zero-cost free-tier stack. | Cloud Architects, DevOps |
 | 📋 **Product Requirements** | [`PRD.md`](./PRD.md) | **Product Requirements & Cultural Hindi Persona** | Defines household user persona, conversational Hindi/Hinglish UX, affordability/alert functional specs, and non-directive compliance guardrails. | Product Managers, UX Designers |
 | ✨ **Design Tokens & UI** | [`design.md`](./design.md) | **Obsidian-Gold Design System & Micro-Interactions** | Obsidian (`#080A0F`), Metallic Gold (`#D4AF37`), Vintage Burned Parchment tokens, fluid `clamp()` typography, and responsive 4-card / 2×2 / 1×4 grid breakpoints. | Frontend Engineers, UI/UX Designers |
-| 🗺️ **Sprint Roadmap** | [`task.md`](./task.md) | **Master 17-Phase Backlog & 61/61 Test Checklist** | End-to-end task ledger from Phase 1 ingestion through Phase 17 (`Voice STT, Telegram Extremes & Custom Shock Preferences`), tracking 23 Python + 38 TypeScript verified tests. | Project Leads, QA Engineers |
+| 🗺️ **Sprint Roadmap** | [`task.md`](./task.md) | **Master 17-Phase Backlog & 63/63 Test Checklist** | End-to-end task ledger from Phase 1 ingestion through Phase 17 (`Voice STT, Telegram Extremes & Custom Shock Preferences`), tracking 23 Python + 40 TypeScript verified tests. | Project Leads, QA Engineers |
 | 🧠 **Institutional Memory** | [`memory.md`](./memory.md) | **Engineering Decisions Log & Quota Ledger** | Persistent log of architectural trade-offs, bug root causes (`NaN` holdout fix, `edge-tts>=7.4.2` 403 patch, per-row DB degradation), and live free-tier provider limits. | Core Maintainers |
 | ⚖️ **Operational Rules** | [`rules.md`](./rules.md) | **System Invariants & Operating Guidelines** | Compact engineering reference enforcing deterministic arithmetic, server-bound `chat_id`, ephemeral audio deletion, and zero-cost mandates. | Maintainers & Contributors |
 
@@ -1505,7 +1505,7 @@ Previously, Telegram users could view current prices or set a flat price target�
 | **v3.0** | **2026 Supercycle & Dec 4 Macro Refresh** (Phase 15a) | Users need full-year peaks, November troughs & Dec 4 RBI/DXY pullback visibility in sub-second UX. | `yearly_2026_cycles.py` pre-aggregator across 241 sessions, SVG observatory (`#market-2026`), trailing `NaN` holdout fix. | `49/49` tests; Holdout `-8.18` physical Sharpe; `<5ms` SSR cycle telemetry. |
 | **v3.1** | **Full 18K Jewelry Gold & UI Hardening** (Phase 15b) | Indian jewelry buyers price purchases in **18K (750)** alongside 22K/24K; live schema migration & 4-card density needed zero-downtime resilience. | Added `gold_18k` (`0.75×`) in SQL/migrations/API/Gemini/UI, per-row DB fallback, `4×1 -> 2×2` grid fix, `edge-tts>=7.4.2` fix, 9 scrubbed Playwright PNGs. | **50/50 tests green**, `0` build errors, `0px` desktop & mobile overflow. |
 | **v3.2** | **Autonomous Daily Refresh & Bidirectional Shock Radar** (Phase 16) | Dashboards & alerts stalled without manual pushes and missed sudden price spikes or target-less users. | `daily_autonomous_refresh.yml` auto-commit cron, `live_market_sync.ts` stale self-healing, `trend_anomaly` bidirectional sudden rise/drop alerts, 5m client auto-poll + Radar UI. | **54/54 tests green** (`22 Py + 32 TS`), `244` sessions synced to Dec 9, `0px` overflow. |
-| **v3.3** | **Voice STT, Telegram Extremes & Custom Shocks** (Phase 17) | Voice-first family users need spoken query understanding & personal shock muting/sensitivity controls; daily cron script path needed repair. | Fixed `daily_autonomous_refresh.yml`, added `transcribeTelegramVoiceAudio`, `/rates`/`/shocks`/`/2026`/`/alerts`, custom thresholds (`20261210_alert_preferences.sql`), and Chapter IX. | **61/61 tests green** (`23 Py + 38 TS`), `245` sessions through Dec 10 (`-1.50%` live drop verified). |
+| **v3.3** | **Voice STT, Telegram Extremes & Custom Shocks** (Phase 17) | Voice-first family users need spoken query understanding & personal shock muting/sensitivity controls; daily cron script path needed repair. | Fixed `daily_autonomous_refresh.yml`, added `transcribeTelegramVoiceAudio`, `/rates`/`/shocks`/`/2026`/`/alerts`, custom thresholds (`20261210_alert_preferences.sql`), web Alert/Sandbox shock UI, and `Aurum_AI_Specification` / `architecture` v3.3 sync. | **63/63 tests green** (`23 Py + 40 TS`), `245` sessions through Dec 10 (`-1.50%` live drop verified). |
 
 ---
 
@@ -1546,7 +1546,7 @@ Previously, Telegram users could view current prices or set a flat price target�
 
 ---
 
-## 7. Local Development, Testing & Verification Guide (61/61 Tests Passing)
+## 7. Local Development, Testing & Verification Guide (63/63 Tests Passing)
 
 ### 1. Prerequisites
 - **Node.js:** v20.x or v22.x
@@ -1574,13 +1574,13 @@ Fill in the configuration parameters:
 - `GEMINI_API_KEY`: From Google AI Studio
 - `CRON_SECRET`: Shared secret for internal cron triggers
 
-### 4. Running Verification Test Suites (61/61 Passing - 100%)
+### 4. Running Verification Test Suites (63/63 Passing - 100%)
 
 ```bash
 # 1. Run all Python unit and integration tests (23 tests)
 python -m pytest tests/ -v
 
-# 2. Run all TypeScript integration, threat model, route & voice STT tests (38 tests)
+# 2. Run all TypeScript integration, threat model, route & voice STT tests (40 tests)
 npx tsx tests/test_daily_digest.mjs
 npx tsx tests/test_red_team_audit.mjs
 npx tsx tests/test_phase7_threat_model.mjs
@@ -1608,10 +1608,10 @@ Daily Digest & Retention Policy          tests/test_daily_digest.mjs            
 Timing Attack, DoS & IDOR Defense        tests/test_red_team_audit.mjs         12 / 12 PASSED
 Threat Model Attack Mitigations          tests/test_phase7_threat_model.mjs     5 / 5  PASSED
 Telegram Webhook & Secret Auth           tests/test_phase2_webhook.mjs          5 / 5  PASSED
-Tool Calling & Shock Thresholds          tests/test_phase3_tools.mjs            8 / 8  PASSED
-Cron Shocks, Live API & Voice STT        tests/test_v33_routes_and_voice.mjs    6 / 6  PASSED
+Tool Calling & Shock/Hinglish Checks     tests/test_phase3_tools.mjs            9 / 9  PASSED
+Cron Shocks, Alerts API & Voice STT      tests/test_v33_routes_and_voice.mjs    7 / 7  PASSED
 --------------------------------------------------------------------------------
-SUBTOTAL TYPESCRIPT (NODE/TSX):                                                38 / 38 PASSED
+SUBTOTAL TYPESCRIPT (NODE/TSX):                                                40 / 40 PASSED
 
 Data Engineering & 2026 Shocks           tests/test_data_engineering_and_ml.py  5 / 5  PASSED
 Price Ingestion & Landed Tax Formulas    tests/test_phase1_ingestion.py         7 / 7  PASSED
@@ -1621,7 +1621,7 @@ Walk-Forward Gating Verification         tests/test_phase6_gating.py            
 --------------------------------------------------------------------------------
 SUBTOTAL PYTHON (PYTEST):                                                      23 / 23 PASSED
 ================================================================================
-TOTAL VERIFIED AUTOMATED TEST SUITE:                                           61 / 61 PASSED (100%)
+TOTAL VERIFIED AUTOMATED TEST SUITE:                                           63 / 63 PASSED (100%)
 ================================================================================
 ```
 
@@ -1745,7 +1745,7 @@ aurum-ai/
 ├── rules.md                               # System invariants & operating guidelines
 ├── PRD.md                                 # Product requirements document & cultural Hindi persona
 ├── design.md                              # Obsidian-Gold design system & responsive tokens
-├── task.md                                # Master 17-phase backlog & 61/61 test verification checklist
+├── task.md                                # Master 17-phase backlog & 63/63 test verification checklist
 └── memory.md                              # Institutional engineering memory & free-tier quota ledger
 ```
 

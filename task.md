@@ -155,7 +155,7 @@
 - [x] Created `database/migrations/20261210_alert_preferences.sql` and updated `database/schema.sql` (`shock_alerts_enabled`, `custom_shock_pct` `0.5–15.0%`) with graceful pre-migration query fallbacks across `agent/tools/market_tools.ts` & `agent/alerts/process_alerts_service.ts`
 - [x] Extended `agent/gemini_agent.ts` & `agent/tools/market_tools.ts` with deterministic `get_market_volatility_and_extremes` & `update_shock_preferences` tools plus `transcribeTelegramVoiceAudio` (ephemeral in-memory Gemini STT per `RULE-021`, zero disk persistence)
 - [x] Added Telegram slash commands (`/rates`, `/shocks`, `/2026`, `/alerts pause|resume`, `/shock_threshold <pct>`) and spoken voice-note handling in `app/api/telegram/webhook/handler.ts`
-- [x] Added route/voice/preference tests (`tests/test_v33_routes_and_voice.mjs` 6/6, `tests/test_phase5_alerts.py` 6/6), refreshed full 3-year & 2026 datasets through `2026-12-10` (`245` sessions, Gold `₹1,31,472.38` live `-1.50%` sudden drop / `₹1,31,493.46` close, `-6.80%` ML edge, `-9.11` physical Sharpe), and synchronized `Aurum_AI_Build_Rules_and_Prompt.md` (v3.3, `RULE-001`..`RULE-030`), `JOURNAL_ARTICLE.md` (Section 9B), `JournalManuscript.tsx` (Chapter IX), `README.md`, and `package.json` (`3.3.0`) -> **61/61 tests green**
+- [x] Extended `/api/alerts/create` and Web Alert Console/Sandbox (`app/page.tsx`) with custom shock sensitivity (`shock_alerts_enabled`, `custom_shock_pct`) + live voice rate speech synthesis; synchronized `Aurum_AI_Specification.md` & `architecture.md` to `v3.3`, added alert-bounds + Hinglish volatility tests (`63/63` tests green: `23` Python + `40` TypeScript)
 
 
 

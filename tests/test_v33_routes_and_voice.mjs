@@ -9,6 +9,7 @@ import assert from "node:assert";
 import { NextRequest } from "next/server";
 import { POST as processAlertsPost, GET as processAlertsGet } from "../app/api/cron/process-alerts/route.ts";
 import { GET as liveMarketGet } from "../app/api/market/live/route.ts";
+import { POST as createAlertPost } from "../app/api/alerts/create/route.ts";
 import { runProcessAlertsJob } from "../agent/alerts/process_alerts_service.ts";
 import {
   getMarketVolatilityAndExtremes,
@@ -246,5 +247,40 @@ describe("v3.3 Integration: Cron Alerts, Live API, 2026 Extremes & Voice STT", (
     assert.ok(out[0].includes(MANDATORY_DISCLAIMER_HINDI));
     assert.ok(out[1].includes("2.25%"));
     assert.ok(out[2].includes("pause"));
+  });
+
+  test("POST /api/alerts/create validates custom_shock_pct bounds & isolates unknown IDs", async () => {
+    const badReq = new NextRequest("http://localhost/api/alerts/create", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "10.10.0.1" },
+      body: JSON.stringify({
+        chat_id: 55551111,
+        preferred_metal: "gold_24k",
+        target_price_inr: 125000,
+        shock_alerts_enabled: true,
+        custom_shock_pct: 40,
+      }),
+    });
+    const badRes = await createAlertPost(badReq);
+    assert.strictEqual(badRes.status, 400);
+
+    const okReq = new NextRequest("http://localhost/api/alerts/create", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "10.10.0.2" },
+      body: JSON.stringify({
+        chat_id: 55551111,
+        preferred_metal: "gold_18k",
+        target_price_inr: 94000,
+        shock_alerts_enabled: false,
+        custom_shock_pct: 2.25,
+      }),
+    });
+    const okRes = await createAlertPost(okReq);
+    assert.strictEqual(okRes.status, 200);
+    const json = await okRes.json();
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.alert_config.mode, "SANDBOX_SIMULATION");
+    assert.strictEqual(json.alert_config.shock_alerts_enabled, false);
+    assert.strictEqual(json.alert_config.custom_shock_pct, 2.25);
   });
 });

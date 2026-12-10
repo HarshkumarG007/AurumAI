@@ -1,6 +1,6 @@
 # architecture.md — System Architecture
 
-**Version:** 1.0 — 2026-09-27
+**Version:** 3.3 — 2026-12-10 (Autonomous Self-Sustaining Sync, Bidirectional Shock Radar & Voice STT; baseline v1.0 2026-09-27)
 **Companion:** `PRD.md`, `rules.md`
 
 ---
@@ -97,43 +97,45 @@ flowchart TD
     subgraph DataMining [1. Multi-Asset Data Mining & Ingestion]
         YF[Yahoo Finance / Comex API] --> RAW[Raw Assets: GC=F, SI=F, INR=X, CL=F, ^TNX]
         RAW --> MINER[multi_asset_miner.py]
-        MINER --> CLEAN[multi_asset_cleaned.csv: 782 Trading Days, 20 Features]
+        MINER --> CLEAN[multi_asset_cleaned.csv: 780 Trading Days through Dec 10, 2026]
     end
 
     subgraph FeatureEng [2. Feature Engineering & Econometrics]
         CLEAN --> FE[feature_engineer.py]
         FE --> MATRIX[features_matrix.csv: 38 Landed, Technical & Macro Features]
-        MATRIX --> EDA[eda_profiler.py: Stationarity ADF Tests, Kurtosis, Correlation Scans]
+        MATRIX --> EDA[eda_profiler.py: Stationarity ADF Tests, Kurtosis 5.11, Correlations]
         EDA --> EDARPT[eda_report.json & EDA_REPORT.md]
+        CLEAN --> CYCLES[yearly_2026_cycles.py -> yearly_2026_cycles.json 245 Sessions]
     end
 
     subgraph MLBenchmark [3. Walk-Forward Benchmark & Invariant Gating]
         MATRIX --> BENCH[advanced_ml_benchmark.py: 7 Rolling Walk-Forward Folds]
-        BENCH --> M1[Naive Majority Baseline: 59.86%]
-        BENCH --> M2[Regularized Logistic L2: 50.34%]
+        BENCH --> M1[Naive Majority Baseline: 54.76%]
+        BENCH --> M2[Regularized Logistic L2: 42.86%]
         BENCH --> M3[Random Forest: 47.96%]
-        BENCH --> M4[HistGradientBoosting: 49.32%]
+        BENCH --> M4[HistGradientBoosting: 41.84%]
         M1 & M2 & M3 & M4 --> GATE{Statistical Edge > 3.0%?}
-        GATE -->|No: Edge = -9.52%| FAIL[FAIL: RULE-016 Enforced. Silence Invariant Active]
+        GATE -->|No: Edge = -6.80% / Physical Sharpe -9.11| FAIL[FAIL: RULE-016 Enforced. Silence Invariant Active]
         FAIL --> RPT[ml_benchmark_results.json]
     end
 
-    subgraph FullStackUI [4. Full-Stack Next.js Frontend Command Center]
-        RPT & EDARPT --> HIST_API[/api/market/history]
-        DB[(Supabase PostgreSQL)] --> LIVE_API[/api/market/live]
-        LIVE_API & HIST_API --> DASHBOARD[Vercel: https://aurumai-opal.vercel.app]
-        DASHBOARD --> TICKERS[24K / 22K / Silver Live Tickers & MA Overlays]
-        DASHBOARD --> SVGCHART[Interactive SVG Trend Chart]
+    subgraph FullStackUI [4. Autonomous Self-Healing APIs & Next.js Command Center]
+        RPT & EDARPT & CYCLES --> HIST_API[/api/market/history + Runtime Merge]
+        DB[(Supabase PostgreSQL)] --> LIVE_SYNC[live_market_sync.ts -> Yahoo Chart Self-Heal]
+        LIVE_SYNC --> LIVE_API[/api/market/live + 1D Shock Pulse]
+        LIVE_API & HIST_API --> DASHBOARD[Vercel: https://aurumai-opal.vercel.app - 5m Auto Poll]
+        DASHBOARD --> TICKERS[24K / 22K / 18K / Silver Tickers & 1D Shock Badges]
+        DASHBOARD --> SVGCHART[Interactive SVG Chart & 2026 Supercycle Radar]
         DASHBOARD --> CALC[Deterministic Affordability Calculator - RULE-001]
         DASHBOARD --> MLLAB[Multi-Model ML Benchmark Selector & ADF Table]
         DASHBOARD --> ARBITRAGE[International Spot vs Domestic Landed Duty Explorer]
-        DASHBOARD --> ALERT_GEN[Custom Price Alert Creator & Simulator -> /api/alerts/create]
-        DASHBOARD --> CHAT[Conversational Hindi Voice Companion Sandbox]
+        DASHBOARD --> ALERT_GEN[Price & Custom Shock % Console -> /api/alerts/create]
+        DASHBOARD --> CHAT[Conversational Hindi Sandbox & Vintage Journal Modal]
     end
 
-    subgraph CICD [5. CI/CD Workflows & Drift Detection]
-        GH[GitHub Actions: ml_pipeline_eval.yml] --> AUTO_EVAL[Weekly Retraining, Drift Scans & Invariant Testing]
-        AUTO_EVAL --> TEST_SUITE[pytest 18/18 PASS + tsx 16/16 PASS]
+    subgraph CICD [5. Autonomous Refresh, Alerts & CI/CD Gating]
+        DAILY[daily_autonomous_refresh.yml: 01:30 & 13:30 UTC] -->|Rebuild & Auto-Commit skip ci| REPO[main Branch]
+        GH[ml_pipeline_eval.yml & hourly_fetch.yml] --> TEST_SUITE[pytest 23/23 PASS + tsx 40/40 PASS (63/63 Total)]
         TEST_SUITE --> GATING_ASSERT[Assert Edge < 3.0% & Gated Status]
     end
 ```
