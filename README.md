@@ -60,7 +60,7 @@ graph TD
 
     ROOT --> QUANT["📐 Quantitative Finance & Econometrics"]:::quant
     QUANT --> SPEC["Aurum_AI_Specification.md<br/>Landed Tax & Bullion Formulas"]:::quant
-    QUANT --> EDA["EDA_REPORT.md<br/>782-Day Cross-Asset Econometrics"]:::quant
+    QUANT --> EDA["ml_pipeline/data/EDA_REPORT.md<br/>780-Day Cross-Asset Econometrics"]:::quant
 
     ROOT --> SEC["🛡️ Security, Privacy & Invariants"]:::sec
     SEC --> AUDIT["RED_TEAM_AUDIT_REPORT.md<br/>Red Team Privacy & Timing-Safe Audit"]:::sec
@@ -73,7 +73,7 @@ graph TD
     ROOT --> PROD_ROADMAP["📋 Product Management & Memory"]:::prod
     PROD_ROADMAP --> PRD["PRD.md<br/>Product Requirements & Hindi Persona"]:::prod
     PROD_ROADMAP --> DESIGN["design.md<br/>Obsidian-Gold Design System"]:::prod
-    PROD_ROADMAP --> TASK["task.md<br/>13-Phase Backlog & 48-Test Checklist"]:::prod
+    PROD_ROADMAP --> TASK["task.md<br/>17-Phase Backlog & 63/63 Tests"]:::prod
     PROD_ROADMAP --> MEM["memory.md<br/>Institutional Memory & Quota Log"]:::prod
 ```
 
@@ -85,10 +85,10 @@ Explore the complete technical literature of Aurum AI through this interactive d
 |---|---|---|---|---|
 | 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide (v3.3)** | Central operational manual covering the 17-phase autonomous engineering architecture, self-sustaining daily market sync, ephemeral voice STT, customizable shock alerting, 18K/22K/24K/Silver pipeline, and the 63/63 automated test suite. | All Engineers & Reviewers |
 | 📖 **Technical Monograph** | [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) | **First-Person Engineering Retrospective & Whitepaper (v3.3)** | Exhaustive engineering narrative by **Harsh Kumar Gupta**. Covers the kitchen-table origin, 3-year econometrics, Dec 10 supercycle & `-9.11` Physical Sharpe proof, and Chapter IX (`v3.2–v3.3` autonomous refresh & voice STT). | AI/ML Engineers, Quants & Architects |
-| 📐 **Bullion Specification** | [`Aurum_AI_Specification.md`](./Aurum_AI_Specification.md) | **Mathematical Pricing & Physical Bullion Invariants (v3.1)** | Exact deterministic formulas converting global COMEX spot ($/oz) to Indian landed INR per 10g ($1.18\times$ duty/GST multiplier), 22K (`916`) & **18K (`750`)** purity scaling, and alert suppression rules. | Quants, Financial Analysts, Backend Devs |
+| 📐 **Bullion Specification** | [`Aurum_AI_Specification.md`](./Aurum_AI_Specification.md) | **Mathematical Pricing & Physical Bullion Invariants (v3.3)** | Exact deterministic formulas converting global COMEX spot ($/oz) to Indian landed INR per 10g ($1.18\times$ duty/GST multiplier), 22K (`916`) & **18K (`750`)** purity scaling, per-user shock preferences, and alert suppression rules. | Quants, Financial Analysts, Backend Devs |
 | 🤖 **Agent Build Architecture** | [`Aurum_AI_Build_Rules_and_Prompt.md`](./Aurum_AI_Build_Rules_and_Prompt.md) | **30 Engineering Rules & AI Prompt Masterfile (v3.3)** | Master blueprint codifying all 30 invariant rules (`RULE-001`..`RULE-030`), Gemini Flash function schemas, non-directive Hindi persona constraints, and Phases 1–17 roadmap gates. | LLM Engineers, Prompt Architects |
 | 🛡️ **Red Team Security** | [`RED_TEAM_AUDIT_REPORT.md`](./RED_TEAM_AUDIT_REPORT.md) | **Zero-Knowledge Privacy, Security & Threat Audit** | Strict Red Team assessment covering automated Pillow PNG/EXIF metadata purging, constant-time auth (`crypto.timingSafeEqual`), bounded LRU rate limiting, and clean git history verification. | Security Engineers, DevSecOps |
-| 📊 **Econometric Research** | [`EDA_REPORT.md`](./EDA_REPORT.md) | **3-Year Multi-Asset Statistical Profiling (Dec 10, 2026)** | Quantitative report covering gold, silver, USD/INR, crude oil, and 10Y yields (`2024-09-16` to `2026-12-10`, 580 aligned trading days). Features ADF stationarity tests ($t = -25.625$ log returns) and fat-tailed kurtosis (`5.11`). | Data Scientists, Econometricians |
+| 📊 **Econometric Research** | [`EDA_REPORT.md`](./ml_pipeline/data/EDA_REPORT.md) | **3-Year Multi-Asset Statistical Profiling (Dec 10, 2026)** | Quantitative report covering gold, silver, USD/INR, crude oil, and 10Y yields (`2024-09-16` to `2026-12-10`, 580 aligned trading days). Features ADF stationarity tests ($t = -25.625$ log returns) and fat-tailed kurtosis (`5.11`). | Data Scientists, Econometricians |
 | 🏗️ **System Topology** | [`architecture.md`](./architecture.md) | **Decoupled Lifecycles & Async Cloud Blueprint** | Complete system topology mapping the hourly GitHub Actions ingestion job, real-time Next.js webhook gateway, Edge-TTS audio pipeline, and zero-cost free-tier stack. | Cloud Architects, DevOps |
 | 📋 **Product Requirements** | [`PRD.md`](./PRD.md) | **Product Requirements & Cultural Hindi Persona** | Defines household user persona, conversational Hindi/Hinglish UX, affordability/alert functional specs, and non-directive compliance guardrails. | Product Managers, UX Designers |
 | ✨ **Design Tokens & UI** | [`design.md`](./design.md) | **Obsidian-Gold Design System & Micro-Interactions** | Obsidian (`#080A0F`), Metallic Gold (`#D4AF37`), Vintage Burned Parchment tokens, fluid `clamp()` typography, and responsive 4-card / 2×2 / 1×4 grid breakpoints. | Frontend Engineers, UI/UX Designers |
@@ -281,27 +281,25 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 1. **RULE-016 Gating Invariant Active Banner:**
    - Clearly alerts users that Aurum AI strictly forbids deploying price prediction models that fail to demonstrate an out-of-sample edge $> 3.0\%$ over baseline.
 2. **Multi-Model Benchmark Selector:**
-   - Toggle between **1. Naive Majority Baseline (55.10%)**, **2. Regularized Logistic L2 (43.54%)**, **3. Random Forest (47.96%)**, and **4. HistGradientBoosting (39.46%)** (best candidate edge: **-7.14%**, fail gating; untouched holdout: **44.05%** vs **61.51%** naive with **-9.37** physical Sharpe).
+   - Toggle between **1. Naive Baseline (54.76%)**, **2. Regularized Logistic (42.86%)**, **3. Random Forest (47.96%)**, and **4. HistGradientBoosting (41.84%)** across 7 rolling walk-forward folds through **Dec 10, 2026** (best candidate edge: **-6.80%**, fail gating; untouched holdout: **46.43%** vs **61.51%** naive with **-9.11** physical 4% Sharpe and **-10.63** Sortino).
    - Displays Out-of-Sample Accuracy, Precision, Recall, Brier Score Loss, Worst-Fold Drawdown, and Empirical Edge vs. Baseline.
 3. **Augmented Dickey-Fuller (ADF) Stationarity Diagnostics Table:**
-   - Demonstrates econometric time-series properties through Dec 9, 2026: Raw gold landed prices contain a unit root ($t = -1.538, p > 0.10$, Non-Stationary $I(1)$), while Daily Log Returns are stationary ($t = -25.665, p < 0.001$, Stationary $I(0)$).
+   - Demonstrates econometric time-series properties across 580 aligned rows through **Dec 10, 2026**: Raw gold landed prices contain a unit root ($t = -1.552, p > 0.10$, Non-Stationary $I(1)$), while Daily Log Returns are stationary ($t = -25.625, p < 0.001$, Stationary $I(0)$).
 4. **Cross-Asset EDA Insights & Kurtosis:**
-   - Documents cross-asset 5-day directional drivers and highlights the **fat-tailed risk profile** (excess kurtosis of **5.14**, negative skewness **-0.961**).
+   - Documents cross-asset 5-day directional drivers and highlights the **fat-tailed risk profile** (excess kurtosis of **5.11**, negative skewness **-0.953**, annualized volatility **24.58%**).
 
 ---
 
-#### Feature 4: Alert Console, Arbitrage Explorer & Web Conversation Sandbox
+#### Feature 4: Alert Console, Shock Sensitivity & Arbitrage Explorer
 ![Alert Console & Landed 24K/22K/18K Arbitrage Explorer](docs/screenshots/web_alerts_console.png)
 
-1. **Live Alert Console & Trigger Generator:**
-   - Select **24K Gold**, **22K Gold**, **18K Gold** (preset `₹94,000`), or **Silver**, set a target price in INR, and enter a Telegram chat ID.
-   - Evaluates live trigger state via `/api/alerts/create` with strict IDOR sandbox isolation (`SANDBOX_SIMULATION`) and 48-hour cooldown anti-spam tracking.
+1. **Live Alert Console & Custom Shock Radar (`v3.3`):**
+   - Select **24K Gold**, **22K Gold**, **18K Gold**, or **Silver**, set a target price in INR, and toggle **Sudden Rise / Fall Radar** (`🔔 Shocks Active` / muted) alongside **Custom 1D Sensitivity (%)** (`0.5%–15.0%`, default `1.5%`).
+   - Evaluates live trigger & shock configuration via `/api/alerts/create` with strict IDOR sandbox isolation (`SANDBOX_SIMULATION`) and 48-hour cooldown anti-spam tracking.
 2. **International vs. Domestic Landed Arbitrage Explorer:**
-   - Displays the deterministic CBIC waterfall from live COMEX spot (`$3,803.90/oz`) $\rightarrow$ USD/INR (`₹92.57`) $\rightarrow$ Pure Unrefined Bullion $\rightarrow$ +15% Customs Duty $\rightarrow$ +3% GST $\rightarrow$ **24K Landed (`₹1,33,589.53`)**, plus derived **22K (`916`)** and **18K (`750`)** retail counter benchmarks.
-3. **In-Browser Hindi Voice Companion Preview:**
-   - Synthesizes a spoken Hindi market briefing (`hi-IN-SwaraNeural`) covering live 24K and 18K gold rates.
-4. **Web Conversation Sandbox & Release v3.2 Footer:**
-   - Supports 24K, 22K, **18K (`"18k"` / `"750"`)**, and Silver queries alongside directive safety tests (*"Should I buy today?"*) that enforce `RULE-003` and mandatory disclaimers.
+   - Displays the deterministic CBIC waterfall from live COMEX spot (`$3,680.50/oz`) $\rightarrow$ USD/INR (`₹92.97`) $\rightarrow$ Pure Unrefined Bullion (`₹1,11,607.92`) $\rightarrow$ +15% Customs Duty (`₹16,741.19`) $\rightarrow$ +3% GST (`₹3,348.24`) $\rightarrow$ **24K Landed (`₹1,31,697.35`)**, plus derived **22K (`₹1,20,722.57`)** and **18K (`₹98,773.01`)** retail counter benchmarks.
+3. **Dynamic In-Browser Hindi Voice Companion Preview:**
+   - Synthesizes a dynamic spoken Hindi market briefing (`hi-IN-SwaraNeural` / browser speech fallback) reading live **24K Gold** and **18K Gold** landed rates.
 
 ---
 
@@ -359,12 +357,14 @@ Generated deterministically and date-agnostically by [`ml_pipeline/data_engineer
 
 ---
 
-#### Feature 6: Interactive Vintage Manuscript Monograph & Attribution Footer
-![Vintage Manuscript Monograph Modal — Chapter VIII & Deep Blur Backdrop](docs/screenshots/web_journal_v31_modal.png)
-![Web Sandbox & Animated Release v3.2 Obsidian-Gold Footer](docs/screenshots/web_alerts_sandbox.png)
+#### Feature 6: Web Conversation Sandbox, Telegram Bridge, Vintage Monograph & Release v3.3 Footer
+![Web Conversation Sandbox, Automated Telegram Bridge & Release v3.3 Footer](docs/screenshots/web_alerts_sandbox.png)
+![Vintage Manuscript Monograph Modal — Chapter IX & Deep Blur Backdrop](docs/screenshots/web_journal_v31_modal.png)
 
-1. **Burned-Edge Ink & Feather Monograph:** Accessible both as a deep-blurred pop-up modal (`backdrop-filter: blur(22px)`) directly from the dashboard footer and as a standalone SEO route (`/journal`), rendering all 8 chapters.
-2. **Release v3.2 Attribution & Network Bar:** Highlights verified LinkedIn, GitHub, Telegram bot links, SEBI compliance notices, and live release metadata (`Release v3.2 • CC AurumAI 2026`).
+1. **Web Conversation Sandbox & Automated Telegram Bridge (`v3.3`):**
+   - Test live Hindi/Hinglish Q&A across **24K**, **22K**, **18K (`"18k"` / `"750"`)**, Silver, **`2026 High/Low & Shock`** quick chips, and directive refusal guardrails (*"Should I buy today?"*, `RULE-003`), paired with the 24/7 Telegram Bridge documenting **Bidirectional Shocks**, `/alerts pause` / `/shock_threshold`, and ephemeral **Voice STT** (`RULE-021`).
+2. **Burned-Edge Ink & Feather Monograph (`Chapter IX`):** Accessible both as a deep-blurred pop-up modal (`backdrop-filter: blur(22px)`) directly from the dashboard footer and as a standalone SEO route (`/journal`), rendering **all 9 chapters** including `IX. Autonomous v3.3`.
+3. **Release v3.3 Attribution & Network Bar:** Highlights verified LinkedIn, GitHub, Telegram bot links, SEBI compliance notices, and live release metadata (`Release v3.3 (Autonomous Sync, Voice STT & Shock Radar) • CC AurumAI 2026`).
 
 ---
 
@@ -1368,7 +1368,7 @@ Financial tools often feel cold and intimidating to family users, while senior t
 flowchart LR
     FOOTER["Obsidian-Gold Footer CTA<br/>(#btn-open-journal-popup)"] -->|Click + Body Scroll Lock| MODAL["Deep Blur Modal Overlay<br/>backdrop-filter: blur(22px)"]
     NAV["Standalone Direct Route<br/>GET /journal"] --> PAGE["app/journal/page.tsx"]
-    MODAL --> ENGINE["Shared Component: JournalManuscript.tsx<br/>Prologue..Chapter VIII + Author Seal"]
+    MODAL --> ENGINE["Shared Component: JournalManuscript.tsx<br/>Prologue..Chapter IX + Author Seal"]
     PAGE --> ENGINE
 ```
 
@@ -1480,7 +1480,7 @@ flowchart TD
 2. **Why Lift `.not("target_price_inr", "is", null)` and Map Shocks to `trend_anomaly`?**
    Previously, users who only used `/start` without `/set_target` received zero volatility warnings, and only downward moves (`< -1.5%` MA15) were monitored. Evaluating all registered users on both sharp 1-day drops and sudden surges—and mapping sudden shocks onto the existing SQL `CHECK` enum value `trend_anomaly` (`alert_history`)—ships full bidirectional volatility radar with zero downtime against existing Postgres DDL.
 3. **Why Date-Agnostic Catalyst & Shock Extraction (`yearly_2026_cycles.py`)?**
-   Removing hardcoded December date labels ensures autonomous cron runs tomorrow automatically append Dec 10, Dec 11, and beyond into `sudden_shocks_2026`, `recent_catalysts`, and the Radar banner (`64 Surges / 60 Drops` tracked through Dec 9, 2026).
+   Removing hardcoded December date labels ensures autonomous cron runs tomorrow automatically append Dec 10, Dec 11, and beyond into `sudden_shocks_2026`, `recent_catalysts`, and the Radar banner (`64 Surges / 60 Drops` tracked through Dec 10, 2026).
 
 ---
 
@@ -1699,6 +1699,8 @@ aurum-ai/
 │       ├── web_journal_v31_modal.png      # Vintage Manuscript Chapter IX modal with blur backdrop (scrubbed)
 │       └── web_mobile_responsive.png      # Mobile iPhone (390x844) responsive stack view (scrubbed)
 ├── ml_pipeline/
+│   ├── data/
+│   │   └── EDA_REPORT.md                  # Econometric profiling & stationarity report (580 aligned rows)
 │   ├── data_engineering/
 │   │   ├── multi_asset_miner.py           # 5-asset data miner (780 trading days through Dec 10, 2026)
 │   │   ├── feature_engineer.py            # 38-factor quantitative matrix generator (580 aligned rows)
@@ -1740,7 +1742,6 @@ aurum-ai/
 ├── Aurum_AI_Specification.md              # Mathematical pricing, physical bullion & landed duty specification
 ├── Aurum_AI_Build_Rules_and_Prompt.md     # 30 Engineering Rules & Phases 1–17 Masterfile (v3.3)
 ├── RED_TEAM_AUDIT_REPORT.md               # Red Team security, privacy & OPSEC audit report
-├── EDA_REPORT.md                          # Econometric profiling & stationarity report (580 aligned rows)
 ├── architecture.md                        # Decoupled lifecycles & async cloud blueprint
 ├── rules.md                               # System invariants & operating guidelines
 ├── PRD.md                                 # Product requirements document & cultural Hindi persona
