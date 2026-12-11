@@ -28,7 +28,7 @@
       "mean_out_of_sample_accuracy_pct": 41.84,
       "mean_precision_pct": 56.71,
       "mean_recall_pct": 61.58,
-      "mean_brier_score": 0.3845,
+      "mean_brier_score": 0.3847,
       "worst_fold_accuracy_pct": 30.95
     }
   },
