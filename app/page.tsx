@@ -393,8 +393,25 @@ export default function AurumDashboard() {
   const [alertLoading, setAlertLoading] = useState(false);
   const [alertResponse, setAlertResponse] = useState<any>(null);
 
-  // Audio Voice Preview State
+  // Audio Voice Preview, PWA Install & Offline Rate Vault State
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [showVoiceTranscript, setShowVoiceTranscript] = useState(false);
+  const [voiceEngineLabel, setVoiceEngineLabel] = useState<string>("SwaraNeural Studio / Offline Hindi");
+  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
+
+  const [isOnline, setIsOnline] = useState(true);
+  const [usingCachedRates, setUsingCachedRates] = useState(false);
+  const [lastOfflineSyncAt, setLastOfflineSyncAt] = useState<string | null>(null);
+  const [elderMode, setElderMode] = useState(false);
+
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<any>(null);
+  const [isStandalonePwa, setIsStandalonePwa] = useState(false);
+  const [isIosSafari, setIsIosSafari] = useState(false);
+  const [showIosGuide, setShowIosGuide] = useState(false);
+
+  const OFFLINE_LIVE_KEY = "aurum_offline_live_v1";
+  const OFFLINE_HIST_KEY = "aurum_offline_hist_v1";
+  const ELDER_MODE_KEY = "aurum_elder_mode_v1";
 
   // Sandbox Chat State
   const [chatMessages, setChatMessages] = useState<Array<{ role: "user" | "bot"; text: string; disclaimer?: boolean }>>([
@@ -407,13 +424,116 @@ export default function AurumDashboard() {
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
 
-  // Resilient Autonomous Fetching: initial load + 5-min auto-polling + tab visibility revalidation
+  // Hydrate last-known offline snapshots & PWA listeners on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const savedElder = window.localStorage.getItem(ELDER_MODE_KEY);
+      if (savedElder === "1") setElderMode(true);
+
+      const savedLiveRaw = window.localStorage.getItem(OFFLINE_LIVE_KEY);
+      if (savedLiveRaw) {
+        const parsed = JSON.parse(savedLiveRaw);
+        if (parsed?.data?.metals) {
+          setLiveData(parsed.data);
+          if (parsed.savedAt) setLastOfflineSyncAt(parsed.savedAt);
+        }
+      }
+
+      const savedHistRaw = window.localStorage.getItem(OFFLINE_HIST_KEY);
+      if (savedHistRaw) {
+        const parsedH = JSON.parse(savedHistRaw);
+        if (parsedH?.data?.chart_series) {
+          setHistoryData(parsedH.data);
+        }
+      }
+    } catch {
+      // Ignore corrupt localStorage payload
+    }
+
+    setIsOnline(navigator.onLine);
+    if (!navigator.onLine) setUsingCachedRates(true);
+
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches || Boolean((window.navigator as any).standalone);
+    setIsStandalonePwa(standalone);
+    setIsIosSafari(/iphone|ipad|ipod/i.test(window.navigator.userAgent) && !standalone);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+
+    const onBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e);
+    };
+    const onAppInstalled = () => {
+      setDeferredInstallPrompt(null);
+      setIsStandalonePwa(true);
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    window.addEventListener("appinstalled", onAppInstalled);
+
+    if (window.location.search.includes("action=voice")) {
+      setTimeout(() => {
+        document.getElementById("elder-voice-bar")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 350);
+    }
+
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", onAppInstalled);
+      if (audioPlayerRef.current) {
+        audioPlayerRef.current.pause();
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const toggleElderMode = () => {
+    const next = !elderMode;
+    setElderMode(next);
+    try {
+      window.localStorage.setItem(ELDER_MODE_KEY, next ? "1" : "0");
+    } catch {
+      // Non-blocking
+    }
+  };
+
+  const handleInstallPwaClick = async () => {
+    if (deferredInstallPrompt) {
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === "accepted") {
+          setDeferredInstallPrompt(null);
+        }
+      } catch {
+        setShowIosGuide(true);
+      }
+      return;
+    }
+    setShowIosGuide(!showIosGuide);
+  };
+
+  // Resilient Autonomous Fetching: initial load + 5-min auto-polling + tab visibility + online recovery
   const loadAllData = useCallback(async (isManual = false) => {
     const now = Date.now();
     if (!isManual && now - lastSyncAttemptRef.current < 15000) return;
     lastSyncAttemptRef.current = now;
     if (isManual) setIsRefreshing(true);
 
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setIsOnline(false);
+      setUsingCachedRates(true);
+      if (isManual) setIsRefreshing(false);
+      return;
+    }
+
+    let gotFreshLive = false;
     try {
       const [liveRes, histRes] = await Promise.allSettled([
         fetch("/api/market/live", { cache: "no-store" }),
@@ -421,20 +541,48 @@ export default function AurumDashboard() {
       ]);
 
       if (liveRes.status === "fulfilled" && liveRes.value.ok) {
+        const isSwOffline = liveRes.value.headers.get("X-Aurum-Offline-Cache") === "1";
         const liveJson = await liveRes.value.json();
         if (liveJson.ok && liveJson.data) {
           setLiveData(liveJson.data);
+          gotFreshLive = !isSwOffline;
+          setUsingCachedRates(isSwOffline);
+          if (!isSwOffline && typeof window !== "undefined") {
+            const savedAt = new Date().toISOString();
+            setLastOfflineSyncAt(savedAt);
+            try {
+              window.localStorage.setItem(OFFLINE_LIVE_KEY, JSON.stringify({ data: liveJson.data, savedAt }));
+            } catch {
+              // Ignore quota errors
+            }
+          }
         }
       }
 
       if (histRes.status === "fulfilled" && histRes.value.ok) {
+        const isHistSwOffline = histRes.value.headers.get("X-Aurum-Offline-Cache") === "1";
         const histJson = await histRes.value.json();
         if (histJson.ok && histJson.data) {
           setHistoryData(histJson.data);
+          if (!isHistSwOffline && typeof window !== "undefined") {
+            try {
+              window.localStorage.setItem(
+                OFFLINE_HIST_KEY,
+                JSON.stringify({ data: histJson.data, savedAt: new Date().toISOString() })
+              );
+            } catch {
+              // Ignore quota errors
+            }
+          }
         }
       }
+
+      if (!gotFreshLive) {
+        setUsingCachedRates(true);
+      }
     } catch (err) {
-      console.warn("Using anchored bullion dataset:", err);
+      console.warn("Offline fallback active; keeping last-saved local rates:", err);
+      setUsingCachedRates(true);
     } finally {
       if (isManual) setIsRefreshing(false);
     }
@@ -446,16 +594,29 @@ export default function AurumDashboard() {
       loadAllData(false);
     }, 5 * 60 * 1000); // Auto-refresh every 5 minutes
 
+    const handleOnline = () => {
+      setIsOnline(true);
+      setUsingCachedRates(false);
+      loadAllData(true);
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      setUsingCachedRates(true);
+    };
     const handleRevalidate = () => {
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === "visible" && navigator.onLine) {
         loadAllData(false);
       }
     };
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
     window.addEventListener("focus", handleRevalidate);
     document.addEventListener("visibilitychange", handleRevalidate);
 
     return () => {
       window.clearInterval(intervalId);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
       window.removeEventListener("focus", handleRevalidate);
       document.removeEventListener("visibilitychange", handleRevalidate);
     };
@@ -580,6 +741,13 @@ export default function AurumDashboard() {
   // Handle Setting an Alert via API
   const handleCreateAlert = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isOnline) {
+      setAlertResponse({
+        ok: false,
+        error: "You are currently offline. Viewing saved rates works offline, while saving alerts requires internet connectivity.",
+      });
+      return;
+    }
     setAlertLoading(true);
     setAlertResponse(null);
     try {
@@ -604,27 +772,85 @@ export default function AurumDashboard() {
     }
   };
 
-  // Voice Preview Simulation
-  const handlePlayVoicePreview = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      if (isPlayingAudio) {
-        window.speechSynthesis.cancel();
-        setIsPlayingAudio(false);
-        return;
-      }
-      const g24Val = Math.round(liveData?.metals?.gold_24k?.price_inr || 131472).toLocaleString("en-IN");
-      const g18Val = Math.round(liveData?.metals?.gold_18k?.price_inr || 98604).toLocaleString("en-IN");
-      const text = `नमस्ते! मैं औरम एआई हूँ। आज 24 कैरेट सोने का अनुमानित भाव ${g24Val} रुपये प्रति 10 ग्राम और 18 कैरेट सोने का भाव ${g18Val} रुपये प्रति 10 ग्राम है। यह अनुमानित कीमत है, स्थानीय दुकानदार से अलग हो सकती है, यह सलाह नहीं है।`;
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "hi-IN";
-      utterance.rate = 0.95;
-      utterance.onend = () => setIsPlayingAudio(false);
-      utterance.onerror = () => setIsPlayingAudio(false);
-      setIsPlayingAudio(true);
-      window.speechSynthesis.speak(utterance);
-    } else {
-      alert("Audio speech synthesis preview is ready for Telegram voice bubbles.");
+  // Deterministic Hindi Voice Script (24K, 22K, 18K Gold + Silver + MA15 context + RULE-012 disclaimer)
+  const elderVoiceScript = useMemo(() => {
+    const g24Val = Math.round(liveData?.metals?.gold_24k?.price_inr || 131262).toLocaleString("en-IN");
+    const g22Val = Math.round(liveData?.metals?.gold_22k?.price_inr || 120324).toLocaleString("en-IN");
+    const g18Val = Math.round(liveData?.metals?.gold_18k?.price_inr || 98447).toLocaleString("en-IN");
+    const s10Val = Math.round(liveData?.metals?.silver?.price_inr || 1518).toLocaleString("en-IN");
+    const sKgVal = Math.round((liveData?.metals?.silver?.price_inr || 1518) * 100).toLocaleString("en-IN");
+    const ma15 = liveData?.metals?.gold_24k?.ma15;
+    const maText = ma15
+      ? ` यह पिछले 15 दिन के औसत ${(Math.round(ma15)).toLocaleString("en-IN")} रुपये से ${(liveData?.metals?.gold_24k?.price_inr || 0) < ma15 ? "थोड़ा कम" : "थोड़ा ज्यादा"} है।`
+      : "";
+    const offlinePrefix = !isOnline || usingCachedRates ? "ऑफलाइन मोड: यह पिछली बार ऑनलाइन सेव किए गए भाव हैं। " : "";
+    return `नमस्ते! मैं औरम एआई हूँ। ${offlinePrefix}ताजा अनुमानित भाव: 24 कैरेट सोना ${g24Val} रुपये प्रति 10 ग्राम, 22 कैरेट सोना ${g22Val} रुपये, 18 कैरेट सोना ${g18Val} रुपये, और चांदी ${s10Val} रुपये प्रति 10 ग्राम या ${sKgVal} रुपये प्रति किलो है।${maText} यह अनुमानित कीमत है, स्थानीय दुकानदार से अलग हो सकती है, यह सलाह नहीं है।`;
+  }, [liveData, isOnline, usingCachedRates]);
+
+  const stopAllAudio = () => {
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.pause();
+      audioPlayerRef.current.currentTime = 0;
     }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlayingAudio(false);
+  };
+
+  const speakViaBrowserSpeech = (scriptText: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setIsPlayingAudio(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(scriptText);
+    const voices = window.speechSynthesis.getVoices();
+    const hindiVoice =
+      voices.find((v) => v.lang.toLowerCase().startsWith("hi") && /swara|google|lekha/i.test(v.name)) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith("hi"));
+    if (hindiVoice) utterance.voice = hindiVoice;
+    utterance.lang = "hi-IN";
+    utterance.rate = 0.88; // Clearer, slower pace for elders
+    utterance.onend = () => setIsPlayingAudio(false);
+    utterance.onerror = () => setIsPlayingAudio(false);
+    setVoiceEngineLabel(hindiVoice ? `OS Hindi Voice (${hindiVoice.name.split(" ")[0]})` : "OS Offline Hindi Voice");
+    setIsPlayingAudio(true);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  // Dual-Engine One-Tap Elder Voice Playback: cached Studio SwaraNeural MP3 (if synced within ₹250) -> OS hi-IN fallback
+  const handlePlayVoicePreview = async () => {
+    if (typeof window === "undefined") return;
+    if (isPlayingAudio) {
+      stopAllAudio();
+      return;
+    }
+
+    setShowVoiceTranscript(true);
+    setIsPlayingAudio(true);
+
+    try {
+      const metaRes = await fetch("/audio/briefing_meta.json").catch(() => null);
+      if (metaRes && metaRes.ok) {
+        const meta = await metaRes.json();
+        const currentG24 = liveData?.metals?.gold_24k?.price_inr || 0;
+        const delta = Math.abs(currentG24 - Number(meta.gold_24k_inr || 0));
+        if (delta <= 250) {
+          const audio = audioPlayerRef.current || new Audio("/audio/daily_briefing.mp3");
+          audioPlayerRef.current = audio;
+          audio.onended = () => setIsPlayingAudio(false);
+          audio.onerror = () => speakViaBrowserSpeech(elderVoiceScript);
+          setVoiceEngineLabel("SwaraNeural Studio Hindi Voice (Offline Ready)");
+          await audio.play();
+          return;
+        }
+      }
+    } catch {
+      // Fall back cleanly per RULE-011
+    }
+
+    speakViaBrowserSpeech(elderVoiceScript);
   };
 
   // Render SVG Chart Points
@@ -734,7 +960,7 @@ export default function AurumDashboard() {
   };
 
   return (
-    <div className="app-container">
+    <div className={`app-container ${elderMode ? "elder-mode" : ""}`}>
       {/* Top Navigation */}
       <nav className="navbar">
         <a href="/" className="brand">
@@ -748,6 +974,15 @@ export default function AurumDashboard() {
         </a>
 
         <div className="nav-links">
+          <button
+            type="button"
+            id="btn-elder-mode"
+            className={`elder-toggle-pill ${elderMode ? "active" : ""}`}
+            onClick={toggleElderMode}
+            title="Switch between Elder Simple View and Full Quant View"
+          >
+            {elderMode ? "📊 Full Quant View" : "👵 सरल व्यू (Elder Mode)"}
+          </button>
           <a href="#market-2026" className="nav-link">2026 Cycles</a>
           <a href="#calculator" className="nav-link">Calculator</a>
           <a href="#alerts" className="nav-link">Alerts Engine</a>
@@ -768,11 +1003,43 @@ export default function AurumDashboard() {
         </div>
       </nav>
 
+      {/* Offline Honesty & Last-Saved Rates Notice */}
+      {(!isOnline || usingCachedRates) && (
+        <div className="offline-honesty-banner" id="offline-status-banner" role="status">
+          <div>
+            <strong>{!isOnline ? "📡 Offline Mode Active:" : "📦 Offline Cached Vault:"}</strong>{" "}
+            Showing last synced rates
+            {lastOfflineSyncAt ? ` (${new Date(lastOfflineSyncAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })})` : ""}.{" "}
+            Hearing Hindi voice rates &amp; affordability math works offline; live updates resume automatically when online.
+          </div>
+          {isOnline && (
+            <button type="button" className="sync-refresh-btn" onClick={() => loadAllData(true)}>
+              ⟳ Refresh Online Now
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* iOS Safari / Manual Home-Screen Install Instructions */}
+      {showIosGuide && (
+        <div className="ios-install-guide" role="region" aria-label="Install Shortcut Guide">
+          <div>
+            <strong>📲 Home Screen App Installation:</strong>{" "}
+            {isIosSafari
+              ? "In Safari, tap Share (□↑) at bottom bar → 'Add to Home Screen' for 1-tap access."
+              : "In Chrome, click the Install icon (⊕) in the address bar or menu → 'Install Aurum AI' to launch offline anytime."}
+          </div>
+          <button type="button" className="sync-refresh-btn" onClick={() => setShowIosGuide(false)}>
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Telemetry Status Bar */}
       <section className="telemetry-bar" aria-label="System Status Telemetry">
         <div className="telemetry-item">
-          <span className="telemetry-dot" />
-          <span>Market Pulse: <strong className="telemetry-val">{liveData?.market_pulse?.status_label || "Autonomous Steady Tracking"}</strong></span>
+          <span className="telemetry-dot" style={!isOnline ? { background: "var(--gold-bright)" } : undefined} />
+          <span>Market Pulse: <strong className="telemetry-val">{!isOnline ? "Offline Rate Vault Active" : liveData?.market_pulse?.status_label || "Autonomous Steady Tracking"}</strong></span>
         </div>
         <div className="telemetry-item">
           <span>Automation: <strong className="telemetry-val">{liveData?.system_health?.cron_cadence || "Hourly Quotes + Twice-Daily Repo Rebuild"}</strong></span>
@@ -781,7 +1048,7 @@ export default function AurumDashboard() {
           <span>Formula: <strong className="telemetry-val">Spot × FX × 1.18 (15% Duty + 3% GST)</strong></span>
         </div>
         <div className="telemetry-item">
-          <span>Synced: <strong className="telemetry-val">{new Date(liveData?.metals?.gold_24k?.fetched_at || liveData?.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} (5m Auto)</strong></span>
+          <span>Synced: <strong className="telemetry-val">{new Date(lastOfflineSyncAt || liveData?.metals?.gold_24k?.fetched_at || liveData?.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} {isOnline ? "(5m Auto)" : "(Cached Offline)"}</strong></span>
         </div>
         <div className="telemetry-item">
           <button
@@ -789,9 +1056,9 @@ export default function AurumDashboard() {
             id="btn-manual-refresh"
             className="sync-refresh-btn"
             onClick={() => loadAllData(true)}
-            disabled={isRefreshing}
+            disabled={isRefreshing || !isOnline}
           >
-            {isRefreshing ? "⟳ Syncing..." : "⟳ Sync Live Rates"}
+            {isRefreshing ? "⟳ Syncing..." : isOnline ? "⟳ Sync Live Rates" : "Offline Saved"}
           </button>
         </div>
       </section>
@@ -807,6 +1074,61 @@ export default function AurumDashboard() {
           warmth in spoken Hindi. No financial advice, no predictive hallucination—only verifiable market facts.
         </p>
       </header>
+
+      {/* Prominent One-Tap Elder Voice Briefing Bar (Works Online & Offline) */}
+      <section className="elder-voice-hero-card" id="elder-voice-bar" aria-label="One-Tap Hindi Voice Briefing">
+        <div className="elder-voice-hero-row">
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--gold-primary)", marginBottom: 4 }}>
+              Family Voice Accessibility • {voiceEngineLabel}
+            </div>
+            <h3 style={{ fontFamily: "var(--font-heading)", fontSize: "clamp(18px, 2.2vw, 22px)", color: "var(--text-main)", marginBottom: 4 }}>
+              एक बटन दबाकर आज का सोना-चांदी का भाव सुनें
+            </h3>
+            <p style={{ fontSize: 13.5, color: "var(--text-muted)" }}>
+              24K ({formatINR(liveData?.metals?.gold_24k?.price_inr)}) • 22K ({formatINR(liveData?.metals?.gold_22k?.price_inr)}) • 18K ({formatINR(liveData?.metals?.gold_18k?.price_inr)}) • Silver ({formatINR((liveData?.metals?.silver?.price_inr || 0) * 100)}/kg)
+            </p>
+          </div>
+
+          <div className="elder-control-strip">
+            <button
+              type="button"
+              id="btn-elder-voice-hero"
+              className={`elder-voice-cta-btn ${isPlayingAudio ? "playing" : ""}`}
+              onClick={handlePlayVoicePreview}
+            >
+              {isPlayingAudio ? "⏹ आवाज रोकें (Stop Speaking)" : "🔊 आज का भाव सुनें (Tap to Listen)"}
+            </button>
+            <button
+              type="button"
+              className="sync-refresh-btn"
+              style={{ padding: "10px 14px", fontSize: 12 }}
+              onClick={() => setShowVoiceTranscript(!showVoiceTranscript)}
+            >
+              {showVoiceTranscript ? "Hide Hindi Text" : "पढ़ें (Hindi Text)"}
+            </button>
+            {!isStandalonePwa && (
+              <button
+                type="button"
+                id="btn-install-pwa"
+                className="pwa-install-pill"
+                onClick={handleInstallPwaClick}
+              >
+                📲 Install App Shortcut
+              </button>
+            )}
+          </div>
+        </div>
+
+        {showVoiceTranscript && (
+          <div className="elder-transcript-box" aria-live="polite">
+            <strong style={{ display: "block", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--gold-primary)", marginBottom: 4 }}>
+              Spoken Hindi Summary (Auto-Synced Script):
+            </strong>
+            {elderVoiceScript}
+          </div>
+        )}
+      </section>
 
       {/* Main Grid */}
       <div className="dashboard-grid">
@@ -1472,8 +1794,12 @@ export default function AurumDashboard() {
               </div>
             </div>
 
-            <button type="submit" className="chat-send-btn" style={{ padding: "12px", width: "100%" }} disabled={alertLoading}>
-              {alertLoading ? "Registering Alert in Supabase..." : "Register / Test Price & Shock Trigger"}
+            <button type="submit" className="chat-send-btn" style={{ padding: "12px", width: "100%" }} disabled={alertLoading || !isOnline}>
+              {!isOnline
+                ? "Offline Mode — Reconnect Internet to Save Alerts"
+                : alertLoading
+                ? "Registering Alert in Supabase..."
+                : "Register / Test Price & Shock Trigger"}
             </button>
           </form>
 
@@ -1799,7 +2125,7 @@ export default function AurumDashboard() {
           </div>
 
           <div className="footer-meta-links">
-            <span className="footer-version-tag">Release v3.4 (Inline Bot UX, Jewelry Estimator &amp; OTP Sync)</span>
+            <span className="footer-version-tag">Release v3.5 (Installable PWA, Offline Vault &amp; Elder Voice UX)</span>
             <a
               href="https://github.com/HarshkumarG007/AurumAI"
               target="_blank"
@@ -1830,6 +2156,25 @@ export default function AurumDashboard() {
           </div>
         </div>
       )}
+      {/* Sticky Mobile Elder Voice Bar (1-Tap Thumb Accessible < 768px) */}
+      <div className="mobile-elder-dock" id="mobile-voice-dock" role="region" aria-label="Quick Voice Companion Dock">
+        <button
+          type="button"
+          id="btn-mobile-voice"
+          className={`elder-voice-cta-btn ${isPlayingAudio ? "playing" : ""}`}
+          onClick={handlePlayVoicePreview}
+        >
+          {isPlayingAudio ? "⏹ रोकें" : "🔊 भाव सुनें"}
+        </button>
+        <button
+          type="button"
+          className={`elder-toggle-pill ${elderMode ? "active" : ""}`}
+          onClick={toggleElderMode}
+          aria-label="Toggle Simple Elder View"
+        >
+          {elderMode ? "Full" : "👵 सरल"}
+        </button>
+      </div>
     </div>
   );
 }

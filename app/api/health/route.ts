@@ -73,7 +73,7 @@ export async function GET() {
     {
       ok: true,
       status: isHealthy ? "healthy" : "degraded",
-      version: "3.4.0",
+      version: "3.5.0",
       checked_at: checkedAt,
       supabase: {
         configured: supabaseConfigured,

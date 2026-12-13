@@ -1,6 +1,6 @@
 # Aurum AI — Voice-Native Gold & Silver Market Agent: Specification
 
-**Version:** 3.4 — 2026-12-13 (Inline Keyboards, Jewelry Making Estimator, Telegram OTP Linking & System Health; v3.3 2026-12-10; v3.1 2026-12-04)
+**Version:** 3.5 — 2026-12-13 (Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion; v3.4 Inline UX/OTP; v3.3 Shocks/STT)
 **Supersedes:** `PRD.md`, `architecture.md`, `design.md` from the prior round — where they conflict, this document is authoritative. `rules.md`/`task.md` are superseded by the companion `Aurum_AI_Build_Rules_and_Prompt.md`.
 **Maps to the requested 17-section format:** §1–13 and §16–17 below; engineering rules and the build prompt live in the companion document (their requested §14–15).
 
@@ -109,7 +109,7 @@ update_shock_preferences(chat_id: string, shock_alerts_enabled: bool, custom_sho
     // custom_shock_pct bounded cleanly [0.5, 15.0], server-side chat_id isolation
 ```
 
-**Text vs. voice & inline tap UX:** quick lookups (single price check or slash commands `/rates`, `/alerts`, `/web_link` via text or inline keyboard callbacks `cmd:*`) → text; historical context, 2026 extremes (`/shocks`, `/2026`), `cmd:voice` quick briefing button, or responses to incoming voice notes (`message.voice`) → voice note.
+**Text vs. voice & inline tap UX:** quick lookups (single price check or slash commands `/rates`, `/alerts`, `/web_link` via text or inline keyboard callbacks `cmd:*`) → text; historical context, 2026 extremes (`/shocks`, `/2026`), `cmd:voice` quick briefing button, or responses to incoming voice notes (`message.voice`) → voice note. On the installable Web PWA (`app/manifest.ts` + `public/sw.js`), a prominent Hero & Sticky Mobile Voice Button plays cached `hi-IN-SwaraNeural` daily MP3 audio (`public/audio/daily_briefing.mp3`) or live OS `hi-IN` speech synthesis offline from the browser `localStorage` rate vault.
 
 ---
 

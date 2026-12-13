@@ -1,7 +1,7 @@
 # task.md — Task Breakdown
 
-**Version:** 3.4 — 2026-12-13
-**Status:** Phases 1–18 Built & Verified; Production Self-Sustaining Bot Active Across GitHub Actions & Vercel (Manual Supabase DDL Optional)
+**Version:** 3.5 — 2026-12-13
+**Status:** Phases 1–19 Built & Verified; Installable Chrome PWA, Offline Cache Vault & Self-Sustaining Bot Active (Manual Supabase DDL Optional)
 
 ---
 
@@ -162,6 +162,12 @@
 - [x] Extended deterministic `calculate_affordability` (`agent/tools/market_tools.ts`), Gemini schema/canned fallback (`agent/gemini_agent.ts`), and `#calculator` (`app/page.tsx`) with optional `0–35%` jeweler making charges + composite 3% GST breakdown (`RULE-001`)
 - [x] Implemented stateless + replay-guarded HMAC-SHA256 one-time Telegram `/web_link` OTP utility (`agent/utils/web_link_otp.ts`) wired into `/api/alerts/create` and Web Alert Console (`#alert-otp-input`) with timing-safe equality, brute-force lockouts, and single-use consumption
 - [x] Created `GET /api/health` readiness endpoint (`app/api/health/route.ts`) reporting Supabase reachability, schema migration status (`gold_18k_rows_detected`, `alert_preferences_ready`), market feed age, and locked `trend_signal_validated: false` (`RULE-017`)
+
+## Phase 19 — Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion (Release v3.5, Dec 13, 2026)
+- [x] Created native Next.js 15 PWA manifest (`app/manifest.ts`), scrubbed Obsidian-Gold PNG icons (`public/icons/*.png`), Apple/PWA meta tags (`app/layout.tsx`), and `/sw.js` headers (`next.config.mjs`)
+- [x] Implemented `public/sw.js` offline app-shell & `/api/market/*` `Network-First` caching while strictly excluding `POST`, `/api/alerts/*`, `/api/telegram/*`, and `/api/cron/*` (`RULE-027`)
+- [x] Extended `ml_pipeline/tts_convert.py` & `.github/workflows/daily_autonomous_refresh.yml` to synthesize and commit twice-daily studio `hi-IN-SwaraNeural` MP3 audio (`public/audio/daily_briefing.mp3` + `briefing_meta.json`)
+- [x] Added browser `localStorage` last-online snapshot vault, auto-sync on reconnection, transparent Offline Honesty Banner (`#offline-status-banner`), prominent Hero + Mobile Sticky One-Press Hindi Voice Companion (`🔊 आज का भाव सुनें` with live Devanagari readout & OS `hi-IN` fallback), `👵 सरल व्यू (Elder Mode)`, and Chrome `beforeinstallprompt` / iOS Home Screen installer (`74/74` tests: `24 Py + 50 TS`)
 
 
 

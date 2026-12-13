@@ -24,7 +24,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from ml_pipeline.tts_convert import text_to_ogg_opus
+from ml_pipeline.tts_convert import text_to_ogg_opus, build_daily_briefing_payload, generate_daily_briefing_assets
 
 
 @pytest.mark.asyncio
@@ -76,3 +76,25 @@ async def test_voice_fallback_on_tts_error():
         with pytest.raises(Exception) as exc_info:
             await text_to_ogg_opus("Test failure text")
         assert "Simulated Edge-TTS outage" in str(exc_info.value)
+
+
+@pytest.mark.asyncio
+async def test_daily_briefing_mp3_generation_and_metadata(tmp_path):
+    """Verify offline PWA Hindi briefing asset generation covers all 4 metals and disclaimer (RULE-001, RULE-012)."""
+    script, meta = build_daily_briefing_payload()
+    assert "24 कैरेट" in script
+    assert "22 कैरेट" in script
+    assert "18 कैरेट" in script
+    assert "चांदी" in script
+    assert "यह सलाह नहीं है" in script
+    assert meta["gold_24k_inr"] > meta["gold_22k_inr"] > meta["gold_18k_inr"] > 0
+
+    async def fake_save(self, path):
+        Path(path).write_bytes(b"ID3" + b"\x00" * 128)
+
+    with patch("edge_tts.Communicate.save", new=fake_save):
+        out_meta = await generate_daily_briefing_assets(output_dir=tmp_path)
+
+    assert (tmp_path / "daily_briefing.mp3").exists()
+    assert (tmp_path / "briefing_meta.json").exists()
+    assert out_meta["audio_bytes"] == 131

@@ -1,6 +1,6 @@
 # architecture.md — System Architecture
 
-**Version:** 3.4 — 2026-12-13 (Inline Keyboards, Jewelry Making Estimator, Telegram OTP Linking & System Health; v3.3 2026-12-10; v1.0 2026-09-27)
+**Version:** 3.5 — 2026-12-13 (Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion; v3.4 UX/OTP; v1.0 2026-09-27)
 **Companion:** `PRD.md`, `rules.md`
 
 ---
@@ -131,12 +131,13 @@ flowchart TD
         DASHBOARD --> ARBITRAGE[International Spot vs Domestic Landed Duty Explorer]
         DASHBOARD --> ALERT_GEN[Price, Shock % & /web_link OTP Console -> /api/alerts/create]
         DASHBOARD --> HEALTH[/api/health -> Supabase, Migrations & Dataset Telemetry]
+        DASHBOARD --> PWA[Installable PWA + Service Worker + localStorage Rate Vault + Elder Voice UI]
         DASHBOARD --> CHAT[Conversational Hindi Sandbox & Vintage Journal Modal]
     end
 
     subgraph CICD [5. Autonomous Refresh, Alerts & CI/CD Gating]
-        DAILY[daily_autonomous_refresh.yml: 01:30 & 13:30 UTC] -->|Rebuild & Auto-Commit skip ci| REPO[main Branch]
-        GH[ml_pipeline_eval.yml & hourly_fetch.yml] --> TEST_SUITE[pytest 23/23 PASS + tsx 45/45 PASS (68/68 Total)]
+        DAILY[daily_autonomous_refresh.yml: 01:30 & 13:30 UTC] -->|Rebuild & Auto-Commit skip ci + daily_briefing.mp3| REPO[main Branch]
+        GH[ml_pipeline_eval.yml & hourly_fetch.yml] --> TEST_SUITE[pytest 24/24 PASS + tsx 50/50 PASS (74/74 Total)]
         TEST_SUITE --> GATING_ASSERT[Assert Edge < 3.0% & Gated Status]
     end
 ```

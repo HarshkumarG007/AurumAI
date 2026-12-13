@@ -246,6 +246,15 @@
 - **Verified**:
   - **68/68 tests passing** (`23/23` Python pytest + `45/45` TypeScript `tsx`), clean `aurum-ai@3.4.0` Next.js production build (`0` errors across 9 routes including `/api/health`), Playwright screenshots refreshed (`0px` overflow) and Pillow-scrubbed.
 
+### Phase 19: Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion (Release v3.5, Dec 13, 2026) — VERIFIED COMPLETE
+- **Built**:
+  - Added native `app/manifest.ts`, metadata-free Obsidian-Gold icons (`public/icons/icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `icon-maskable-512.png`), Apple/PWA tags in `app/layout.tsx`, and `/sw.js` headers in `next.config.mjs`.
+  - Built zero-dependency Service Worker (`public/sw.js`) precaching `/`, `/journal`, icons, and `/audio/daily_briefing.mp3`, using `Network-First` fallback on `/api/market/*` while strictly excluding authenticated/mutating endpoints (`/api/alerts/*`, `/api/telegram/*`, `/api/cron/*`) per `RULE-027`.
+  - Extended `ml_pipeline/tts_convert.py` (`--daily-briefing`, `generate_daily_briefing_assets`) and `.github/workflows/daily_autonomous_refresh.yml` to synthesize and auto-commit twice-daily `hi-IN-SwaraNeural` MP3 audio (`public/audio/daily_briefing.mp3` + `briefing_meta.json`).
+  - Upgraded `app/page.tsx` & `app/globals.css` with dual offline rate persistence (`localStorage` vault + `sw.js`), online auto-reconnect sync, Offline Honesty Banner, Hero + Sticky Mobile One-Press Hindi Voice Button (dual studio MP3 -> `rate: 0.88` `hi-IN` fallback + large Devanagari readout), Elder Simple Mode (`👵 सरल व्यू`), and Chrome `beforeinstallprompt` / iOS Add-to-Home-Screen guide.
+- **Verified**:
+  - **74/74 tests passing** (`24/24` Python pytest + `50/50` TypeScript `tsx` via `tests/test_v35_pwa_offline_elder.mjs` + `tests/test_phase4_voice.py`), `aurum-ai@3.5.0` production `next build` (`0` errors across all 10 routes including `/manifest.webmanifest`), Playwright offline mode verification, and `0px` desktop/mobile overflow.
+
 
 
 

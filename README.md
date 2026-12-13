@@ -32,10 +32,11 @@
    - [Phase 16: Autonomous Daily Self-Refresh & Bidirectional Sudden Shock Monitor (Release v3.2)](#phase-16-autonomous-daily-self-refresh--bidirectional-sudden-shock-monitor-release-v32)
    - [Phase 17: Telegram Extremes Tooling, Ephemeral Voice STT & Custom Shock Preferences (Release v3.3)](#phase-17-telegram-extremes-tooling-ephemeral-voice-stt--custom-shock-preferences-release-v33)
    - [Phase 18: Inline Bot UX, Jewelry Making Estimator, Telegram OTP Linking & System Health (Release v3.4)](#phase-18-inline-bot-ux-jewelry-making-estimator-telegram-otp-linking--system-health-release-v34)
-   - [Engineering Evolution & Release Progression (v1.0 → v3.4)](#engineering-evolution--release-progression-v10--v34)
+   - [Phase 19: Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion (Release v3.5)](#phase-19-installable-chrome-pwa-offline-rate-vault--elder-voice-companion-release-v35)
+   - [Engineering Evolution & Release Progression (v1.0 → v3.5)](#engineering-evolution--release-progression-v10--v35)
    - [2026 Bullion Supercycle: Full-Year Rises, Drops, Peaks & Troughs](#feature-5-2026-bullion-supercycle-observatory-peaks-troughs--recent-risesdrops)
 6. [The 30 Numbered Engineering Rules](#6-the-30-numbered-engineering-rules)
-7. [Local Development, Testing & Verification Guide (68/68 Tests Passing)](#7-local-development-testing--verification-guide-6868-tests-passing)
+7. [Local Development, Testing & Verification Guide (74/74 Tests Passing)](#7-local-development-testing--verification-guide-7474-tests-passing)
 8. [Repository Structure](#8-repository-structure)
 9. [License, Attribution & Developer Network](#9-license-attribution--developer-network)
 
@@ -74,7 +75,7 @@ graph TD
     ROOT --> PROD_ROADMAP["📋 Product Management & Memory"]:::prod
     PROD_ROADMAP --> PRD["PRD.md<br/>Product Requirements & Hindi Persona"]:::prod
     PROD_ROADMAP --> DESIGN["design.md<br/>Obsidian-Gold Design System"]:::prod
-    PROD_ROADMAP --> TASK["task.md<br/>18-Phase Backlog & 68/68 Tests"]:::prod
+    PROD_ROADMAP --> TASK["task.md<br/>19-Phase Backlog & 74/74 Tests"]:::prod
     PROD_ROADMAP --> MEM["memory.md<br/>Institutional Memory & Quota Log"]:::prod
 ```
 
@@ -84,16 +85,16 @@ Explore the complete technical literature of Aurum AI through this interactive d
 
 | Badge / Category | Document & File Link | Context & Focus Area | Highlights & Why You Should Read It | Primary Audience |
 |---|---|---|---|---|
-| 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide (v3.4)** | Central operational manual covering the 18-phase autonomous engineering architecture, Telegram inline tap keyboards, retail making-charge estimator, `/web_link` OTP sync, `/api/health`, self-sustaining market refresh, ephemeral voice STT, and the **68/68** automated test suite. | All Engineers & Reviewers |
-| 📖 **Technical Monograph** | [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) | **First-Person Engineering Retrospective & Whitepaper (v3.4)** | Exhaustive engineering narrative by **Harsh Kumar Gupta**. Covers the kitchen-table origin, 3-year econometrics, Dec 2026 supercycle & `-9.11` Physical Sharpe proof, and Chapter IX (`v3.3–v3.4` autonomous refresh, OTP linking & voice UX). | AI/ML Engineers, Quants & Architects |
-| 📐 **Bullion Specification** | [`Aurum_AI_Specification.md`](./Aurum_AI_Specification.md) | **Mathematical Pricing & Physical Bullion Invariants (v3.4)** | Exact deterministic formulas converting global COMEX spot ($/oz) to Indian landed INR per 10g ($1.18\times$ duty/GST multiplier), 22K (`916`) & **18K (`750`)** purity scaling, optional `0–35%` jewelry making charges, `/api/health`, and alert suppression rules. | Quants, Financial Analysts, Backend Devs |
-| 🤖 **Agent Build Architecture** | [`Aurum_AI_Build_Rules_and_Prompt.md`](./Aurum_AI_Build_Rules_and_Prompt.md) | **30 Engineering Rules & AI Prompt Masterfile (v3.4)** | Master blueprint codifying all 30 invariant rules (`RULE-001`..`RULE-030`), Gemini Flash function schemas, non-directive Hindi persona constraints, and Phases 1–18 roadmap gates. | LLM Engineers, Prompt Architects |
+| 🏛️ **Master Manual** | [`README.md`](./README.md) | **End-to-End System Manual & Operations Guide (v3.5)** | Central operational manual covering the **19-phase** installable Chrome PWA architecture, offline `localStorage` + Service Worker rate vault, one-tap Elder Hindi Voice Companion, inline Telegram keyboards, making-charge estimator, `/web_link` OTP sync, `/api/health`, and the **74/74** automated test suite. | All Engineers & Reviewers |
+| 📖 **Technical Monograph** | [`JOURNAL_ARTICLE.md`](./JOURNAL_ARTICLE.md) | **First-Person Engineering Retrospective & Whitepaper (v3.5)** | Exhaustive engineering narrative by **Harsh Kumar Gupta**. Covers the kitchen-table origin, 3-year econometrics, Dec 2026 supercycle & `-9.11` Physical Sharpe proof, and Chapter IX (`v3.3–v3.5` autonomous refresh, PWA offline vault & elder voice UX). | AI/ML Engineers, Quants & Architects |
+| 📐 **Bullion Specification** | [`Aurum_AI_Specification.md`](./Aurum_AI_Specification.md) | **Mathematical Pricing & Physical Bullion Invariants (v3.5)** | Exact deterministic formulas converting global COMEX spot ($/oz) to Indian landed INR per 10g ($1.18\times$ duty/GST multiplier), 22K (`916`) & **18K (`750`)** purity scaling, optional `0–35%` jewelry making charges, `/api/health`, PWA offline audio briefing, and alert suppression rules. | Quants, Financial Analysts, Backend Devs |
+| 🤖 **Agent Build Architecture** | [`Aurum_AI_Build_Rules_and_Prompt.md`](./Aurum_AI_Build_Rules_and_Prompt.md) | **30 Engineering Rules & AI Prompt Masterfile (v3.5)** | Master blueprint codifying all 30 invariant rules (`RULE-001`..`RULE-030`), Gemini Flash function schemas, non-directive Hindi persona constraints, and Phases 1–19 roadmap gates. | LLM Engineers, Prompt Architects |
 | 🛡️ **Red Team Security** | [`RED_TEAM_AUDIT_REPORT.md`](./RED_TEAM_AUDIT_REPORT.md) | **Zero-Knowledge Privacy, Security & Threat Audit** | Strict Red Team assessment covering automated Pillow PNG/EXIF metadata purging, constant-time auth (`crypto.timingSafeEqual`), bounded LRU rate limiting, and clean git history verification. | Security Engineers, DevSecOps |
 | 📊 **Econometric Research** | [`EDA_REPORT.md`](./ml_pipeline/data/EDA_REPORT.md) | **3-Year Multi-Asset Statistical Profiling (Dec 10, 2026)** | Quantitative report covering gold, silver, USD/INR, crude oil, and 10Y yields (`2024-09-16` to `2026-12-10`, 580 aligned trading days). Features ADF stationarity tests ($t = -25.625$ log returns) and fat-tailed kurtosis (`5.11`). | Data Scientists, Econometricians |
 | 🏗️ **System Topology** | [`architecture.md`](./architecture.md) | **Decoupled Lifecycles & Async Cloud Blueprint** | Complete system topology mapping the hourly GitHub Actions ingestion job, real-time Next.js webhook gateway, Edge-TTS audio pipeline, and zero-cost free-tier stack. | Cloud Architects, DevOps |
 | 📋 **Product Requirements** | [`PRD.md`](./PRD.md) | **Product Requirements & Cultural Hindi Persona** | Defines household user persona, conversational Hindi/Hinglish UX, affordability/alert functional specs, and non-directive compliance guardrails. | Product Managers, UX Designers |
 | ✨ **Design Tokens & UI** | [`design.md`](./design.md) | **Obsidian-Gold Design System & Micro-Interactions** | Obsidian (`#080A0F`), Metallic Gold (`#D4AF37`), Vintage Burned Parchment tokens, fluid `clamp()` typography, and responsive 4-card / 2×2 / 1×4 grid breakpoints. | Frontend Engineers, UI/UX Designers |
-| 🗺️ **Sprint Roadmap** | [`task.md`](./task.md) | **Master 18-Phase Backlog & 68/68 Test Checklist** | End-to-end task ledger from Phase 1 ingestion through Phase 18 (`Inline Keyboards, Jewelry Making Estimator, /web_link OTP & /api/health`), tracking 23 Python + 45 TypeScript verified tests. | Project Leads, QA Engineers |
+| 🗺️ **Sprint Roadmap** | [`task.md`](./task.md) | **Master 19-Phase Backlog & 74/74 Test Checklist** | End-to-end task ledger from Phase 1 ingestion through Phase 19 (`Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion`), tracking 24 Python + 50 TypeScript verified tests. | Project Leads, QA Engineers |
 | 🧠 **Institutional Memory** | [`memory.md`](./memory.md) | **Engineering Decisions Log & Quota Ledger** | Persistent log of architectural trade-offs, bug root causes (`NaN` holdout fix, `edge-tts>=7.4.2` 403 patch, per-row DB degradation), and live free-tier provider limits. | Core Maintainers |
 | ⚖️ **Operational Rules** | [`rules.md`](./rules.md) | **System Invariants & Operating Guidelines** | Compact engineering reference enforcing deterministic arithmetic, server-bound `chat_id`, ephemeral audio deletion, and zero-cost mandates. | Maintainers & Contributors |
 
@@ -243,17 +244,13 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 
 **Live Deployment URL:** [https://aurumai-opal.vercel.app](https://aurumai-opal.vercel.app)
 
-#### Feature 1: Live Bullion Tickers & Moving Average Benchmark Tags
+#### Feature 1: Live Bullion Tickers, Elder One-Tap Voice & Offline PWA Shortcut (`v3.5`)
 ![Web Command Center Desktop Hero](docs/screenshots/web_command_center_hero.png)
+![Elder Simple Mode, Offline Cached Rate Vault & Devanagari Transcript](docs/screenshots/web_elder_simple_offline.png)
 
-1. **Live Bullion Quotes:** Displays live Indian landed retail prices across 4 responsive asset cards: **24K Fine Gold** (99.9% pure), **22K Standard Gold** (91.6% / 916 hallmarked), **18K Jewelry Gold** (75.0% / 750 hallmarked), and **999 Fine Silver** (per 10g and per 1kg).
-2. **Deterministic Landed Formula:** Prices incorporate international COMEX/LBMA spot prices, live USD/INR exchange rates, **15% Indian Customs Import Duty**, and **3% Physical Bullion GST** ($1.18\times$ statutory multiplier).
-3. **Moving Average Benchmark Meters:**
-   - **7-Day MA:** Short-term weekly pricing baseline.
-   - **15-Day MA:** Bi-weekly benchmark used for alert trigger deviations.
-   - **30-Day MA:** Monthly trend baseline.
-   - **Color-Coded Deviation Badges:** Green badge (`below`) indicates the current price is trading at a discount relative to the moving average; Red badge (`above`) indicates a premium.
-4. **Autonomous Telemetry Bar & 1D Shock Badges:** Displays real-time Market Pulse (`Sudden Surge Detected`, `Sudden Drop Detected`, or `Autonomous Steady Tracking`), 5-minute client auto-polling with tab-focus revalidation, manual `⟳ Sync Live Rates` refresh button, and `1D %` / `Shock Status` badges on every bullion card.
+1. **One-Tap Elder Voice Companion (`#elder-voice-bar` & Sticky Mobile Dock):** Prominent `🔊 आज का भाव सुनें (Tap to Listen)` gold button right above the ticker cards (plus thumb-accessible bottom dock on `<768px` mobile) plays twice-daily **`hi-IN-SwaraNeural` Studio MP3** (`public/audio/daily_briefing.mp3`) or slows-down (`rate: 0.88`) OS Hindi speech reading exact live `24K`, `22K`, `18K`, and `Silver` prices + 15-day benchmark + disclaimer, alongside an expandable **large-font Devanagari script** box.
+2. **Installable Chrome PWA & Offline Rate Vault (`app/manifest.ts` + `public/sw.js`):** Click **`📲 Install App Shortcut`** in Chrome (Android/Desktop) or *Share → Add to Home Screen* on iOS Safari to launch Aurum AI directly from your home screen. Every online sync saves the latest snapshot to `localStorage` and Service Worker cache so opening offline displays an honest amber **Offline Mode Active** banner with your last synced prices and resumes live syncing automatically upon reconnect.
+3. **👵 सरल व्यू (Elder Simple Mode) & 4 Live Tickers:** 1-tap toggle switches to enlarged price typography and hides dense ML/econometric panels for non-technical family users while preserving **24K**, **22K (916)**, **18K (750)** Gold and **999 Silver** landed quotes ($1.18\times$ duty/GST), MA7/15/30 badges, and 5-minute auto-polling.
 
 ---
 
@@ -1507,7 +1504,15 @@ Previously, Telegram users could view current prices or set a flat price target�
 
 ---
 
-### Engineering Evolution & Release Progression (v1.0 → v3.4)
+### Phase 19: Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion (Release v3.5)
+
+1. **Native Chrome & iOS Installable PWA ([`app/manifest.ts`](./app/manifest.ts), [`public/sw.js`](./public/sw.js), [`next.config.mjs`](./next.config.mjs)):** Zero-dependency Service Worker with `Service-Worker-Allowed: /` headers and metadata-scrubbed `Au` medallion icons (`192×192`, `512×512`, `maskable`, `apple-touch-icon`). Strictly excludes `POST`, `/api/alerts/*`, `/api/telegram/*`, `/api/cron/*`, and `/api/health` from Service Worker caching per `RULE-027`.
+2. **Dual-Layer Offline Rate Vault (`sw.js` + `localStorage`) & Honest UX:** Persists every live and 2026 historical API response locally (`aurum_offline_live_v1`), hydrates instantly before network responses, displays exact offline sync timestamps (`#offline-status-banner`), and auto-syncs upon reconnect.
+3. **Studio `SwaraNeural` Offline Audio + Live `hi-IN` Voice Companion ([`ml_pipeline/tts_convert.py`](./ml_pipeline/tts_convert.py), [`page.tsx`](./app/page.tsx)):** `daily_autonomous_refresh.yml` rebuilds and commits `public/audio/daily_briefing.mp3` twice daily; the hero & mobile sticky dock play studio audio cleanly offline (or speak live intraday ticks at elder cadence `0.88` via `speechSynthesis` with a readable Devanagari card).
+
+---
+
+### Engineering Evolution & Release Progression (v1.0 → v3.5)
 
 | Release | Core Milestone | Engineering Problem Solved ("Why") | Implementation Mechanism ("How") | Quantified Result / Proof |
 |---|---|---|---|---|
@@ -1518,6 +1523,7 @@ Previously, Telegram users could view current prices or set a flat price target�
 | **v3.2** | **Autonomous Daily Refresh & Bidirectional Shock Radar** (Phase 16) | Dashboards & alerts stalled without manual pushes and missed sudden price spikes or target-less users. | `daily_autonomous_refresh.yml` auto-commit cron, `live_market_sync.ts` stale self-healing, `trend_anomaly` bidirectional sudden rise/drop alerts, 5m client auto-poll + Radar UI. | **54/54 tests green** (`22 Py + 32 TS`), `244` sessions synced to Dec 9, `0px` overflow. |
 | **v3.3** | **Voice STT, Telegram Extremes & Custom Shocks** (Phase 17) | Voice-first family users need spoken query understanding & personal shock muting/sensitivity controls; daily cron script path needed repair. | Fixed `daily_autonomous_refresh.yml`, added `transcribeTelegramVoiceAudio`, `/rates`/`/shocks`/`/2026`/`/alerts`, custom thresholds (`20261210_alert_preferences.sql`), web Alert/Sandbox shock UI, and `Aurum_AI_Specification` / `architecture` v3.3 sync. | **63/63 tests green** (`23 Py + 40 TS`), `245` sessions through Dec 10 (`-1.50%` live drop verified). |
 | **v3.4** | **Inline Keyboards, Jewelry Estimator, `/web_link` OTP & Health API** (Phase 18) | Elders need single-tap buttons & real jeweler making-charge transparency, while web alert users need safe personal linking without relaxing IDOR protection. | Added inline Telegram keyboards & callbacks, `0–35%` making-charge calculator (`RULE-001`), HMAC-SHA256 `/web_link` OTP persistence, and `/api/health` diagnostics. | **68/68 tests green** (`23 Py + 45 TS`); live autonomous cron synced through **Dec 12 (`247` sessions)**. |
+| **v3.5** | **Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion** (Phase 19) | Family elders want a 1-tap homescreen app icon, instant spoken Hindi prices (`24K/22K/18K/Silver`), and offline rate access without network errors. | Added `app/manifest.ts`, `public/sw.js`, `localStorage` rate vault, Hero + Mobile sticky voice dock, twice-daily `SwaraNeural` studio MP3, & *सरल व्यू* Elder Mode. | **74/74 tests green** (`24 Py + 50 TS`); Playwright verified offline reload & `0px` overflow. |
 
 ---
 
@@ -1558,7 +1564,7 @@ Previously, Telegram users could view current prices or set a flat price target�
 
 ---
 
-## 7. Local Development, Testing & Verification Guide (68/68 Tests Passing)
+## 7. Local Development, Testing & Verification Guide (74/74 Tests Passing)
 
 ### 1. Prerequisites
 - **Node.js:** v20.x or v22.x
@@ -1586,19 +1592,19 @@ Fill in the configuration parameters:
 - `GEMINI_API_KEY`: From Google AI Studio
 - `CRON_SECRET`: Shared secret for internal cron triggers
 
-### 4. Running Verification Test Suites (68/68 Passing - 100%)
+### 4. Running Verification Test Suites (74/74 Passing - 100%)
 
 ```bash
-# 1. Run all Python unit and integration tests (23 tests)
+# 1. Run all Python unit and integration tests (24 tests)
 python -m pytest tests/ -v
 
-# 2. Run all TypeScript integration, threat model, route, OTP & inline UX tests (45 tests)
+# 2. Run all TypeScript integration, threat model, route, OTP & PWA tests (50 tests)
 npx tsx tests/test_daily_digest.mjs
 npx tsx tests/test_red_team_audit.mjs
 npx tsx tests/test_phase7_threat_model.mjs
 npx tsx tests/test_phase2_webhook.mjs
 npx tsx tests/test_phase3_tools.mjs
-npx tsx --test tests/test_v33_routes_and_voice.mjs tests/test_v34_features.mjs
+npx tsx --test tests/test_v33_routes_and_voice.mjs tests/test_v34_features.mjs tests/test_v35_pwa_offline_elder.mjs
 
 # 3. Test a manual market ingestion run
 python ml_pipeline/fetch.py
@@ -1623,18 +1629,19 @@ Telegram Webhook & Secret Auth           tests/test_phase2_webhook.mjs          
 Tool Calling & Shock/Hinglish Checks     tests/test_phase3_tools.mjs            9 / 9  PASSED
 Cron Shocks, Alerts API & Voice STT      tests/test_v33_routes_and_voice.mjs    7 / 7  PASSED
 Inline UX, Jewelry Math, OTP & Health    tests/test_v34_features.mjs            5 / 5  PASSED
+PWA Manifest, Offline SW & Elder Assets  tests/test_v35_pwa_offline_elder.mjs   5 / 5  PASSED
 --------------------------------------------------------------------------------
-SUBTOTAL TYPESCRIPT (NODE/TSX):                                                45 / 45 PASSED
+SUBTOTAL TYPESCRIPT (NODE/TSX):                                                50 / 50 PASSED
 
 Data Engineering & 2026 Shocks           tests/test_data_engineering_and_ml.py  5 / 5  PASSED
 Price Ingestion & Landed Tax Formulas    tests/test_phase1_ingestion.py         7 / 7  PASSED
-Edge-TTS & Opus Audio Synthesis          tests/test_phase4_voice.py             2 / 2  PASSED
+Edge-TTS & Opus Audio Synthesis          tests/test_phase4_voice.py             3 / 3  PASSED
 Alert State Machine & Custom Shocks      tests/test_phase5_alerts.py            6 / 6  PASSED
 Walk-Forward Gating Verification         tests/test_phase6_gating.py            3 / 3  PASSED
 --------------------------------------------------------------------------------
-SUBTOTAL PYTHON (PYTEST):                                                      23 / 23 PASSED
+SUBTOTAL PYTHON (PYTEST):                                                      24 / 24 PASSED
 ================================================================================
-TOTAL VERIFIED AUTOMATED TEST SUITE:                                           68 / 68 PASSED (100%)
+TOTAL VERIFIED AUTOMATED TEST SUITE:                                           74 / 74 PASSED (100%)
 ================================================================================
 ```
 
@@ -1692,9 +1699,16 @@ aurum-ai/
 │   │   └── Market2026Observatory.tsx      # 2026 bullion supercycle, peaks/troughs & recent moves observatory
 │   ├── journal/
 │   │   └── page.tsx                       # Dedicated standalone journal monograph page (/journal)
-│   ├── globals.css                        # Obsidian-Gold design system, shimmering animations & vintage parchment styles
-│   ├── layout.tsx                         # Root layout with SEO and OpenGraph metadata
-│   └── page.tsx                           # Command center dashboard with 2026 observatory, vintage pop-up & footer
+│   ├── globals.css                        # Obsidian-Gold design system, elder mode & responsive PWA docks
+│   ├── layout.tsx                         # Root layout with PWA, Apple Web App, SEO and OpenGraph metadata
+│   ├── manifest.ts                        # Native Next.js 15 installable Chrome PWA manifest
+│   └── page.tsx                           # Command center dashboard with offline rate vault & elder voice dock
+├── public/
+│   ├── audio/
+│   │   ├── briefing_meta.json             # Twice-daily Devanagari script & landed rate stamp
+│   │   └── daily_briefing.mp3             # Studio hi-IN-SwaraNeural offline Hindi voice briefing
+│   ├── icons/                             # Metadata-scrubbed PWA launcher & maskable icons (180/192/512)
+│   └── sw.js                              # Offline app shell & network-first market rate Service Worker
 ├── database/
 │   ├── migrations/
 │   │   ├── 20261204_add_gold_18k.sql      # Idempotent CHECK constraint migration adding gold_18k
@@ -1705,15 +1719,16 @@ aurum-ai/
 │       ├── telegram_voice_start.jpg       # Telegram /start and native voice waveform (Exif scrubbed)
 │       ├── telegram_affordability_query.jpg # Telegram affordability calculation (Exif scrubbed)
 │       ├── telegram_silver_query.jpg      # Telegram silver price & MA comparison (Exif scrubbed)
-│       ├── web_command_center_hero.png    # 4-card desktop hero with Telemetry Sync & 1D Shock badges (v3.3 scrubbed)
+│       ├── web_command_center_hero.png    # 4-card desktop hero with Elder Voice Bar & Install Pill (v3.5 scrubbed)
+│       ├── web_elder_simple_offline.png   # Elder Simple Mode, Offline Vault Banner & Hindi Transcript (scrubbed)
 │       ├── web_chart_calculator.png       # 30-Day SVG chart & 4-metal 18K affordability math (scrubbed)
 │       ├── web_2026_supercycle_recent.png # 2026 Supercycle Radar, Sudden Shocks toggle & Dec 10 moves (scrubbed)
 │       ├── web_2026_supercycle_18k_ledger.png # 18K 2026 trajectory & Full 12-Month Ledger (scrubbed)
 │       ├── web_ml_gating_lab.png          # Walk-forward Random Forest (47.96%) & ADF table (scrubbed)
-│       ├── web_alerts_console.png         # 18K Alert Console & COMEX-to-24K/22K/18K arbitrage (scrubbed)
-│       ├── web_alerts_sandbox.png         # Web conversation sandbox & Release v3.3 footer (scrubbed)
+│       ├── web_alerts_console.png         # 18K Alert Console, OTP field & COMEX Arbitrage (scrubbed)
+│       ├── web_alerts_sandbox.png         # Web conversation sandbox & Release v3.5 footer (scrubbed)
 │       ├── web_journal_v31_modal.png      # Vintage Manuscript Chapter IX modal with blur backdrop (scrubbed)
-│       └── web_mobile_responsive.png      # Mobile iPhone (390x844) responsive stack view (scrubbed)
+│       └── web_mobile_responsive.png      # Mobile iPhone (390x844) with sticky voice dock (0px overflow)
 ├── ml_pipeline/
 │   ├── data/
 │   │   └── EDA_REPORT.md                  # Econometric profiling & stationarity report (580 aligned rows)
@@ -1747,7 +1762,8 @@ aurum-ai/
 │   ├── test_phase7_threat_model.mjs       # Phase 7: Threat model verification test suite
 │   ├── test_red_team_audit.mjs            # Red Team timing, DoS, and IDOR test suite
 │   ├── test_v33_routes_and_voice.mjs      # Cron shock API, live API, extremes tools & voice STT suite
-│   └── test_v34_features.mjs              # Inline keyboards, jewelry estimator, OTP link & health API suite
+│   ├── test_v34_features.mjs              # Inline keyboards, jewelry estimator, OTP link & health API suite
+│   ├── test_v35_pwa_offline_elder.mjs     # PWA manifest, Service Worker, icons & offline audio briefing suite
 ├── .env.example                           # Configuration blueprint
 ├── .gitignore                             # Git ignore rules (protecting .env and local caches)
 ├── next.config.mjs                        # Next.js security headers & server configuration
@@ -1756,14 +1772,14 @@ aurum-ai/
 ├── vercel.json                            # Vercel Cron configuration (09:00 AM IST daily)
 ├── README.md                              # Comprehensive project documentation & operations manual
 ├── JOURNAL_ARTICLE.md                     # First-person monograph & technical whitepaper (Harsh Kumar Gupta)
-├── Aurum_AI_Specification.md              # Mathematical pricing, physical bullion & landed duty specification (v3.4)
-├── Aurum_AI_Build_Rules_and_Prompt.md     # 30 Engineering Rules & Phases 1–18 Masterfile (v3.4)
+├── Aurum_AI_Specification.md              # Mathematical pricing, physical bullion & PWA specification (v3.5)
+├── Aurum_AI_Build_Rules_and_Prompt.md     # 30 Engineering Rules & Phases 1–19 Masterfile (v3.5)
 ├── RED_TEAM_AUDIT_REPORT.md               # Red Team security, privacy & OPSEC audit report
-├── architecture.md                        # Decoupled lifecycles & async cloud blueprint
+├── architecture.md                        # Decoupled lifecycles & async cloud blueprint (v3.5)
 ├── rules.md                               # System invariants & operating guidelines
 ├── PRD.md                                 # Product requirements document & cultural Hindi persona
 ├── design.md                              # Obsidian-Gold design system & responsive tokens
-├── task.md                                # Master 17-phase backlog & 63/63 test verification checklist
+├── task.md                                # Master 19-phase backlog & 74/74 test verification checklist
 └── memory.md                              # Institutional engineering memory & free-tier quota ledger
 ```
 

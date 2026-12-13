@@ -21,6 +21,7 @@ __pycache__/
 # Audio & Temporary Media
 *.ogg
 *.mp3
+!public/audio/daily_briefing.mp3
 *.wav
 ml_pipeline/cache.json
 *.tmp

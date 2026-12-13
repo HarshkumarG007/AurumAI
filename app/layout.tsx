@@ -4,7 +4,20 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Aurum AI (औरम एआई) — Indian Bullion Intelligence & Voice Companion",
   description:
-    "Institutional-grade gold and silver intelligence for India. Live landed retail prices (24K, 22K, Silver), moving average benchmarks (MA7/15/30), deterministic unit affordability calculator, and native conversational Hindi voice updates.",
+    "Installable Indian gold and silver companion. Live & offline landed retail prices (24K, 22K, 18K, Silver), moving average benchmarks (MA7/15/30), jewelry making calculator, and spoken Hindi voice briefings.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Aurum AI",
+  },
   keywords: [
     "Aurum AI",
     "Gold Price India",
@@ -35,9 +48,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080A0F",
+  themeColor: "#D4AF37",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
