@@ -1,6 +1,6 @@
 # Aurum AI — Exploratory Data Analysis (EDA) Report
 
-**Generated:** 2026-12-13 05:21:35  
+**Generated:** 2026-12-13 14:35:26  
 **Sample Period:** 2024-09-16 to 2026-12-13 (582 trading days)
 
 ---
