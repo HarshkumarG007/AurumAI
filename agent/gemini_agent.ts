@@ -43,7 +43,7 @@ const TOOL_DEFINITIONS = [
       {
         name: "calculate_affordability",
         description:
-          "Calculates exact quantity in grams of precious metal that can be purchased for a given INR budget. Pure financial arithmetic.",
+          "Calculates exact quantity in grams of precious metal that can be purchased for a given INR budget, optionally factoring jeweler making charges (%) and composite 3% GST. Pure financial arithmetic.",
         parameters: {
           type: "OBJECT",
           properties: {
@@ -55,6 +55,10 @@ const TOOL_DEFINITIONS = [
               type: "STRING",
               enum: ["gold_24k", "gold_22k", "gold_18k", "silver"],
               description: "The metal to calculate for",
+            },
+            making_charge_pct: {
+              type: "NUMBER",
+              description: "Optional retail jewelry making charge percentage between 0 and 35 (default 0)",
             },
           },
           required: ["budget_inr", "metal"],
@@ -196,6 +200,32 @@ export async function generateCannedFallback(
       usedFallback: true,
       modelUsed: "canned_fallback",
     };
+  }
+
+  // Deterministic affordability query in canned fallback (RULE-001)
+  const asksAffordability =
+    lower.includes("kitna") || lower.includes("budget") || lower.includes("making") || lower.includes("milega");
+  const strippedForBudget = userText.replace(/\b\d+(?:\.\d+)?\s*%/g, " ").replace(/18k|22k|24k|916|750|999/gi, " ");
+  const budgetMatch = strippedForBudget.replace(/,/g, "").match(/\b(\d{3,8})(?:\.\d+)?\b/);
+  if (asksAffordability && budgetMatch) {
+    const budgetInr = Number(budgetMatch[1]);
+    const makingMatch = userText.match(/(\d+(?:\.\d+)?)\s*%/);
+    const makingPct = makingMatch ? Number(makingMatch[1]) : 0;
+    if (Number.isFinite(budgetInr) && budgetInr >= 500) {
+      const afford = await calculateAffordability(budgetInr, metal, makingPct);
+      const makingNote =
+        afford.making_charge_pct > 0
+          ? ` (${afford.making_charge_pct}% making charge va GST samet effective rate ${formatIndianCurrency(afford.effective_price_per_gram_inr)}/g; metal outlay ${formatIndianCurrency(afford.metal_outlay_inr)} + making ${formatIndianCurrency(afford.making_charges_inr)})`
+          : "";
+      const rawText = `Namaste! ${formatIndianCurrency(budgetInr)} mein aapko lagbhag ${afford.quantity_grams} gram ${metalName} mil sakta hai${makingNote}.`;
+      return {
+        text: ensureDisclaimer(rawText, true),
+        toolsCalled: ["calculate_affordability"],
+        toolOutputs: { calculate_affordability: afford },
+        usedFallback: true,
+        modelUsed: "canned_fallback",
+      };
+    }
   }
 
   const snapshot = await getMarketSnapshot(metal);
@@ -344,7 +374,8 @@ export async function runAurumAgent(
         } else if (name === "calculate_affordability") {
           const budget = Number(args.budget_inr) || 0;
           const metal = (args.metal as MetalType) || "gold_24k";
-          result = await calculateAffordability(budget, metal);
+          const makingPct = args.making_charge_pct !== undefined ? Number(args.making_charge_pct) : 0;
+          result = await calculateAffordability(budget, metal, makingPct);
         } else if (name === "get_market_volatility_and_extremes") {
           const metal = (args.metal as MetalType) || "gold_24k";
           result = await getMarketVolatilityAndExtremes(metal);

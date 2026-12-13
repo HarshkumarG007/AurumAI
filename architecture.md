@@ -1,6 +1,6 @@
 # architecture.md — System Architecture
 
-**Version:** 3.3 — 2026-12-10 (Autonomous Self-Sustaining Sync, Bidirectional Shock Radar & Voice STT; baseline v1.0 2026-09-27)
+**Version:** 3.4 — 2026-12-13 (Inline Keyboards, Jewelry Making Estimator, Telegram OTP Linking & System Health; v3.3 2026-12-10; v1.0 2026-09-27)
 **Companion:** `PRD.md`, `rules.md`
 
 ---
@@ -97,15 +97,15 @@ flowchart TD
     subgraph DataMining [1. Multi-Asset Data Mining & Ingestion]
         YF[Yahoo Finance / Comex API] --> RAW[Raw Assets: GC=F, SI=F, INR=X, CL=F, ^TNX]
         RAW --> MINER[multi_asset_miner.py]
-        MINER --> CLEAN[multi_asset_cleaned.csv: 780 Trading Days through Dec 10, 2026]
+        MINER --> CLEAN[multi_asset_cleaned.csv: 782+ Trading Days through Dec 2026]
     end
 
     subgraph FeatureEng [2. Feature Engineering & Econometrics]
         CLEAN --> FE[feature_engineer.py]
         FE --> MATRIX[features_matrix.csv: 38 Landed, Technical & Macro Features]
-        MATRIX --> EDA[eda_profiler.py: Stationarity ADF Tests, Kurtosis 5.11, Correlations]
+        MATRIX --> EDA[eda_profiler.py: Stationarity ADF Tests, Kurtosis, Correlations]
         EDA --> EDARPT[eda_report.json & EDA_REPORT.md]
-        CLEAN --> CYCLES[yearly_2026_cycles.py -> yearly_2026_cycles.json 245 Sessions]
+        CLEAN --> CYCLES[yearly_2026_cycles.py -> yearly_2026_cycles.json 247 Sessions]
     end
 
     subgraph MLBenchmark [3. Walk-Forward Benchmark & Invariant Gating]
@@ -126,16 +126,17 @@ flowchart TD
         LIVE_API & HIST_API --> DASHBOARD[Vercel: https://aurumai-opal.vercel.app - 5m Auto Poll]
         DASHBOARD --> TICKERS[24K / 22K / 18K / Silver Tickers & 1D Shock Badges]
         DASHBOARD --> SVGCHART[Interactive SVG Chart & 2026 Supercycle Radar]
-        DASHBOARD --> CALC[Deterministic Affordability Calculator - RULE-001]
+        DASHBOARD --> CALC[Deterministic Affordability & Jewelry Making Calculator - RULE-001]
         DASHBOARD --> MLLAB[Multi-Model ML Benchmark Selector & ADF Table]
         DASHBOARD --> ARBITRAGE[International Spot vs Domestic Landed Duty Explorer]
-        DASHBOARD --> ALERT_GEN[Price & Custom Shock % Console -> /api/alerts/create]
+        DASHBOARD --> ALERT_GEN[Price, Shock % & /web_link OTP Console -> /api/alerts/create]
+        DASHBOARD --> HEALTH[/api/health -> Supabase, Migrations & Dataset Telemetry]
         DASHBOARD --> CHAT[Conversational Hindi Sandbox & Vintage Journal Modal]
     end
 
     subgraph CICD [5. Autonomous Refresh, Alerts & CI/CD Gating]
         DAILY[daily_autonomous_refresh.yml: 01:30 & 13:30 UTC] -->|Rebuild & Auto-Commit skip ci| REPO[main Branch]
-        GH[ml_pipeline_eval.yml & hourly_fetch.yml] --> TEST_SUITE[pytest 23/23 PASS + tsx 40/40 PASS (63/63 Total)]
+        GH[ml_pipeline_eval.yml & hourly_fetch.yml] --> TEST_SUITE[pytest 23/23 PASS + tsx 45/45 PASS (68/68 Total)]
         TEST_SUITE --> GATING_ASSERT[Assert Edge < 3.0% & Gated Status]
     end
 ```

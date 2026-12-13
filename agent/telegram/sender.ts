@@ -12,14 +12,48 @@ function getBotToken(): string {
   return process.env.TELEGRAM_BOT_TOKEN || "";
 }
 
+export const AURUM_MAIN_INLINE_KEYBOARD = {
+  inline_keyboard: [
+    [
+      { text: "📊 Aaj ke Bhav", callback_data: "cmd:rates" },
+      { text: "⚡ 2026 Shocks", callback_data: "cmd:shocks" },
+    ],
+    [
+      { text: "🎙️ Hindi Briefing", callback_data: "cmd:voice" },
+      { text: "🔔 Shock Alerts", callback_data: "cmd:alerts" },
+    ],
+    [{ text: "🔗 Connect Web Alert", callback_data: "cmd:weblink" }],
+  ],
+};
+
+export function buildAlertControlsKeyboard(shockAlertsEnabled: boolean) {
+  return {
+    inline_keyboard: [
+      [
+        shockAlertsEnabled
+          ? { text: "🔕 Pause Shocks", callback_data: "cmd:alerts_pause" }
+          : { text: "🔔 Resume Shocks", callback_data: "cmd:alerts_resume" },
+        { text: "🔗 Web OTP Code", callback_data: "cmd:weblink" },
+      ],
+      [
+        { text: "±1.0% Sensitive", callback_data: "cmd:thresh_1.0" },
+        { text: "±1.5% Default", callback_data: "cmd:thresh_1.5" },
+        { text: "±2.5% Relaxed", callback_data: "cmd:thresh_2.5" },
+      ],
+      [{ text: "📊 Aaj ke Bhav", callback_data: "cmd:rates" }],
+    ],
+  };
+}
+
 /**
- * Sends a text message to a Telegram chat.
+ * Sends a text message to a Telegram chat with optional inline keyboard markup.
  * Tries MarkdownV2 first; falls back to plain text if parsing fails.
  */
 export async function sendTelegramTextMessage(
   chatId: number | string,
   text: string,
-  forceDisclaimer: boolean = false
+  forceDisclaimer: boolean = false,
+  replyMarkup?: Record<string, any>
 ): Promise<boolean> {
   const token = getBotToken();
   if (!token || token.includes("123456789:")) {
@@ -33,26 +67,32 @@ export async function sendTelegramTextMessage(
   const url = `https://api.telegram.org/bot${token}/sendMessage`;
 
   try {
+    const payload: Record<string, any> = {
+      chat_id: chatId,
+      text: escapedText,
+      parse_mode: "MarkdownV2",
+    };
+    if (replyMarkup) payload.reply_markup = replyMarkup;
+
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: escapedText,
-        parse_mode: "MarkdownV2",
-      }),
+      body: JSON.stringify(payload),
     });
 
     if (!res.ok) {
       // If MarkdownV2 failed, fallback to plain text unformatted
       console.warn("MarkdownV2 send failed, falling back to plain text...");
+      const plainPayload: Record<string, any> = {
+        chat_id: chatId,
+        text: processedText,
+      };
+      if (replyMarkup) plainPayload.reply_markup = replyMarkup;
+
       const plainRes = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: processedText,
-        }),
+        body: JSON.stringify(plainPayload),
       });
       return plainRes.ok;
     }
@@ -60,6 +100,32 @@ export async function sendTelegramTextMessage(
     return true;
   } catch (err) {
     console.error("Failed to send Telegram text message:", err);
+    return false;
+  }
+}
+
+/**
+ * Acknowledges an inline keyboard button press so Telegram stops the loading indicator.
+ */
+export async function answerTelegramCallbackQuery(
+  callbackQueryId: string,
+  text?: string
+): Promise<boolean> {
+  const token = getBotToken();
+  if (!token || token.includes("123456789:")) {
+    return true;
+  }
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        callback_query_id: callbackQueryId,
+        ...(text ? { text: text.slice(0, 180) } : {}),
+      }),
+    });
+    return res.ok;
+  } catch {
     return false;
   }
 }

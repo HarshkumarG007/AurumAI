@@ -236,6 +236,16 @@
 - **Verified**:
   - **63/63 tests passing** (`23/23` Python pytest + `40/40` TypeScript `tsx`), clean `aurum-ai@3.3.0` Next.js production build (`0` errors), live Vercel (`/api/market/live` & `/api/market/history`) and GitHub CI verified green, and OPSEC secret/metadata checks passing.
 
+### Phase 18: Inline Bot UX, Jewelry Making Estimator, Telegram OTP Linking & System Health (Release v3.4, Dec 13, 2026) — VERIFIED COMPLETE
+- **Built & Verified**:
+  - Autonomous daily bot refreshes (`daily_autonomous_refresh.yml`) verified live across Dec 11–12 (`923984d`, `2715e3f`, `36d0b71`, `5cfd282`), bringing `ml_pipeline/data/yearly_2026_cycles.json` through `2026-12-12` (`247` 2026 trading sessions, `582` aligned rows).
+  - Upgraded `agent/telegram/sender.ts` & `app/api/telegram/webhook/handler.ts` with persistent inline tap keyboards (`AURUM_MAIN_INLINE_KEYBOARD`, `buildAlertControlsKeyboard`), `answerCallbackQuery`, and `callback_query` dispatch (`cmd:rates`, `cmd:shocks`, `cmd:voice`, `cmd:alerts`, `cmd:alerts_pause|resume`, `cmd:thresh_*`, `cmd:weblink`).
+  - Extended `calculateAffordability` (`agent/tools/market_tools.ts`), Gemini schema & fallback (`agent/gemini_agent.ts`), and `#calculator` (`app/page.tsx`) with optional `0–35%` retail jeweler making charges + composite 3% GST invoice breakdown (`RULE-001`).
+  - Created HMAC-SHA256 stateless + replay-guarded `/web_link` OTP utility (`agent/utils/web_link_otp.ts`), wired into `/api/alerts/create` and Web Alert Console (`#alert-otp-input`) with timing-safe verification, brute-force lockouts (`429`), and single-use consumption.
+  - Created `GET /api/health` (`app/api/health/route.ts`) reporting Supabase reachability, schema migration status (`gold_18k_rows_detected`, `alert_preferences_ready`), active market feed age, and locked `trend_signal_validated: false`.
+- **Verified**:
+  - **68/68 tests passing** (`23/23` Python pytest + `45/45` TypeScript `tsx`), clean `aurum-ai@3.4.0` Next.js production build (`0` errors across 9 routes including `/api/health`), Playwright screenshots refreshed (`0px` overflow) and Pillow-scrubbed.
+
 
 
 

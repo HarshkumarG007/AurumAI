@@ -1,6 +1,6 @@
 # Aurum AI — Voice-Native Gold & Silver Market Agent: Specification
 
-**Version:** 3.3 — 2026-12-10 (Autonomous Self-Sustaining Sync, Bidirectional Shock Radar & Ephemeral Voice STT; v3.1 2026-12-04; v2.0 2026-09-27)
+**Version:** 3.4 — 2026-12-13 (Inline Keyboards, Jewelry Making Estimator, Telegram OTP Linking & System Health; v3.3 2026-12-10; v3.1 2026-12-04)
 **Supersedes:** `PRD.md`, `architecture.md`, `design.md` from the prior round — where they conflict, this document is authoritative. `rules.md`/`task.md` are superseded by the companion `Aurum_AI_Build_Rules_and_Prompt.md`.
 **Maps to the requested 17-section format:** §1–13 and §16–17 below; engineering rules and the build prompt live in the companion document (their requested §14–15).
 
@@ -92,8 +92,8 @@ An XGBoost/Prophet directional forecast may be added later, but only after a wal
 get_market_snapshot(metal: "gold_24k" | "gold_22k" | "gold_18k" | "silver") -> 
     { price_inr, prev_close_inr, change_1d_pct, ma7, ma15, ma30, trend_signal_validated, trend_signal_value? }
 
-calculate_affordability(budget_inr: number, metal: "gold_24k"|"gold_22k"|"gold_18k"|"silver") ->
-    { quantity_grams }   // pure arithmetic, no LLM involvement
+calculate_affordability(budget_inr: number, metal: "gold_24k"|"gold_22k"|"gold_18k"|"silver", making_charge_pct?: number) ->
+    { quantity_grams, effective_price_per_gram_inr, metal_outlay_inr, making_charges_inr, gst_total_inr }   // pure arithmetic, no LLM involvement (0-35% making + 3% composite GST)
 
 get_market_volatility_and_extremes(metal?: "gold_24k"|"gold_22k"|"gold_18k"|"silver") ->
     { current_price_inr, change_1d_pct, shock_status, peak_close_inr, trough_close_inr, recent_shocks, trend_signal_validated: false }
@@ -109,7 +109,7 @@ update_shock_preferences(chat_id: string, shock_alerts_enabled: bool, custom_sho
     // custom_shock_pct bounded cleanly [0.5, 15.0], server-side chat_id isolation
 ```
 
-**Text vs. voice decision:** quick lookups (single price check or slash commands `/rates`, `/alerts`) → text; historical context, 2026 extremes (`/shocks`, `/2026`), or responses to incoming voice notes (`message.voice`) → voice note.
+**Text vs. voice & inline tap UX:** quick lookups (single price check or slash commands `/rates`, `/alerts`, `/web_link` via text or inline keyboard callbacks `cmd:*`) → text; historical context, 2026 extremes (`/shocks`, `/2026`), `cmd:voice` quick briefing button, or responses to incoming voice notes (`message.voice`) → voice note.
 
 ---
 
@@ -227,7 +227,9 @@ Same table as the prior round's `architecture.md`, extended:
 
 | Method | Path | Auth |
 |---|---|---|
-| `POST` | `/api/telegram/webhook` | Telegram secret token header |
+| `POST` | `/api/telegram/webhook` | Telegram secret token header (`X-Telegram-Bot-Api-Secret-Token`) |
+| `POST` | `/api/alerts/create` | IP rate-limited; demo IDs / admin secret / one-time Telegram `/web_link` OTP |
+| `GET` | `/api/health` | Public non-secret health & migration readiness probe |
 | `POST` | `/api/cron/update-prices` | Shared secret, invoked only by the GitHub Actions workflow, never public |
 | `POST` | `/api/cron/process-alerts` | Same |
 

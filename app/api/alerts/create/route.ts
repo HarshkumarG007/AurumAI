@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { checkEndpointRateLimit } from "@/agent/utils/rate_limit";
+import { verifyAndConsumeWebLinkOtp } from "@/agent/utils/web_link_otp";
 import { getMarketSnapshot } from "@/agent/tools/market_tools";
 import crypto from "crypto";
 
@@ -12,6 +13,7 @@ interface AlertRequestBody {
   target_price_inr: number;
   shock_alerts_enabled?: boolean;
   custom_shock_pct?: number | null;
+  otp_code?: string;
 }
 
 // Sandbox IDs allowed for public interactive web demonstration
@@ -43,6 +45,7 @@ export async function POST(req: NextRequest) {
       target_price_inr,
       shock_alerts_enabled = true,
       custom_shock_pct = null,
+      otp_code,
     } = body;
 
     // 2. Strict input validation (Threat Model Mitigation 4)
@@ -81,9 +84,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. IDOR Defense (Spec §9 Mitigation 2):
-    // Public web clients may only persist known sandbox/demo IDs to avoid hijacking real family member alerts.
-    // If an arbitrary unknown chat_id is passed from the web without an admin secret, execute in simulation mode.
+    // 3. IDOR Defense (Spec §9 Mitigation 2 + One-Time Telegram OTP Linking):
+    // Public web clients may persist only known sandbox/demo IDs unless verified via admin Bearer secret
+    // or a short-lived HMAC OTP issued inside Telegram via /web_link.
     const authHeader = req.headers.get("authorization")?.replace("Bearer ", "");
     const cronSecret = process.env.CRON_SECRET;
     const isAuthorizedAdmin =
@@ -92,8 +95,34 @@ export async function POST(req: NextRequest) {
       authHeader.length === cronSecret.length &&
       crypto.timingSafeEqual(Buffer.from(authHeader), Buffer.from(cronSecret));
 
+    let isOtpVerified = false;
+    const trimmedOtp = typeof otp_code === "string" ? otp_code.trim() : "";
+    if (trimmedOtp) {
+      const otpCheck = verifyAndConsumeWebLinkOtp(userChatId, trimmedOtp);
+      if (!otpCheck.valid) {
+        if (otpCheck.reason === "locked_too_many_attempts") {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: `Too many invalid OTP attempts for this chat ID. Retry in ${otpCheck.retryAfterSeconds ?? 900}s.`,
+            },
+            { status: 429 }
+          );
+        }
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Invalid, expired, or already-used Telegram OTP code. Send /web_link in Telegram for a fresh 6-digit code.",
+          },
+          { status: 401 }
+        );
+      }
+      isOtpVerified = true;
+    }
+
     const isDemoId = PERMITTED_DEMO_CHAT_IDS.has(userChatId);
-    const allowDatabasePersist = isAuthorizedAdmin || isDemoId;
+    const allowDatabasePersist = Boolean(isAuthorizedAdmin || isDemoId || isOtpVerified);
 
     const url = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
@@ -164,7 +193,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       message: allowDatabasePersist
-        ? `Alert trigger & shock profile configured for ₹${targetVal.toLocaleString("en-IN")}.`
+        ? `Alert trigger & shock profile saved${isOtpVerified ? " via Telegram OTP link" : ""} for ₹${targetVal.toLocaleString("en-IN")}.`
         : `Simulation complete: Alert threshold set to ₹${targetVal.toLocaleString("en-IN")} (Sandbox Isolated Mode).`,
       alert_config: {
         chat_id: userChatId,
@@ -176,6 +205,7 @@ export async function POST(req: NextRequest) {
         is_triggered_now: isTriggered,
         status: isTriggered ? "TARGET_REACHED" : "WATCHING",
         mode: allowDatabasePersist ? "PERSISTED" : "SANDBOX_SIMULATION",
+        linked_via: isAuthorizedAdmin ? "admin_secret" : isOtpVerified ? "telegram_otp" : isDemoId ? "demo_sandbox" : "simulation",
         state_machine: "48h suppression window active on target_hit, ma_deviation & trend_anomaly shocks.",
       },
     });

@@ -29,7 +29,12 @@ export interface AffordabilityResult {
   budget_inr: number;
   metal: MetalType;
   price_per_gram_inr: number;
+  making_charge_pct: number;
+  effective_price_per_gram_inr: number;
   quantity_grams: number;
+  metal_outlay_inr: number;
+  making_charges_inr: number;
+  gst_total_inr: number;
 }
 
 export interface UserTargetResult {
@@ -286,24 +291,43 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
 }
 
 /**
- * Tool 2: calculate_affordability(budget_inr, metal)
+ * Tool 2: calculate_affordability(budget_inr, metal, making_charge_pct?)
  * Pure arithmetic, no LLM involvement (RULE-001).
- * Calculates how many grams of metal can be purchased for the given budget.
+ * Calculates how many grams of metal can be purchased for the given budget,
+ * optionally factoring jewelry making charges (%) + composite 3% GST.
  */
 export async function calculateAffordability(
   budgetInr: number,
-  metal: MetalType
+  metal: MetalType,
+  makingChargePct: number = 0
 ): Promise<AffordabilityResult> {
   const snapshot = await getMarketSnapshot(metal);
-  // price_inr is for 10 grams, so price per gram = price_inr / 10
+  const clampedMakingPct = Number.isFinite(makingChargePct)
+    ? Math.min(35, Math.max(0, Math.round(makingChargePct * 100) / 100))
+    : 0;
+  // price_inr is for 10 grams, so landed bullion price per gram = price_inr / 10
   const pricePerGram = snapshot.price_inr / 10.0;
-  const quantityGrams = Math.round((budgetInr / pricePerGram) * 1000) / 1000;
+  const makingMultiplier = 1 + clampedMakingPct / 100.0;
+  const effectivePerGram = pricePerGram * makingMultiplier;
+  const quantityGrams =
+    budgetInr > 0 && effectivePerGram > 0 ? Math.round((budgetInr / effectivePerGram) * 1000) / 1000 : 0;
+
+  const metalOutlay = Math.round((budgetInr / makingMultiplier) * 100) / 100;
+  const makingGross = Math.round((budgetInr - metalOutlay) * 100) / 100;
+  const makingPreGst = Math.round((makingGross / 1.03) * 100) / 100;
+  const goldPreGst = metalOutlay / 1.18;
+  const gstTotal = Math.round((goldPreGst * 0.03 + (makingGross - makingPreGst)) * 100) / 100;
 
   return {
     budget_inr: budgetInr,
     metal,
     price_per_gram_inr: Math.round(pricePerGram * 100) / 100,
+    making_charge_pct: clampedMakingPct,
+    effective_price_per_gram_inr: Math.round(effectivePerGram * 100) / 100,
     quantity_grams: quantityGrams,
+    metal_outlay_inr: metalOutlay,
+    making_charges_inr: makingPreGst,
+    gst_total_inr: gstTotal,
   };
 }
 

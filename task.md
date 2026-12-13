@@ -1,7 +1,7 @@
 # task.md — Task Breakdown
 
-**Version:** 2.0 — 2026-09-27
-**Status:** All Implementation Phases 1-7 Built & Verified; Production Deployment Awaiting Human Gate
+**Version:** 3.4 — 2026-12-13
+**Status:** Phases 1–18 Built & Verified; Production Self-Sustaining Bot Active Across GitHub Actions & Vercel (Manual Supabase DDL Optional)
 
 ---
 
@@ -156,6 +156,12 @@
 - [x] Extended `agent/gemini_agent.ts` & `agent/tools/market_tools.ts` with deterministic `get_market_volatility_and_extremes` & `update_shock_preferences` tools plus `transcribeTelegramVoiceAudio` (ephemeral in-memory Gemini STT per `RULE-021`, zero disk persistence)
 - [x] Added Telegram slash commands (`/rates`, `/shocks`, `/2026`, `/alerts pause|resume`, `/shock_threshold <pct>`) and spoken voice-note handling in `app/api/telegram/webhook/handler.ts`
 - [x] Extended `/api/alerts/create` and Web Alert Console/Sandbox (`app/page.tsx`) with custom shock sensitivity (`shock_alerts_enabled`, `custom_shock_pct`) + live voice rate speech synthesis; synchronized `Aurum_AI_Specification.md` & `architecture.md` to `v3.3`, added alert-bounds + Hinglish volatility tests (`63/63` tests green: `23` Python + `40` TypeScript)
+
+## Phase 18 — Inline Bot UX, Jewelry Making Estimator, Telegram OTP Linking & System Health (Release v3.4, Dec 13, 2026)
+- [x] Added Telegram inline tap keyboards (`AURUM_MAIN_INLINE_KEYBOARD`, `buildAlertControlsKeyboard`) and `callback_query` dispatch (`cmd:rates`, `cmd:shocks`, `cmd:voice`, `cmd:alerts`, `cmd:alerts_pause`, `cmd:alerts_resume`, `cmd:thresh_*`, `cmd:weblink`) with `answerCallbackQuery` across `agent/telegram/sender.ts` & `app/api/telegram/webhook/handler.ts`
+- [x] Extended deterministic `calculate_affordability` (`agent/tools/market_tools.ts`), Gemini schema/canned fallback (`agent/gemini_agent.ts`), and `#calculator` (`app/page.tsx`) with optional `0–35%` jeweler making charges + composite 3% GST breakdown (`RULE-001`)
+- [x] Implemented stateless + replay-guarded HMAC-SHA256 one-time Telegram `/web_link` OTP utility (`agent/utils/web_link_otp.ts`) wired into `/api/alerts/create` and Web Alert Console (`#alert-otp-input`) with timing-safe equality, brute-force lockouts, and single-use consumption
+- [x] Created `GET /api/health` readiness endpoint (`app/api/health/route.ts`) reporting Supabase reachability, schema migration status (`gold_18k_rows_detected`, `alert_preferences_ready`), market feed age, and locked `trend_signal_validated: false` (`RULE-017`)
 
 
 

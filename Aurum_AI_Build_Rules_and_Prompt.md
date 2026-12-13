@@ -1,6 +1,6 @@
 # Aurum AI — Engineering Rules & AI Agent Build Prompt
 
-**Version:** 3.3 — 2026-12-10 (Autonomous Self-Sustaining Refresh, Voice STT & Customizable Shock Radar; v3.0 2026-12-04; v2.0 baseline 2026-09-27)
+**Version:** 3.4 — 2026-12-13 (Inline Bot UX, Jewelry Making Estimator, Telegram OTP Linking & System Health; v3.3 2026-12-10; v2.0 2026-09-27)
 **Companion to:** `Aurum_AI_Specification.md` — read that first; this document assumes it.
 **Maps to the source master prompt's §24–26** (implementation phases, engineering rules, and the build prompt to hand to an agent).
 
@@ -73,7 +73,7 @@ RULE-030: CI/CD Runner Provisioning: Provision system-level binaries (FFmpeg) wi
 
 ---
 
-## Part 2 — Implementation Roadmap (Phases 1–17 Overview & Acceptance Criteria)
+## Part 2 — Implementation Roadmap (Phases 1–18 Overview & Acceptance Criteria)
 
 | Phase | Objective | Acceptance Criteria |
 |---|---|---|
@@ -86,7 +86,8 @@ RULE-030: CI/CD Runner Provisioning: Provision system-level binaries (FFmpeg) wi
 | **7. Deployment & Hardening** | Full threat model checklist + free-tier quota verification across Vercel/Supabase/GH Actions | Every threat mitigation covered by automated tests (`test_phase7_threat_model.mjs`) |
 | **8–13. Command Center, 3Y EDA & Red Team** | Responsive Next.js Obsidian-Gold UI, multi-asset 38-feature EDA, Red Team CWE-208/400 fixes, CI/CD | Zero errors on `next build`; ADF proofs; 12/12 Red Team security tests green |
 | **14–15. Vintage Journal & 2026 Supercycle** | Burned-edge parchment modal/page (`/journal`), 18K Jewelry Gold, full-year 2026 observatory | Zero horizontal overflow desktop & mobile; 100% metadata-scrubbed Playwright PNGs |
-| **16–17. Autonomous Self-Refresh & Voice STT** | Twice-daily `[skip ci]` workflow, runtime Yahoo self-heal, `/rates`, `/shocks`, `/2026`, `/alerts`, STT | **63/63 tests green** (`23 Py + 40 TS`); self-sustaining pipeline verified cleanly through Dec 10, 2026 |
+| **16–17. Autonomous Self-Refresh & Voice STT** | Twice-daily `[skip ci]` workflow, runtime Yahoo self-heal, `/rates`, `/shocks`, `/2026`, `/alerts`, STT | **63/63 tests green** (`23 Py + 40 TS`); live self-sustaining bot commits active Dec 11–12 |
+| **18. Inline Bot UX, Jewelry Estimator & OTP Sync** | Inline Telegram keyboards, `0–35%` making-charge calculator (`RULE-001`), `/web_link` HMAC OTP, `/api/health` | Tap callbacks, jewelry GST math, single-use OTP persistence & health probe verified via automated tests |
 
 ---
 

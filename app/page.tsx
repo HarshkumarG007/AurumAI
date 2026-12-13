@@ -371,6 +371,7 @@ export default function AurumDashboard() {
   // Calculator State
   const [calcBudget, setCalcBudget] = useState<number>(50000);
   const [calcMetal, setCalcMetal] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver">("gold_24k");
+  const [makingChargePct, setMakingChargePct] = useState<number>(0);
 
   // Chart Controls
   const [showMA7, setShowMA7] = useState(true);
@@ -386,6 +387,7 @@ export default function AurumDashboard() {
   const [alertMetal, setAlertMetal] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver">("gold_24k");
   const [alertTargetPrice, setAlertTargetPrice] = useState<number>(125000);
   const [alertChatId, setAlertChatId] = useState<string>("87654321");
+  const [alertOtpCode, setAlertOtpCode] = useState<string>("");
   const [shockAlertsEnabled, setShockAlertsEnabled] = useState<boolean>(true);
   const [customShockPct, setCustomShockPct] = useState<string>("1.5");
   const [alertLoading, setAlertLoading] = useState(false);
@@ -467,18 +469,25 @@ export default function AurumDashboard() {
 
   // Calculator Computations (Pure Deterministic Math - RULE-001)
   const calcResults = useMemo(() => {
-    if (!liveData) return { grams: 0, tolas: 0, pavans: 0, ounces: 0, base: 0, duty: 0, gst: 0 };
+    if (!liveData) {
+      return { grams: 0, tolas: 0, pavans: 0, ounces: 0, base: 0, duty: 0, making: 0, gst: 0 };
+    }
+    const clampedMaking = Number.isFinite(makingChargePct) ? Math.min(35, Math.max(0, makingChargePct)) : 0;
+    const makingMult = 1 + clampedMaking / 100;
     const pricePer10g = liveData.metals[calcMetal].price_inr;
-    const pricePerGram = pricePer10g / 10.0;
-    const grams = calcBudget > 0 && pricePerGram > 0 ? calcBudget / pricePerGram : 0;
+    const effectivePerGram = (pricePer10g / 10.0) * makingMult;
+    const grams = calcBudget > 0 && effectivePerGram > 0 ? calcBudget / effectivePerGram : 0;
     const tolas = grams / 11.6638;
     const pavans = grams / 8.0;
     const ounces = grams / 31.1035;
 
-    // Tax breakdown
-    const baseMetal = calcBudget / 1.18;
+    // Statutory bullion + optional retail making breakdown (sums cleanly to calcBudget)
+    const goldOutlay = calcBudget / makingMult;
+    const baseMetal = goldOutlay / 1.18;
     const duty = baseMetal * 0.15;
-    const gst = baseMetal * 0.03;
+    const makingGross = calcBudget - goldOutlay;
+    const makingPreGst = makingGross / 1.03;
+    const gst = baseMetal * 0.03 + (makingGross - makingPreGst);
 
     return {
       grams: Math.round(grams * 1000) / 1000,
@@ -487,9 +496,10 @@ export default function AurumDashboard() {
       ounces: Math.round(ounces * 1000) / 1000,
       base: Math.round(baseMetal * 100) / 100,
       duty: Math.round(duty * 100) / 100,
+      making: Math.round(makingPreGst * 100) / 100,
       gst: Math.round(gst * 100) / 100,
     };
-  }, [liveData, calcBudget, calcMetal]);
+  }, [liveData, calcBudget, calcMetal, makingChargePct]);
 
   // Handle Simulator Query
   const handleSendChat = (presetText?: string) => {
@@ -548,7 +558,9 @@ export default function AurumDashboard() {
             : calcMetal === "gold_18k"
             ? "18K sona"
             : "chandi";
-        botReply = `Namaste! ₹${calcBudget.toLocaleString("en-IN")} mein aapko lagbhag ${g} gram ${activeMetalLabel} mil sakta hai (taxes milakar). Yeh pure landed cost ka anumaan hai.`;
+          makingChargePct > 0
+            ? (botReply = `Namaste! ₹${calcBudget.toLocaleString("en-IN")} mein (${makingChargePct}% making charge samet) aapko lagbhag ${g} gram ${activeMetalLabel} mil sakta hai (making ${formatINR(calcResults.making)} + 3% GST samet).`)
+            : (botReply = `Namaste! ₹${calcBudget.toLocaleString("en-IN")} mein aapko lagbhag ${g} gram ${activeMetalLabel} mil sakta hai (taxes milakar). Yeh pure landed cost ka anumaan hai.`);
       } else {
         botReply = `Namaste! Aap mujhse sona ya chandi ke taaza bhav, 2026 highs/lows, 1D shocks, ya budget ke hisaab se quantity ke baare mein pooch sakte hain.`;
       }
@@ -580,6 +592,7 @@ export default function AurumDashboard() {
           target_price_inr: Number(alertTargetPrice),
           shock_alerts_enabled: shockAlertsEnabled,
           custom_shock_pct: customShockPct ? Number(customShockPct) : null,
+          otp_code: alertOtpCode.trim() || undefined,
         }),
       });
       const data = await res.json();
@@ -1100,6 +1113,35 @@ export default function AurumDashboard() {
             </div>
           </div>
 
+          <div className="calc-field">
+            <label htmlFor="making-charge-input">Retail Jeweler Making Charge (%) — Optional</label>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 6 }}>
+              {[0, 8, 12, 18].map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  className={`chart-btn ${makingChargePct === pct ? "active" : ""}`}
+                  style={{ padding: "8px 4px", fontSize: 12 }}
+                  onClick={() => setMakingChargePct(pct)}
+                >
+                  {pct === 0 ? "0% Coin" : `${pct}%`}
+                </button>
+              ))}
+              <input
+                id="making-charge-input"
+                type="number"
+                min="0"
+                max="35"
+                step="0.5"
+                className="chat-input-field"
+                style={{ padding: "6px 8px", textAlign: "center", fontSize: 12 }}
+                value={makingChargePct}
+                onChange={(e) => setMakingChargePct(Math.min(35, Math.max(0, Number(e.target.value) || 0)))}
+                title="Custom making charge percentage (0-35%)"
+              />
+            </div>
+          </div>
+
           {/* Unit Conversion Results */}
           <div className="calc-units-grid">
             <div className="unit-box">
@@ -1130,12 +1172,18 @@ export default function AurumDashboard() {
               <span>Import Customs Duty (15%):</span>
               <span>{formatINR(calcResults.duty)}</span>
             </div>
+            {makingChargePct > 0 && (
+              <div className="tax-row">
+                <span>Jewelry Making ({makingChargePct}%):</span>
+                <span>{formatINR(calcResults.making)}</span>
+              </div>
+            )}
             <div className="tax-row">
               <span>Physical Bullion GST (3%):</span>
               <span>{formatINR(calcResults.gst)}</span>
             </div>
             <div className="tax-row total">
-              <span>Total Landed Outlay:</span>
+              <span>{makingChargePct > 0 ? "Total Retail Outlay:" : "Total Landed Outlay:"}</span>
               <span>{formatINR(calcBudget)}</span>
             </div>
           </div>
@@ -1366,17 +1414,32 @@ export default function AurumDashboard() {
               </div>
             </div>
 
-            <div className="calc-field">
-              <label htmlFor="alert-chat-input">Telegram Chat ID (or Web Client Identifier)</label>
-              <input
-                id="alert-chat-input"
-                type="text"
-                className="chat-input-field"
-                value={alertChatId}
-                onChange={(e) => setAlertChatId(e.target.value)}
-                placeholder="e.g. 87654321"
-                required
-              />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <div className="calc-field">
+                <label htmlFor="alert-chat-input">Telegram Chat ID</label>
+                <input
+                  id="alert-chat-input"
+                  type="text"
+                  className="chat-input-field"
+                  value={alertChatId}
+                  onChange={(e) => setAlertChatId(e.target.value)}
+                  placeholder="e.g. 87654321"
+                  required
+                />
+              </div>
+              <div className="calc-field">
+                <label htmlFor="alert-otp-input">Web Link OTP (via /web_link)</label>
+                <input
+                  id="alert-otp-input"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  className="chat-input-field"
+                  value={alertOtpCode}
+                  onChange={(e) => setAlertOtpCode(e.target.value)}
+                  placeholder="Optional 6-digit OTP"
+                />
+              </div>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -1423,7 +1486,7 @@ export default function AurumDashboard() {
               {alertResponse.alert_config && (
                 <div style={{ marginTop: 8, fontSize: 12, color: "var(--text-muted)", lineHeight: 1.5 }}>
                   <div>Metal: <strong>{alertResponse.alert_config.metal}</strong> • Target: <strong>{formatINR(alertResponse.alert_config.target_price_inr)}</strong> • Shock Radar: <strong>{alertResponse.alert_config.shock_alerts_enabled ? `±${alertResponse.alert_config.custom_shock_pct ?? 1.5}% Active` : "Muted"}</strong></div>
-                  <div>Current Market: <strong>{formatINR(alertResponse.alert_config.current_market_price)}</strong> • Status: <strong style={{ color: alertResponse.alert_config.is_triggered_now ? "var(--ruby)" : "var(--emerald)" }}>{alertResponse.alert_config.status}</strong></div>
+                  <div>Current Market: <strong>{formatINR(alertResponse.alert_config.current_market_price)}</strong> • Status: <strong style={{ color: alertResponse.alert_config.is_triggered_now ? "var(--ruby)" : "var(--emerald)" }}>{alertResponse.alert_config.status}</strong> ({alertResponse.alert_config.mode})</div>
                   <div>Cooldown Policy: <em>{alertResponse.alert_config.state_machine}</em></div>
                 </div>
               )}
@@ -1597,7 +1660,7 @@ export default function AurumDashboard() {
               <ul style={{ fontSize: 13, color: "var(--text-muted)", paddingLeft: 18, lineHeight: 1.6 }}>
                 <li><strong>Target Hit:</strong> Fires when market price reaches user target, then enters 48h cooldown.</li>
                 <li><strong>MA Deviation:</strong> Fires if price drops more than 1.5% below the 15-day moving average.</li>
-                <li><strong>Bidirectional Shocks:</strong> Alerts all users on ±1.5% Gold / ±2.5% Silver 1D swings (or custom % / `/alerts pause`), plus ephemeral Voice STT.</li>
+                <li><strong>Bidirectional Shocks &amp; Tap UX:</strong> Alerts all users on ±1.5% Gold / ±2.5% Silver 1D swings, inline tap buttons, <code>/web_link</code> OTP sync, plus ephemeral Voice STT.</li>
               </ul>
             </div>
 
@@ -1736,7 +1799,7 @@ export default function AurumDashboard() {
           </div>
 
           <div className="footer-meta-links">
-            <span className="footer-version-tag">Release v3.3 (Autonomous Sync, Voice STT &amp; Shock Radar)</span>
+            <span className="footer-version-tag">Release v3.4 (Inline Bot UX, Jewelry Estimator &amp; OTP Sync)</span>
             <a
               href="https://github.com/HarshkumarG007/AurumAI"
               target="_blank"
