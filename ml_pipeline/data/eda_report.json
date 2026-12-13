@@ -1,6 +1,6 @@
 {
   "dataset_date_start": "2024-09-16",
-  "dataset_date_end": "2026-12-12",
+  "dataset_date_end": "2026-12-13",
   "total_trading_days": 582,
   "gold_price_summary_inr": {
     "min": 82365.46,
@@ -29,7 +29,7 @@
       "interpretation": "Stationary (mean-reverting)"
     },
     "gold_silver_ratio": {
-      "t_statistic": -1.381,
+      "t_statistic": -1.392,
       "is_stationary_5pct": false,
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
