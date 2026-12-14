@@ -1,58 +1,58 @@
 {
   "dataset_date_start": "2024-09-16",
-  "dataset_date_end": "2026-12-13",
-  "total_trading_days": 582,
+  "dataset_date_end": "2026-12-14",
+  "total_trading_days": 583,
   "gold_price_summary_inr": {
     "min": 82365.46,
-    "median": 133394.29,
-    "mean": 129128.71,
+    "median": 133312.75,
+    "mean": 129130.53,
     "max": 185709.64,
-    "latest": 131262.31
+    "latest": 130469.52
   },
   "daily_returns_distribution": {
-    "annualized_mean_return_pct": 22.82,
-    "annualized_volatility_pct": 24.54,
-    "skewness": -0.953,
-    "kurtosis": 5.133,
+    "annualized_mean_return_pct": 22.52,
+    "annualized_volatility_pct": 24.52,
+    "skewness": -0.951,
+    "kurtosis": 5.138,
     "max_single_day_gain_pct": 4.59,
     "max_single_day_drop_pct": -11.03
   },
   "stationarity_tests": {
     "raw_gold_price": {
-      "t_statistic": -1.555,
+      "t_statistic": -1.557,
       "is_stationary_5pct": false,
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
     "daily_log_returns": {
-      "t_statistic": -25.692,
+      "t_statistic": -25.707,
       "is_stationary_5pct": true,
       "interpretation": "Stationary (mean-reverting)"
     },
     "gold_silver_ratio": {
-      "t_statistic": -1.392,
+      "t_statistic": -1.391,
       "is_stationary_5pct": false,
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
     "rsi_14": {
-      "t_statistic": -4.732,
+      "t_statistic": -4.719,
       "is_stationary_5pct": true,
       "interpretation": "Stationary (mean-reverting)"
     }
   },
   "predictive_correlations": {
     "top_positive_features_5d": {
-      "gold_silver_ratio_ma30": 0.1457,
-      "golden_cross": 0.1302,
-      "gold_silver_ratio": 0.1263,
-      "gold_oil_ratio": 0.0885,
-      "price_to_ma_200": 0.0673
+      "gold_silver_ratio_ma30": 0.1453,
+      "golden_cross": 0.133,
+      "gold_silver_ratio": 0.1255,
+      "gold_oil_ratio": 0.0892,
+      "price_to_ma_200": 0.0704
     },
     "top_negative_features_5d": {
-      "ma_200": -0.1841,
-      "yield_10y": -0.1751,
-      "landed_gold_24k": -0.1663,
-      "ma_50": -0.1631,
-      "ma_30": -0.1591
+      "ma_200": -0.1857,
+      "yield_10y": -0.1775,
+      "landed_gold_24k": -0.1664,
+      "ma_50": -0.1637,
+      "ma_30": -0.1594
     },
     "observation": "Linear correlations between technical features and 5-day forward return are very weak (|r| < 0.15), empirically corroborating why unconstrained linear forecasting fails to outperform a naive majority baseline."
   }
