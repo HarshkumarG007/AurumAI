@@ -12,30 +12,30 @@
     },
     "regularized_logistic": {
       "mean_out_of_sample_accuracy_pct": 45.58,
-      "mean_precision_pct": 41.85,
-      "mean_recall_pct": 56.1,
-      "mean_brier_score": 0.3239,
-      "worst_fold_accuracy_pct": 28.57
+      "mean_precision_pct": 55.9,
+      "mean_recall_pct": 55.54,
+      "mean_brier_score": 0.3231,
+      "worst_fold_accuracy_pct": 30.95
     },
     "random_forest": {
-      "mean_out_of_sample_accuracy_pct": 51.7,
-      "mean_precision_pct": 56.58,
-      "mean_recall_pct": 85.92,
-      "mean_brier_score": 0.2831,
+      "mean_out_of_sample_accuracy_pct": 50.34,
+      "mean_precision_pct": 55.96,
+      "mean_recall_pct": 84.78,
+      "mean_brier_score": 0.2798,
       "worst_fold_accuracy_pct": 30.95
     },
     "hist_gradient_boosting": {
-      "mean_out_of_sample_accuracy_pct": 42.18,
-      "mean_precision_pct": 55.46,
-      "mean_recall_pct": 64.73,
-      "mean_brier_score": 0.3772,
+      "mean_out_of_sample_accuracy_pct": 42.86,
+      "mean_precision_pct": 51.5,
+      "mean_recall_pct": 67.66,
+      "mean_brier_score": 0.3683,
       "worst_fold_accuracy_pct": 30.95
     }
   },
   "gating_verdict": {
     "naive_majority_baseline_pct": 54.08,
-    "best_candidate_accuracy_pct": 51.7,
-    "statistical_edge_pct": -2.38,
+    "best_candidate_accuracy_pct": 50.34,
+    "statistical_edge_pct": -3.74,
     "hurdle_required_pct": 3.0,
     "gating_result": "FAIL (Feature Does Not Ship)",
     "action": "Enforce RULE-016 and RULE-017: trend_signal_validated strictly FALSE. Agent maintains complete silence on price direction."
