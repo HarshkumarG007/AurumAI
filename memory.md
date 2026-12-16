@@ -263,6 +263,15 @@
 - **Verified**:
   - Added `tests/test_v36_parity_and_sync.mjs` (4 tests) and registered in `.github/workflows/ml_pipeline_eval.yml`; **78/78 tests passing** (`24/24` Python pytest + `54/54` TypeScript `tsx`), `npx tsc --noEmit` (`0` errors), `npm run build` (`0` errors), and Playwright live verification (`0px` overflow at `1440×900` & `375×812`, `X-Aurum-Force-Sync: 1` header, live Yahoo sync).
 
+### Phase 21: Devanagari EN/हिंदी Toggle, VAPID Web Push Alerts & Lighthouse CI Gate (Release v3.7, Dec 16, 2026) — VERIFIED COMPLETE
+- **Built & Fixed**:
+  - Extended Ex-GST (`1.15×`) & Est. City (`+1.5%`) parity into Telegram `/rates`, `/api/cron/daily-digest`, `briefing_meta.json`, and `#calculator` Tax-Mode switcher, plus studio briefing sync indicator beside `#elder-voice-bar`.
+  - Built persisted `EN / हिंदी` Devanagari dictionary (`app/lib/i18n.ts`) wired across dashboard headers, metal cards, calculator, observatory (`Market2026Observatory.tsx`), alerts, push box, and sticky mobile dock.
+  - Built zero-cost VAPID PWA Web Push (`web-push`, `database/migrations/20261216_push_subscriptions.sql`, `agent/alerts/push_service.ts` with CWE-918 push host allowlist + SHA-256 endpoint hashing + 48h cooldown + 404/410 auto-pruning, `/api/push/vapid-key`, `/api/push/subscribe`, `public/sw.js` `aurum-shell-v37` push handlers, and `/api/cron/process-alerts` fanout).
+  - Fixed Lighthouse Accessibility contrast tags (`#FCA5A5` / `#B91C1C` in `app/globals.css`) and SSR locale hydration (`hasMounted` in `app/page.tsx`, eliminating React Error `#418`), reaching **100 Accessibility / 97 Performance / 100 Best Practices / 100 SEO**, and automated CI gating via `scripts/ci_pwa_lighthouse_gate.mjs`.
+- **Verified**:
+  - Added `tests/test_v37_push_i18n_parity.mjs` (6 tests); **84/84 tests passing** (`24/24` Python pytest + `60/60` TypeScript `tsx`), `npx tsc --noEmit` (`0` errors), `npm run build` (`0` errors across 13 routes), Lighthouse/PWA CI gate passing, Playwright `0px` desktop/mobile overflow, and Pillow-scrubbed screenshots.
+
 
 
 

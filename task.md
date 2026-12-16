@@ -1,7 +1,7 @@
 # task.md — Task Breakdown
 
-**Version:** 3.5 — 2026-12-13
-**Status:** Phases 1–19 Built & Verified; Installable Chrome PWA, Offline Cache Vault & Self-Sustaining Bot Active (Manual Supabase DDL Optional)
+**Version:** 3.7 — 2026-12-16
+**Status:** Phases 1–21 Built & Verified; EN/हिंदी Devanagari UI, VAPID PWA Push Alerts, Ex-GST Parity, 15m Live Self-Heal & Lighthouse 100/100/100/97+ CI Gate Active (Run SQL Migrations on Supabase Optional)
 
 ---
 
@@ -174,6 +174,12 @@
 - [x] Added `?force=1` / `X-Aurum-Force-Sync: 1` bypass in `app/api/market/live/route.ts` and wired `⟳ Sync Live Rates` in `app/page.tsx` to send `X-Aurum-Force-Sync: 1` (keeping `/api/market/live` URL normalized for `public/sw.js` `aurum-market-data-v36` caching)
 - [x] Implemented deterministic `computeExGstBreakdown` (`RULE-001`) returning `ex_gst_price_inr` (`1.15×` Duty Only) and `est_city_ex_gst_inr` (`+1.5%` domestic bullion spread reference) plus `spot_reference` (`gold_usd_oz`, `fx_rate_inr`) across `/api/market/live`, all 4 ticker cards (`.ticker-parity-pill`), and dynamic Arbitrage Explorer waterfall (`app/page.tsx`)
 - [x] Added `tests/test_v36_parity_and_sync.mjs` (4 tests) and registered it in `.github/workflows/ml_pipeline_eval.yml`; verified **78/78 tests passing** (`24 Py + 54 TS`), clean `npx tsc --noEmit`, `npm run build`, and Playwright `0px` desktop/mobile overflow
+
+## Phase 21 — Devanagari EN/हिंदी Toggle, VAPID Web Push Alerts & Lighthouse CI Gate (Release v3.7, Dec 16, 2026)
+- [x] Extended Ex-GST (`1.15×`) + Est. City (`+1.5%`) parity into Telegram `/rates` ([`handler.ts`](./app/api/telegram/webhook/handler.ts)), 09:00 IST Daily Digest ([`daily-digest`](./app/api/cron/daily-digest/route.ts)), and `#calculator` toggle mode (`Tax-Inclusive 1.18x` vs `Ex-GST 1.15x`) plus studio MP3 sync freshness badge ([`page.tsx`](./app/page.tsx), [`tts_convert.py`](./ml_pipeline/tts_convert.py))
+- [x] Implemented full bilingual **Devanagari Hindi / English (`EN / हिंदी`) interface toggle** ([`app/lib/i18n.ts`](./app/lib/i18n.ts)) across navbar, telemetry, hero, voice dock, 4 metal ticker cards (`24K शुद्ध सोना`, `22K गहना सोना`, `18K हीरा-गहना सोना`, `999 शुद्ध चांदी`), calculator, Observatory (`Market2026Observatory.tsx`), alerts console, and mobile dock
+- [x] Built zero-cost **VAPID Phone Lock-Screen Web Push Alerts (No Telegram Required)**: generated keys cleanly into `.env`, created RLS-locked SQL schema ([`20261216_push_subscriptions.sql`](./database/migrations/20261216_push_subscriptions.sql) + `schema.sql`), CWE-918 push gateway allowlisting + SHA-256 endpoint hashing + 48h cooldown + `410` endpoint pruning ([`agent/alerts/push_service.ts`](./agent/alerts/push_service.ts)), `/api/push/vapid-key` & `/api/push/subscribe`, `public/sw.js` `push`/`notificationclick` handlers (`v37` cache), and `/api/health` readiness flag (`push_alerts_ready`)
+- [x] Hardened contrast badges (`.ma-dev-tag.above`, `.gating-badge`, `.status-badge.fail`) & SSR timestamp hydration (`Error #418` eliminated), wired automated **Lighthouse & PWA Gate** ([`scripts/ci_pwa_lighthouse_gate.mjs`](./scripts/ci_pwa_lighthouse_gate.mjs)) into `.github/workflows/ml_pipeline_eval.yml`, and achieved **Accessibility 100 / Performance 97+ / Best Practices 100 / SEO 100** with **84/84 tests green** (`24 Py + 60 TS`) & metadata-scrubbed screenshots
 
 
 

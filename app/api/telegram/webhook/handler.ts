@@ -9,6 +9,7 @@ import { checkRateLimit } from "@/agent/utils/rate_limit";
 import { generateWebLinkOtp } from "@/agent/utils/web_link_otp";
 import {
   checkUserTarget,
+  computeExGstBreakdown,
   getMarketSnapshot,
   getMarketVolatilityAndExtremes,
   updateShockPreferences,
@@ -146,12 +147,19 @@ async function handleSlashCommands(
     ]);
     const fmtDelta = (d?: number | null) =>
       d !== null && d !== undefined ? ` (${d > 0 ? "+" : ""}${d}% 1D)` : "";
+    const fmtExGst = (m: any) => {
+      const { ex_gst_price_inr, est_city_ex_gst_inr } =
+        m.ex_gst_price_inr && m.est_city_ex_gst_inr
+          ? { ex_gst_price_inr: m.ex_gst_price_inr, est_city_ex_gst_inr: m.est_city_ex_gst_inr }
+          : computeExGstBreakdown(m.price_inr);
+      return ` | Ex-GST (1.15x): ${formatIndianCurrency(ex_gst_price_inr)} (Est. City: ~${formatIndianCurrency(est_city_ex_gst_inr)})`;
+    };
     const msg = ensureDisclaimer(
-      `Namaste! Aaj ke anumaanit landed rates (15% Duty + 3% GST samet):\n\n` +
-        `• 24K Gold (10g): ${formatIndianCurrency(g24.price_inr)}${fmtDelta(g24.change_1d_pct)}\n` +
-        `• 22K Gold (10g): ${formatIndianCurrency(g22.price_inr)}${fmtDelta(g22.change_1d_pct)}\n` +
-        `• 18K Gold (10g): ${formatIndianCurrency(g18.price_inr)}${fmtDelta(g18.change_1d_pct)}\n` +
-        `• 999 Silver (10g): ${formatIndianCurrency(silver.price_inr)}${fmtDelta(silver.change_1d_pct)}`,
+      `Namaste! Aaj ke anumaanit landed rates (15% Duty + 3% GST samet) va Ex-GST tulna:\n\n` +
+        `• 24K Gold (10g): ${formatIndianCurrency(g24.price_inr)}${fmtDelta(g24.change_1d_pct)}${fmtExGst(g24)}\n` +
+        `• 22K Gold (10g): ${formatIndianCurrency(g22.price_inr)}${fmtDelta(g22.change_1d_pct)}${fmtExGst(g22)}\n` +
+        `• 18K Gold (10g): ${formatIndianCurrency(g18.price_inr)}${fmtDelta(g18.change_1d_pct)}${fmtExGst(g18)}\n` +
+        `• 999 Silver (10g): ${formatIndianCurrency(silver.price_inr)}${fmtDelta(silver.change_1d_pct)}${fmtExGst(silver)}`,
       true
     );
     await sendText(chatId, msg, true, AURUM_MAIN_INLINE_KEYBOARD);

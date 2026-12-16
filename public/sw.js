@@ -4,8 +4,8 @@
  * without ever caching mutating or authenticated endpoints (RULE-027 OPSEC).
  */
 
-const SHELL_CACHE = "aurum-shell-v36";
-const DATA_CACHE = "aurum-market-data-v36";
+const SHELL_CACHE = "aurum-shell-v37";
+const DATA_CACHE = "aurum-market-data-v37";
 
 const PRECACHE_URLS = [
   "/",
@@ -97,9 +97,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache alerts, telegram webhooks, health checks, or cron endpoints (RULE-027)
+  // Never cache alerts, push subscriptions, telegram webhooks, health checks, or cron endpoints (RULE-027)
   if (
     url.pathname.startsWith("/api/alerts") ||
+    url.pathname.startsWith("/api/push") ||
     url.pathname.startsWith("/api/telegram") ||
     url.pathname.startsWith("/api/cron") ||
     url.pathname.startsWith("/api/health")
@@ -137,4 +138,53 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(networkFirstWithCache(request, SHELL_CACHE, "/"));
   }
+});
+
+// Native Chrome / PWA Web Push Shock & Target Notifications
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "Aurum AI — Sona-Chandi Alert",
+    body: "ताज़ा सोने-चांदी के भाव में बदलाव दर्ज हुआ है। सुनने के लिए खोलें। यह सलाह नहीं है।",
+    tag: "aurum-market-alert",
+    url: "/?action=voice",
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    } catch {
+      const txt = event.data.text();
+      if (txt) payload.body = txt;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: payload.tag,
+      renotify: true,
+      data: { url: payload.url || "/?action=voice" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/?action=voice";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if ("focus" in client) {
+          client.navigate?.(targetUrl);
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
+  );
 });

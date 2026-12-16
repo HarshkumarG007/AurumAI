@@ -552,9 +552,9 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
               Equally critical, alert evaluation expanded beyond target-only downside triggers to monitor <strong>all registered users</strong> for sharp bidirectional 1-day drops and rallies (<code>±1.5%</code> Gold, <code>±2.5%</code> Silver, enforced with user mute and custom sensitivity controls under strict 48-hour cooldowns). On December 10, 2026, live gold fell right onto that tripwire (<strong>-1.50% to ₹1,31,472.38/10g</strong>; Dec 10 close <code>₹1,31,493.46</code> across 245 sessions). On Telegram, family members can now query <code>/rates</code>, <code>/shocks</code>, <code>/2026</code>, and even speak natural Hindi voice notes processed strictly in-memory with zero disk persistence (<code>RULE-021</code>).
             </p>
             <div className="parchment-box">
-              <h4 className="box-title">Dec 10–13, 2026 Production Verification &amp; v3.4–v3.5 Upgrades</h4>
+              <h4 className="box-title">Dec 10–16, 2026 Production Verification, Ex-GST Parity &amp; v3.7 Upgrades</h4>
               <p>
-                Re-evaluating all 580+ feature rows confirmed Random Forest accuracy at <strong>47.96%</strong> vs <strong>54.76%</strong> baseline (<strong>-6.80% edge</strong>), with an untouched holdout physical 4% Sharpe of <strong>-9.11</strong> (Sortino -10.63). In Releases <strong>v3.4–v3.5</strong> (December 13, 2026), Aurum AI added Telegram inline tap keyboards, a 0–35% retail jewelry making-charge estimator (<code>RULE-001</code>), <code>/web_link</code> HMAC OTP linking, <code>GET /api/health</code> telemetry, and a full <strong>Installable Chrome PWA with Offline Rate Vault &amp; One-Tap Elder Voice Dock</strong> (<code>app/manifest.ts</code>, <code>public/sw.js</code>, twice-daily <code>SwaraNeural</code> studio MP3 fallback, and <em>सरल व्यू</em> Simple Mode) across <strong>74 / 74 automated Python and TypeScript tests</strong>.
+                Re-evaluating all 580+ feature rows confirmed Random Forest accuracy at <strong>47.96%</strong> vs <strong>54.76%</strong> baseline (<strong>-6.80% edge</strong>), with an untouched holdout physical 4% Sharpe of <strong>-9.11</strong> (Sortino -10.63). Across Releases <strong>v3.4–v3.7</strong> (December 13–16, 2026), Aurum AI added Telegram inline tap keyboards, a 0–35% retail jewelry making-charge estimator with Ex-GST (`1.15×`) vs. Tax-Inclusive (`1.18×`) parity (`RULE-001`), `/web_link` HMAC OTP linking, a **15-minute live Yahoo self-heal threshold** with `?force=1` deduplication, an **Installable Chrome PWA with Offline Rate Vault, Full Devanagari EN / हिंदी Toggle, and One-Tap Elder Voice Dock**, zero-cost **VAPID Phone Lock-Screen Web Push Shock Alerts** (`push_subscriptions`), and an automated **Lighthouse Accessibility 100 / Performance 97+ CI Gate** across **84 / 84 automated Python and TypeScript tests**.
               </p>
             </div>
           </section>
@@ -582,7 +582,7 @@ Landed Price    = Base INR × (1 + Customs Duty + GST)
                 <div className="author-details">
                   <h3 className="author-name">Harsh Kumar Gupta</h3>
                   <p className="author-title">Lead AI/ML Engineer &amp; System Architect</p>
-                  <p className="author-location">India • December 2026 (v3.5)</p>
+                  <p className="author-location">India • December 2026 (v3.7)</p>
                 </div>
               </div>
               <p className="author-bio">

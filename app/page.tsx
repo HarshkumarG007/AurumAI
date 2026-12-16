@@ -4,6 +4,19 @@ import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import JournalManuscript from "./components/JournalManuscript";
 import Market2026Observatory, { Yearly2026Data } from "./components/Market2026Observatory";
 import initialYearly2026 from "../ml_pipeline/data/yearly_2026_cycles.json";
+import { UI_COPY, UI_LANG_STORAGE_KEY, type UiLang } from "./lib/i18n";
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const buffer = new ArrayBuffer(rawData.length);
+  const outputArray = new Uint8Array(buffer);
+  for (let i = 0; i < rawData.length; i++) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
 
 // Types
 interface MetalData {
@@ -410,6 +423,7 @@ export default function AurumDashboard() {
   // Calculator State
   const [calcBudget, setCalcBudget] = useState<number>(50000);
   const [calcMetal, setCalcMetal] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver">("gold_24k");
+  const [calcTaxMode, setCalcTaxMode] = useState<"tax_inclusive" | "ex_gst">("tax_inclusive");
   const [makingChargePct, setMakingChargePct] = useState<number>(0);
 
   // Chart Controls
@@ -422,7 +436,7 @@ export default function AurumDashboard() {
     "naive_majority" | "regularized_logistic" | "random_forest" | "hist_gradient_boosting"
   >("naive_majority");
 
-  // Custom Alert Trigger State
+  // Custom Alert Trigger & PWA Web Push State
   const [alertMetal, setAlertMetal] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver">("gold_24k");
   const [alertTargetPrice, setAlertTargetPrice] = useState<number>(125000);
   const [alertChatId, setAlertChatId] = useState<string>("87654321");
@@ -432,13 +446,29 @@ export default function AurumDashboard() {
   const [alertLoading, setAlertLoading] = useState(false);
   const [alertResponse, setAlertResponse] = useState<any>(null);
 
-  // Audio Voice Preview, PWA Install & Offline Rate Vault State
+  const [pushSupported, setPushSupported] = useState(false);
+  const [pushVapidPublicKey, setPushVapidPublicKey] = useState<string | null>(null);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushEndpoint, setPushEndpoint] = useState<string | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushFeedback, setPushFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+
+  // Audio Voice Preview, Bilingual EN/HI Toggle, PWA Install & Offline Rate Vault State
+  const [uiLang, setUiLang] = useState<UiLang>("en");
+  const t = UI_COPY[uiLang];
+  const [studioBriefingMeta, setStudioBriefingMeta] = useState<{
+    fetched_at?: string;
+    generated_at?: string;
+    gold_24k_inr?: number;
+  } | null>(null);
+
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [showVoiceTranscript, setShowVoiceTranscript] = useState(false);
   const [voiceEngineLabel, setVoiceEngineLabel] = useState<string>("SwaraNeural Studio / Offline Hindi");
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
 
   const [isOnline, setIsOnline] = useState(true);
+  const [hasMounted, setHasMounted] = useState(false);
   const [usingCachedRates, setUsingCachedRates] = useState(false);
   const [lastOfflineSyncAt, setLastOfflineSyncAt] = useState<string | null>(null);
   const [elderMode, setElderMode] = useState(false);
@@ -466,10 +496,18 @@ export default function AurumDashboard() {
   // Hydrate last-known offline snapshots & PWA listeners on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
+    setHasMounted(true);
 
     try {
       const savedElder = window.localStorage.getItem(ELDER_MODE_KEY);
       if (savedElder === "1") setElderMode(true);
+
+      const savedLang = window.localStorage.getItem(UI_LANG_STORAGE_KEY);
+      if (savedLang === "hi" || savedLang === "en") {
+        setUiLang(savedLang);
+      } else if (savedElder === "1") {
+        setUiLang("hi");
+      }
 
       const savedLiveRaw = window.localStorage.getItem(OFFLINE_LIVE_KEY);
       if (savedLiveRaw) {
@@ -503,6 +541,35 @@ export default function AurumDashboard() {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
 
+    fetch("/audio/briefing_meta.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((meta) => {
+        if (meta) setStudioBriefingMeta(meta);
+      })
+      .catch(() => undefined);
+
+    if ("Notification" in window && "PushManager" in window && "serviceWorker" in navigator) {
+      setPushSupported(true);
+      fetch("/api/push/vapid-key")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((vk) => {
+          if (vk?.enabled && vk?.publicKey) {
+            setPushVapidPublicKey(vk.publicKey);
+          }
+        })
+        .catch(() => undefined);
+
+      navigator.serviceWorker.ready
+        .then((reg) => reg.pushManager.getSubscription())
+        .then((sub) => {
+          if (sub) {
+            setPushSubscribed(true);
+            setPushEndpoint(sub.endpoint);
+          }
+        })
+        .catch(() => undefined);
+    }
+
     const onBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredInstallPrompt(e);
@@ -532,13 +599,105 @@ export default function AurumDashboard() {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = uiLang;
+    }
+  }, [uiLang]);
+
+  const toggleUiLang = () => {
+    const next: UiLang = uiLang === "en" ? "hi" : "en";
+    setUiLang(next);
+    try {
+      window.localStorage.setItem(UI_LANG_STORAGE_KEY, next);
+    } catch {
+      // Non-blocking
+    }
+  };
+
   const toggleElderMode = () => {
     const next = !elderMode;
     setElderMode(next);
     try {
       window.localStorage.setItem(ELDER_MODE_KEY, next ? "1" : "0");
+      if (next && !window.localStorage.getItem(UI_LANG_STORAGE_KEY)) {
+        setUiLang("hi");
+      }
     } catch {
       // Non-blocking
+    }
+  };
+
+  const handleEnableOrUpdatePush = async () => {
+    if (typeof window === "undefined" || !pushSupported) return;
+    if (!pushVapidPublicKey) {
+      setPushFeedback({ ok: false, msg: "Push server key unavailable offline or unconfigured." });
+      return;
+    }
+    setPushBusy(true);
+    setPushFeedback(null);
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        setPushFeedback({ ok: false, msg: "Notification permission blocked in browser settings." });
+        return;
+      }
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(pushVapidPublicKey),
+        });
+      }
+      const res = await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subscription: sub.toJSON(),
+          preferred_metal: alertMetal,
+          target_price_inr: Number(alertTargetPrice) || null,
+          shock_alerts_enabled: shockAlertsEnabled,
+          custom_shock_pct: customShockPct ? Number(customShockPct) : 1.5,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.ok) {
+        setPushSubscribed(true);
+        setPushEndpoint(sub.endpoint);
+        setPushFeedback({ ok: true, msg: json.message });
+      } else {
+        setPushFeedback({ ok: false, msg: json.error || "Failed to register push alert." });
+      }
+    } catch (err: any) {
+      setPushFeedback({ ok: false, msg: err?.message || "Push subscription failed." });
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleDisablePush = async () => {
+    if (typeof window === "undefined" || !pushSupported) return;
+    setPushBusy(true);
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      const ep = sub?.endpoint || pushEndpoint;
+      if (sub) await sub.unsubscribe();
+      if (ep) {
+        await fetch("/api/push/subscribe", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: ep }),
+        }).catch(() => undefined);
+      }
+      setPushSubscribed(false);
+      setPushEndpoint(null);
+      setPushFeedback({ ok: true, msg: "Phone push alerts turned off for this device." });
+    } catch {
+      setPushFeedback({ ok: false, msg: "Unable to unsubscribe cleanly." });
+    } finally {
+      setPushBusy(false);
     }
   };
 
@@ -677,15 +836,34 @@ export default function AurumDashboard() {
     }
     const clampedMaking = Number.isFinite(makingChargePct) ? Math.min(35, Math.max(0, makingChargePct)) : 0;
     const makingMult = 1 + clampedMaking / 100;
-    const pricePer10g = liveData.metals[calcMetal].price_inr;
+    const metalObj = liveData.metals[calcMetal];
+    const exGst10g = metalObj.ex_gst_price_inr ?? Math.round(((metalObj.price_inr / 1.18) * 1.15) * 100) / 100;
+    const pricePer10g = calcTaxMode === "ex_gst" ? exGst10g : metalObj.price_inr;
+
     const effectivePerGram = (pricePer10g / 10.0) * makingMult;
     const grams = calcBudget > 0 && effectivePerGram > 0 ? calcBudget / effectivePerGram : 0;
     const tolas = grams / 11.6638;
     const pavans = grams / 8.0;
     const ounces = grams / 31.1035;
 
-    // Statutory bullion + optional retail making breakdown (sums cleanly to calcBudget)
     const goldOutlay = calcBudget / makingMult;
+    if (calcTaxMode === "ex_gst") {
+      const baseMetal = goldOutlay / 1.15;
+      const duty = baseMetal * 0.15;
+      const makingNet = calcBudget - goldOutlay;
+      return {
+        grams: Math.round(grams * 1000) / 1000,
+        tolas: Math.round(tolas * 100) / 100,
+        pavans: Math.round(pavans * 100) / 100,
+        ounces: Math.round(ounces * 1000) / 1000,
+        base: Math.round(baseMetal * 100) / 100,
+        duty: Math.round(duty * 100) / 100,
+        making: Math.round(makingNet * 100) / 100,
+        gst: 0,
+      };
+    }
+
+    // Statutory Tax-Inclusive breakdown (15% Duty + 3% GST + optional retail making breakdown)
     const baseMetal = goldOutlay / 1.18;
     const duty = baseMetal * 0.15;
     const makingGross = calcBudget - goldOutlay;
@@ -702,7 +880,7 @@ export default function AurumDashboard() {
       making: Math.round(makingPreGst * 100) / 100,
       gst: Math.round(gst * 100) / 100,
     };
-  }, [liveData, calcBudget, calcMetal, makingChargePct]);
+  }, [liveData, calcBudget, calcMetal, calcTaxMode, makingChargePct]);
 
   // Handle Simulator Query
   const handleSendChat = (presetText?: string) => {
@@ -997,17 +1175,15 @@ export default function AurumDashboard() {
     if (isSilver) {
       return (
         <div className="ticker-parity-pill" title="Compare Ex-GST MCX wholesale (1.15x) vs ~1.5% city dealer spread (no 3% GST)">
-          <span>Ex-GST (1.15x): {formatINR(exGst)}/10g</span>
-          <span>•</span>
-          <span>Est. City: ~{formatINR(estCity)}/10g</span>
+          <span>{t.exGstLabel}: {formatINR(exGst)}/10g</span>
+          <span>{t.estCityLabel}: ~{formatINR(estCity)}/10g</span>
         </div>
       );
     }
     return (
       <div className="ticker-parity-pill" title="Ex-GST MCX Wholesale (1.15x Duty Only) vs Est. Domestic City Portal Ex-GST (+~1.5%)">
-        <span>Ex-GST (1.15x): {formatINR(exGst)}</span>
-        <span>•</span>
-        <span>Est. City: ~{formatINR(estCity)}</span>
+        <span>{t.exGstLabel}: {formatINR(exGst)}</span>
+        <span>{t.estCityLabel}: ~{formatINR(estCity)}</span>
       </div>
     );
   };
@@ -1020,7 +1196,7 @@ export default function AurumDashboard() {
     return (
       <div className="ticker-shock-row">
         <span className={`shock-badge ${status === "SURGE" ? "surge" : status === "DROP" ? "drop" : "steady"}`}>
-          {status === "SURGE" ? "▲ SUDDEN SURGE" : status === "DROP" ? "▼ SUDDEN DROP" : "● STEADY RANGE"}
+          {status === "SURGE" ? t.shockSurge : status === "DROP" ? t.shockDrop : t.shockSteady}
         </span>
         <span className={`ma-dev-tag ${(pct ?? 0) >= 0 ? "below" : "above"}`}>
           {pctLabel}
@@ -1028,6 +1204,14 @@ export default function AurumDashboard() {
       </div>
     );
   };
+
+  const studioDeltaRs = studioBriefingMeta?.gold_24k_inr
+    ? Math.abs((liveData?.metals?.gold_24k?.price_inr || 0) - Number(studioBriefingMeta.gold_24k_inr))
+    : 0;
+  const voiceFreshnessBadge =
+    hasMounted && studioBriefingMeta?.fetched_at && studioDeltaRs <= 250
+      ? `${t.studioSyncLabel}: ${new Date(studioBriefingMeta.fetched_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+      : t.liveSpeechLabel;
 
   return (
     <div className={`app-container ${elderMode ? "elder-mode" : ""}`}>
@@ -1039,11 +1223,20 @@ export default function AurumDashboard() {
             <h1>
               Aurum AI <span className="brand-badge">औरम एआई</span>
             </h1>
-            <p>Har Din Ka Sona-Chandi Update, Apni Bhasha Mein</p>
+            <p>{t.brandTagline}</p>
           </div>
         </a>
 
         <div className="nav-links">
+          <button
+            type="button"
+            id="btn-lang-toggle"
+            className={`lang-toggle-pill ${uiLang === "hi" ? "active" : ""}`}
+            onClick={toggleUiLang}
+            title={t.langToggleTitle}
+          >
+            {t.langToggleBtn}
+          </button>
           <button
             type="button"
             id="btn-elder-mode"
@@ -1051,13 +1244,13 @@ export default function AurumDashboard() {
             onClick={toggleElderMode}
             title="Switch between Elder Simple View and Full Quant View"
           >
-            {elderMode ? "📊 Full Quant View" : "👵 सरल व्यू (Elder Mode)"}
+            {elderMode ? t.elderBtnActive : t.elderBtnInactive}
           </button>
-          <a href="#market-2026" className="nav-link">2026 Cycles</a>
-          <a href="#calculator" className="nav-link">Calculator</a>
-          <a href="#alerts" className="nav-link">Alerts Engine</a>
-          <a href="#analytics" className="nav-link">EDA &amp; Stationarity</a>
-          <a href="#ml-lab" className="nav-link">ML Gating Lab</a>
+          <a href="#market-2026" className="nav-link">{t.navCycles}</a>
+          <a href="#calculator" className="nav-link">{t.navCalc}</a>
+          <a href="#alerts" className="nav-link">{t.navAlerts}</a>
+          <a href="#analytics" className="nav-link">{t.navAnalytics}</a>
+          <a href="#ml-lab" className="nav-link">{t.navMlLab}</a>
           <a
             href="https://t.me/Aurum_AI_Family_Bot"
             target="_blank"
@@ -1068,7 +1261,7 @@ export default function AurumDashboard() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.18 3.35-1.38 3.73-1.39.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
             </svg>
-            Talk to Telegram Bot
+            {t.navTelegram}
           </a>
         </div>
       </nav>
@@ -1109,16 +1302,16 @@ export default function AurumDashboard() {
       <section className="telemetry-bar" aria-label="System Status Telemetry">
         <div className="telemetry-item">
           <span className="telemetry-dot" style={!isOnline ? { background: "var(--gold-bright)" } : undefined} />
-          <span>Market Pulse: <strong className="telemetry-val">{!isOnline ? "Offline Rate Vault Active" : liveData?.market_pulse?.status_label || "Autonomous Steady Tracking"}</strong></span>
+          <span>{t.telemetryPulse} <strong className="telemetry-val">{!isOnline ? t.telemetryPulseOffline : liveData?.market_pulse?.status_label || "Autonomous Steady Tracking"}</strong></span>
         </div>
         <div className="telemetry-item">
-          <span>Automation: <strong className="telemetry-val">{liveData?.system_health?.cron_cadence || "Hourly Quotes + Twice-Daily Repo Rebuild"}</strong></span>
+          <span>{t.telemetryAuto} <strong className="telemetry-val">{t.telemetryAutoVal}</strong></span>
         </div>
         <div className="telemetry-item">
-          <span>Formula: <strong className="telemetry-val">Spot × FX × 1.18 (15% Duty + 3% GST)</strong></span>
+          <span>{t.telemetryFormula} <strong className="telemetry-val">{t.telemetryFormulaVal}</strong></span>
         </div>
         <div className="telemetry-item">
-          <span>Synced: <strong className="telemetry-val">{new Date(lastOfflineSyncAt || liveData?.metals?.gold_24k?.fetched_at || liveData?.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} {isOnline ? `(${liveData?.market_pulse?.stale_self_heal_minutes || 15}m Self-Heal)` : "(Cached Offline)"}</strong></span>
+          <span>{t.telemetrySynced} <strong className="telemetry-val">{hasMounted ? new Date(lastOfflineSyncAt || liveData?.metals?.gold_24k?.fetched_at || liveData?.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "--:--"} {isOnline ? `(${liveData?.market_pulse?.stale_self_heal_minutes || 15}m Self-Heal)` : "(Cached Offline)"}</strong></span>
         </div>
         <div className="telemetry-item">
           <button
@@ -1128,21 +1321,18 @@ export default function AurumDashboard() {
             onClick={() => loadAllData(true)}
             disabled={isRefreshing || !isOnline}
           >
-            {isRefreshing ? "⟳ Syncing..." : isOnline ? "⟳ Sync Live Rates" : "Offline Saved"}
+            {isRefreshing ? t.syncBtnBusy : isOnline ? t.syncBtnIdle : t.syncBtnOffline}
           </button>
         </div>
       </section>
 
       {/* Hero Title */}
       <header className="hero-header">
-        <div className="hero-subtitle">Institutional Bullion Intelligence &amp; Personal Voice Companion</div>
+        <div className="hero-subtitle">{t.heroSub}</div>
         <h2 className="hero-title">
-          Live Indian Gold &amp; Silver <span>Landed Context</span>
+          {t.heroTitlePrefix}<span>{t.heroTitleAccent}</span>
         </h2>
-        <p className="hero-desc">
-          Aurum AI enforces strict mathematical determinism for financial computations while delivering cultural
-          warmth in spoken Hindi. No financial advice, no predictive hallucination—only verifiable market facts.
-        </p>
+        <p className="hero-desc">{t.heroDesc}</p>
       </header>
 
       {/* Prominent One-Tap Elder Voice Briefing Bar (Works Online & Offline) */}
@@ -1150,13 +1340,13 @@ export default function AurumDashboard() {
         <div className="elder-voice-hero-row">
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--gold-primary)", marginBottom: 4 }}>
-              Family Voice Accessibility • {voiceEngineLabel}
+              {t.elderBarKicker} • {voiceEngineLabel} • {voiceFreshnessBadge}
             </div>
             <h3 style={{ fontFamily: "var(--font-heading)", fontSize: "clamp(18px, 2.2vw, 22px)", color: "var(--text-main)", marginBottom: 4 }}>
-              एक बटन दबाकर आज का सोना-चांदी का भाव सुनें
+              {t.elderBarHeading}
             </h3>
             <p style={{ fontSize: 13.5, color: "var(--text-muted)" }}>
-              24K ({formatINR(liveData?.metals?.gold_24k?.price_inr)}) • 22K ({formatINR(liveData?.metals?.gold_22k?.price_inr)}) • 18K ({formatINR(liveData?.metals?.gold_18k?.price_inr)}) • Silver ({formatINR((liveData?.metals?.silver?.price_inr || 0) * 100)}/kg)
+              24K ({formatINR(liveData?.metals?.gold_24k?.price_inr)}) • 22K ({formatINR(liveData?.metals?.gold_22k?.price_inr)}) • 18K ({formatINR(liveData?.metals?.gold_18k?.price_inr)}) • {t.metals.short_silver} ({formatINR((liveData?.metals?.silver?.price_inr || 0) * 100)}/kg)
             </p>
           </div>
 
@@ -1167,7 +1357,7 @@ export default function AurumDashboard() {
               className={`elder-voice-cta-btn ${isPlayingAudio ? "playing" : ""}`}
               onClick={handlePlayVoicePreview}
             >
-              {isPlayingAudio ? "⏹ आवाज रोकें (Stop Speaking)" : "🔊 आज का भाव सुनें (Tap to Listen)"}
+              {isPlayingAudio ? t.voiceStopBtn : t.voiceListenBtn}
             </button>
             <button
               type="button"
@@ -1175,7 +1365,7 @@ export default function AurumDashboard() {
               style={{ padding: "10px 14px", fontSize: 12 }}
               onClick={() => setShowVoiceTranscript(!showVoiceTranscript)}
             >
-              {showVoiceTranscript ? "Hide Hindi Text" : "पढ़ें (Hindi Text)"}
+              {showVoiceTranscript ? t.voiceHideBtn : t.voiceReadBtn}
             </button>
             {!isStandalonePwa && (
               <button
@@ -1184,7 +1374,7 @@ export default function AurumDashboard() {
                 className="pwa-install-pill"
                 onClick={handleInstallPwaClick}
               >
-                📲 Install App Shortcut
+                {t.installPwaBtn}
               </button>
             )}
           </div>
@@ -1206,26 +1396,26 @@ export default function AurumDashboard() {
         <div className="card ticker-card" id="card-gold-24k">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>24K Fine Gold</h3>
-              <p>99.9% Pure Investment Bullion</p>
+              <h3>{t.metals.gold_24k_title}</h3>
+              <p>{t.metals.gold_24k_sub}</p>
             </div>
-            <span className="brand-badge">Per 10g</span>
+            <span className="brand-badge">{t.per10g}</span>
           </div>
 
           <div className="ticker-price-hero">
             {loading ? "Loading..." : formatINR(liveData?.metals.gold_24k.price_inr)}
           </div>
           <div className="ticker-subtext">
-            <span>Per Gram: {formatINR(liveData?.metals.gold_24k.price_per_gram)}</span>
+            <span>{t.perGram}: {formatINR(liveData?.metals.gold_24k.price_per_gram)}</span>
             <span>•</span>
-            <span>Tax Inclusive (1.18x)</span>
+            <span>{t.taxInclusive}</span>
           </div>
           {renderParityLine(liveData?.metals.gold_24k)}
           {renderShockBadge(liveData?.metals.gold_24k)}
 
           <div className="ma-meters">
             <div className="ma-meter-row">
-              <span className="ma-label">7-Day Moving Avg</span>
+              <span className="ma-label">{t.ma7}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_24k.ma7)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_24k.dev_ma7 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_24k.dev_ma7 || 0) > 0 ? "+" : ""}
@@ -1233,7 +1423,7 @@ export default function AurumDashboard() {
               </span>
             </div>
             <div className="ma-meter-row">
-              <span className="ma-label">15-Day Moving Avg</span>
+              <span className="ma-label">{t.ma15}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_24k.ma15)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_24k.dev_ma15 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_24k.dev_ma15 || 0) > 0 ? "+" : ""}
@@ -1241,7 +1431,7 @@ export default function AurumDashboard() {
               </span>
             </div>
             <div className="ma-meter-row">
-              <span className="ma-label">30-Day Moving Avg</span>
+              <span className="ma-label">{t.ma30}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_24k.ma30)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_24k.dev_ma30 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_24k.dev_ma30 || 0) > 0 ? "+" : ""}
@@ -1255,26 +1445,26 @@ export default function AurumDashboard() {
         <div className="card ticker-card" id="card-gold-22k">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>22K Standard Gold</h3>
-              <p>91.6% Pure Jewelry Grade (916 Hallmarked)</p>
+              <h3>{t.metals.gold_22k_title}</h3>
+              <p>{t.metals.gold_22k_sub}</p>
             </div>
-            <span className="brand-badge">Per 10g</span>
+            <span className="brand-badge">{t.per10g}</span>
           </div>
 
           <div className="ticker-price-hero">
             {loading ? "Loading..." : formatINR(liveData?.metals.gold_22k.price_inr)}
           </div>
           <div className="ticker-subtext">
-            <span>Per Gram: {formatINR(liveData?.metals.gold_22k.price_per_gram)}</span>
+            <span>{t.perGram}: {formatINR(liveData?.metals.gold_22k.price_per_gram)}</span>
             <span>•</span>
-            <span>24K × (22/24) Factor</span>
+            <span>{t.factor22k}</span>
           </div>
           {renderParityLine(liveData?.metals.gold_22k)}
           {renderShockBadge(liveData?.metals.gold_22k)}
 
           <div className="ma-meters">
             <div className="ma-meter-row">
-              <span className="ma-label">7-Day Moving Avg</span>
+              <span className="ma-label">{t.ma7}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_22k.ma7)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_22k.dev_ma7 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_22k.dev_ma7 || 0) > 0 ? "+" : ""}
@@ -1282,7 +1472,7 @@ export default function AurumDashboard() {
               </span>
             </div>
             <div className="ma-meter-row">
-              <span className="ma-label">15-Day Moving Avg</span>
+              <span className="ma-label">{t.ma15}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_22k.ma15)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_22k.dev_ma15 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_22k.dev_ma15 || 0) > 0 ? "+" : ""}
@@ -1290,7 +1480,7 @@ export default function AurumDashboard() {
               </span>
             </div>
             <div className="ma-meter-row">
-              <span className="ma-label">30-Day Moving Avg</span>
+              <span className="ma-label">{t.ma30}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_22k.ma30)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_22k.dev_ma30 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_22k.dev_ma30 || 0) > 0 ? "+" : ""}
@@ -1304,26 +1494,26 @@ export default function AurumDashboard() {
         <div className="card ticker-card" id="card-gold-18k">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>18K Jewelry Gold</h3>
-              <p>75.0% Pure Diamond Grade (750 Hallmarked)</p>
+              <h3>{t.metals.gold_18k_title}</h3>
+              <p>{t.metals.gold_18k_sub}</p>
             </div>
-            <span className="brand-badge">Per 10g</span>
+            <span className="brand-badge">{t.per10g}</span>
           </div>
 
           <div className="ticker-price-hero">
             {loading ? "Loading..." : formatINR(liveData?.metals.gold_18k.price_inr)}
           </div>
           <div className="ticker-subtext">
-            <span>Per Gram: {formatINR(liveData?.metals.gold_18k.price_per_gram)}</span>
+            <span>{t.perGram}: {formatINR(liveData?.metals.gold_18k.price_per_gram)}</span>
             <span>•</span>
-            <span>24K × (18/24) Factor</span>
+            <span>{t.factor18k}</span>
           </div>
           {renderParityLine(liveData?.metals.gold_18k)}
           {renderShockBadge(liveData?.metals.gold_18k)}
 
           <div className="ma-meters">
             <div className="ma-meter-row">
-              <span className="ma-label">7-Day Moving Avg</span>
+              <span className="ma-label">{t.ma7}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_18k.ma7)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_18k.dev_ma7 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_18k.dev_ma7 || 0) > 0 ? "+" : ""}
@@ -1331,7 +1521,7 @@ export default function AurumDashboard() {
               </span>
             </div>
             <div className="ma-meter-row">
-              <span className="ma-label">15-Day Moving Avg</span>
+              <span className="ma-label">{t.ma15}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_18k.ma15)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_18k.dev_ma15 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_18k.dev_ma15 || 0) > 0 ? "+" : ""}
@@ -1339,7 +1529,7 @@ export default function AurumDashboard() {
               </span>
             </div>
             <div className="ma-meter-row">
-              <span className="ma-label">30-Day Moving Avg</span>
+              <span className="ma-label">{t.ma30}</span>
               <span className="ma-val">{formatINR(liveData?.metals.gold_18k.ma30)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.gold_18k.dev_ma30 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.gold_18k.dev_ma30 || 0) > 0 ? "+" : ""}
@@ -1353,26 +1543,26 @@ export default function AurumDashboard() {
         <div className="card ticker-card" id="card-silver">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>999 Fine Silver</h3>
-              <p>99.9% Pure Physical Silver</p>
+              <h3>{t.metals.silver_title}</h3>
+              <p>{t.metals.silver_sub}</p>
             </div>
-            <span className="brand-badge">Per 10g</span>
+            <span className="brand-badge">{t.per10g}</span>
           </div>
 
           <div className="ticker-price-hero">
             {loading ? "Loading..." : formatINR(liveData?.metals.silver.price_inr)}
           </div>
           <div className="ticker-subtext">
-            <span>Per 1 KG: {formatINR(liveData?.metals.silver.price_per_kg)}</span>
+            <span>{t.perKg}: {formatINR(liveData?.metals.silver.price_per_kg)}</span>
             <span>•</span>
-            <span>Landed INR</span>
+            <span>{t.landedInr}</span>
           </div>
           {renderParityLine(liveData?.metals.silver, true)}
           {renderShockBadge(liveData?.metals.silver)}
 
           <div className="ma-meters">
             <div className="ma-meter-row">
-              <span className="ma-label">7-Day Moving Avg</span>
+              <span className="ma-label">{t.ma7}</span>
               <span className="ma-val">{formatINR(liveData?.metals.silver.ma7)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.silver.dev_ma7 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.silver.dev_ma7 || 0) > 0 ? "+" : ""}
@@ -1380,7 +1570,7 @@ export default function AurumDashboard() {
               </span>
             </div>
             <div className="ma-meter-row">
-              <span className="ma-label">15-Day Moving Avg</span>
+              <span className="ma-label">{t.ma15}</span>
               <span className="ma-val">{formatINR(liveData?.metals.silver.ma15)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.silver.dev_ma15 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.silver.dev_ma15 || 0) > 0 ? "+" : ""}
@@ -1388,7 +1578,7 @@ export default function AurumDashboard() {
               </span>
             </div>
             <div className="ma-meter-row">
-              <span className="ma-label">30-Day Moving Avg</span>
+              <span className="ma-label">{t.ma30}</span>
               <span className="ma-val">{formatINR(liveData?.metals.silver.ma30)}</span>
               <span className={`ma-dev-tag ${(liveData?.metals.silver.dev_ma30 || 0) < 0 ? "below" : "above"}`}>
                 {(liveData?.metals.silver.dev_ma30 || 0) > 0 ? "+" : ""}
@@ -1402,8 +1592,8 @@ export default function AurumDashboard() {
         <div className="card main-chart-card" id="analytics">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>30-Day Trend &amp; Moving Average Overlays</h3>
-              <p>Domestic Landed 24K Gold Price Trajectory with Benchmarks</p>
+              <h3>{t.chartTitle}</h3>
+              <p>{t.chartSub}</p>
             </div>
             <div className="chart-controls">
               <button
@@ -1458,14 +1648,14 @@ export default function AurumDashboard() {
         <div className="card calculator-card" id="calculator">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>Affordability Calculator</h3>
-              <p>Pure Deterministic Math (RULE-001)</p>
+              <h3>{t.calcTitle}</h3>
+              <p>{t.calcSub}</p>
             </div>
-            <span className="brand-badge">Zero LLM Math</span>
+            <span className="brand-badge">{t.calcBadge}</span>
           </div>
 
           <div className="calc-field">
-            <label htmlFor="budget-input">Your Budget in INR (₹)</label>
+            <label htmlFor="budget-input">{t.calcBudgetLabel}</label>
             <div className="calc-input-wrapper">
               <span className="calc-prefix">₹</span>
               <input
@@ -1480,37 +1670,63 @@ export default function AurumDashboard() {
           </div>
 
           <div className="calc-field">
-            <label>Select Precious Metal</label>
+            <label>{t.calcMetalLabel}</label>
             <div className="metal-selector-grid">
               <button
+                type="button"
                 className={`chart-btn ${calcMetal === "gold_24k" ? "active" : ""}`}
                 onClick={() => setCalcMetal("gold_24k")}
               >
-                24K Gold
+                {t.metals.short_24k}
               </button>
               <button
+                type="button"
                 className={`chart-btn ${calcMetal === "gold_22k" ? "active" : ""}`}
                 onClick={() => setCalcMetal("gold_22k")}
               >
-                22K Gold
+                {t.metals.short_22k}
               </button>
               <button
+                type="button"
                 className={`chart-btn ${calcMetal === "gold_18k" ? "active" : ""}`}
                 onClick={() => setCalcMetal("gold_18k")}
               >
-                18K Gold
+                {t.metals.short_18k}
               </button>
               <button
+                type="button"
                 className={`chart-btn ${calcMetal === "silver" ? "active" : ""}`}
                 onClick={() => setCalcMetal("silver")}
               >
-                Silver
+                {t.metals.short_silver}
               </button>
             </div>
           </div>
 
           <div className="calc-field">
-            <label htmlFor="making-charge-input">Retail Jeweler Making Charge (%) — Optional</label>
+            <label>{t.calcTaxModeLabel}</label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+              <button
+                type="button"
+                id="btn-calc-tax-inc"
+                className={`chart-btn ${calcTaxMode === "tax_inclusive" ? "active" : ""}`}
+                onClick={() => setCalcTaxMode("tax_inclusive")}
+              >
+                {t.calcTaxModeInc}
+              </button>
+              <button
+                type="button"
+                id="btn-calc-ex-gst"
+                className={`chart-btn ${calcTaxMode === "ex_gst" ? "active" : ""}`}
+                onClick={() => setCalcTaxMode("ex_gst")}
+              >
+                {t.calcTaxModeExGst}
+              </button>
+            </div>
+          </div>
+
+          <div className="calc-field">
+            <label htmlFor="making-charge-input">{t.calcMakingLabel}</label>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 6 }}>
               {[0, 8, 12, 18].map((pct) => (
                 <button
@@ -1541,19 +1757,19 @@ export default function AurumDashboard() {
           {/* Unit Conversion Results */}
           <div className="calc-units-grid">
             <div className="unit-box">
-              <h4>Grams</h4>
+              <h4>{t.calcUnitGrams}</h4>
               <div className="unit-value">{calcResults.grams} g</div>
             </div>
             <div className="unit-box">
-              <h4>Tolas (11.66g)</h4>
+              <h4>{t.calcUnitTolas}</h4>
               <div className="unit-value">{calcResults.tolas} Tola</div>
             </div>
             <div className="unit-box">
-              <h4>Sovereign / Pavan</h4>
+              <h4>{t.calcUnitPavans}</h4>
               <div className="unit-value">{calcResults.pavans} Pav</div>
             </div>
             <div className="unit-box">
-              <h4>Troy Ounces</h4>
+              <h4>{t.calcUnitOunces}</h4>
               <div className="unit-value">{calcResults.ounces} oz</div>
             </div>
           </div>
@@ -1561,25 +1777,31 @@ export default function AurumDashboard() {
           {/* Landed Cost Breakdown */}
           <div className="tax-breakdown-box">
             <div className="tax-row">
-              <span>Pure Bullion Value:</span>
+              <span>{t.calcPureMetal}</span>
               <span>{formatINR(calcResults.base)}</span>
             </div>
             <div className="tax-row">
-              <span>Import Customs Duty (15%):</span>
+              <span>{t.calcDuty}</span>
               <span>{formatINR(calcResults.duty)}</span>
             </div>
             {makingChargePct > 0 && (
               <div className="tax-row">
-                <span>Jewelry Making ({makingChargePct}%):</span>
+                <span>{t.calcMaking} ({makingChargePct}%):</span>
                 <span>{formatINR(calcResults.making)}</span>
               </div>
             )}
             <div className="tax-row">
-              <span>Physical Bullion GST (3%):</span>
+              <span>{calcTaxMode === "ex_gst" ? t.calcGstExempt : t.calcGst}</span>
               <span>{formatINR(calcResults.gst)}</span>
             </div>
             <div className="tax-row total">
-              <span>{makingChargePct > 0 ? "Total Retail Outlay:" : "Total Landed Outlay:"}</span>
+              <span>
+                {calcTaxMode === "ex_gst"
+                  ? t.calcTotalExGst
+                  : makingChargePct > 0
+                  ? t.calcTotalRetail
+                  : t.calcTotalLanded}
+              </span>
               <span>{formatINR(calcBudget)}</span>
             </div>
           </div>
@@ -1589,14 +1811,15 @@ export default function AurumDashboard() {
         <Market2026Observatory
           data={historyData.yearly_2026 || (initialYearly2026 as Yearly2026Data)}
           formatINR={formatINR}
+          lang={uiLang}
         />
 
         {/* Machine Learning Lab & Multi-Model Benchmark Suite (12 cols) */}
         <div className="card ml-lab-card" id="ml-lab">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>Quantitative Intelligence &amp; Multi-Model Gating Protocol</h3>
-              <p>Rigorous Walk-Forward Backtesting (Spec §4.2, RULE-016 &amp; RULE-017)</p>
+              <h3>{t.mlLabTitle}</h3>
+              <p>{t.mlLabSub}</p>
             </div>
             <span className="brand-badge" style={{ borderColor: "rgba(239, 68, 68, 0.4)", color: "#F87171" }}>
               Gated Invariant
@@ -1739,17 +1962,17 @@ export default function AurumDashboard() {
         <div className="card alert-config-card" id="alerts">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>Live Alert Console &amp; Trigger Generator</h3>
-              <p>Configure Deterministic Target Price Alerts (Spec §6)</p>
+              <h3>{t.alertsTitle}</h3>
+              <p>{t.alertsSub}</p>
             </div>
             <span className="brand-badge" style={{ background: "rgba(16, 185, 129, 0.15)", color: "var(--emerald)", borderColor: "rgba(16, 185, 129, 0.3)" }}>
-              Supabase Wire
+              Supabase + VAPID Push
             </span>
           </div>
 
           <form onSubmit={handleCreateAlert} style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 6 }}>
             <div className="calc-field">
-              <label>Select Metal For Price Watch</label>
+              <label>{t.alertsWatchMetal}</label>
               <div className="metal-selector-grid">
                 <button
                   type="button"
@@ -1759,7 +1982,7 @@ export default function AurumDashboard() {
                     setAlertTargetPrice(125000);
                   }}
                 >
-                  24K Gold
+                  {t.metals.short_24k}
                 </button>
                 <button
                   type="button"
@@ -1769,7 +1992,7 @@ export default function AurumDashboard() {
                     setAlertTargetPrice(115000);
                   }}
                 >
-                  22K Gold
+                  {t.metals.short_22k}
                 </button>
                 <button
                   type="button"
@@ -1779,7 +2002,7 @@ export default function AurumDashboard() {
                     setAlertTargetPrice(94000);
                   }}
                 >
-                  18K Gold
+                  {t.metals.short_18k}
                 </button>
                 <button
                   type="button"
@@ -1789,13 +2012,13 @@ export default function AurumDashboard() {
                     setAlertTargetPrice(1500);
                   }}
                 >
-                  Silver
+                  {t.metals.short_silver}
                 </button>
               </div>
             </div>
 
             <div className="calc-field">
-              <label htmlFor="alert-target-input">Target Price in INR (Per 10 Grams)</label>
+              <label htmlFor="alert-target-input">{t.alertsTargetLabel}</label>
               <div className="calc-input-wrapper">
                 <span className="calc-prefix">₹</span>
                 <input
@@ -1812,7 +2035,7 @@ export default function AurumDashboard() {
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div className="calc-field">
-                <label htmlFor="alert-chat-input">Telegram Chat ID</label>
+                <label htmlFor="alert-chat-input">{t.alertsChatIdLabel}</label>
                 <input
                   id="alert-chat-input"
                   type="text"
@@ -1824,7 +2047,7 @@ export default function AurumDashboard() {
                 />
               </div>
               <div className="calc-field">
-                <label htmlFor="alert-otp-input">Web Link OTP (via /web_link)</label>
+                <label htmlFor="alert-otp-input">{t.alertsOtpLabel}</label>
                 <input
                   id="alert-otp-input"
                   type="text"
@@ -1840,7 +2063,7 @@ export default function AurumDashboard() {
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div className="calc-field">
-                <label htmlFor="alert-shock-toggle">Sudden Rise / Fall Radar</label>
+                <label htmlFor="alert-shock-toggle">{t.alertsShockToggleLabel}</label>
                 <button
                   id="alert-shock-toggle"
                   type="button"
@@ -1848,11 +2071,11 @@ export default function AurumDashboard() {
                   style={{ width: "100%", padding: "10px 12px" }}
                   onClick={() => setShockAlertsEnabled(!shockAlertsEnabled)}
                 >
-                  {shockAlertsEnabled ? "🔔 Shocks Active" : "🔕 Shocks Muted"}
+                  {shockAlertsEnabled ? t.alertsShockOn : t.alertsShockOff}
                 </button>
               </div>
               <div className="calc-field">
-                <label htmlFor="alert-shock-pct">Custom 1D Sensitivity (%)</label>
+                <label htmlFor="alert-shock-pct">{t.alertsThresholdLabel}</label>
                 <input
                   id="alert-shock-pct"
                   type="number"
@@ -1870,10 +2093,10 @@ export default function AurumDashboard() {
 
             <button type="submit" className="chat-send-btn" style={{ padding: "12px", width: "100%" }} disabled={alertLoading || !isOnline}>
               {!isOnline
-                ? "Offline Mode — Reconnect Internet to Save Alerts"
+                ? t.alertsSubmitOffline
                 : alertLoading
-                ? "Registering Alert in Supabase..."
-                : "Register / Test Price & Shock Trigger"}
+                ? t.alertsSubmitBusy
+                : t.alertsSubmitBtn}
             </button>
           </form>
 
@@ -1892,22 +2115,68 @@ export default function AurumDashboard() {
               )}
             </div>
           )}
+
+          {/* Phone Lock-Screen PWA Push Alerts (Zero Telegram Needed) */}
+          <div className="push-alert-panel" id="pwa-push-panel">
+            <div className="push-alert-header">
+              <div>
+                <h4 style={{ fontSize: 14, color: "var(--text-main)", marginBottom: 2 }}>{t.pushBoxTitle}</h4>
+                <p style={{ fontSize: 12, color: "var(--text-muted)" }}>{t.pushBoxSub}</p>
+              </div>
+              {pushSubscribed && (
+                <span className="brand-badge" style={{ background: "rgba(16, 185, 129, 0.18)", color: "var(--emerald)", borderColor: "rgba(16, 185, 129, 0.4)" }}>
+                  {t.pushEnabledBadge}
+                </span>
+              )}
+            </div>
+
+            {pushSupported ? (
+              <div className="push-alert-actions">
+                <button
+                  type="button"
+                  id="btn-enable-web-push"
+                  className="pwa-install-pill"
+                  onClick={handleEnableOrUpdatePush}
+                  disabled={pushBusy || !isOnline || !pushVapidPublicKey}
+                >
+                  {pushBusy ? "..." : pushSubscribed ? t.pushUpdateBtn : t.pushEnableBtn}
+                </button>
+                {pushSubscribed && (
+                  <button
+                    type="button"
+                    id="btn-disable-web-push"
+                    className="sync-refresh-btn"
+                    onClick={handleDisablePush}
+                    disabled={pushBusy}
+                  >
+                    {t.pushDisableBtn}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p style={{ fontSize: 12, color: "var(--text-muted)" }}>{t.pushUnsupportedMsg}</p>
+            )}
+
+            {pushFeedback && (
+              <p style={{ fontSize: 12, color: pushFeedback.ok ? "var(--emerald)" : "var(--ruby)" }}>
+                {pushFeedback.msg}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Landed Bullion Arbitrage & Customs Breakdown (span 6) */}
         <div className="card arbitrage-card">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>International vs. Domestic Landed Arbitrage</h3>
-              <p>Transparent Statutory Breakdown (Duty 15% + GST 3%)</p>
+              <h3>{t.arbitrageTitle}</h3>
+              <p>{t.arbitrageSub}</p>
             </div>
-            <span className="brand-badge">CBIC Compliant</span>
+            <span className="brand-badge">{t.arbitrageBadge}</span>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 4 }}>
-            <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>
-              International spot gold (COMEX / London LBMA) is quoted in USD per Troy Ounce (31.1035g). To reach the Indian retail counter, three mandatory conversions occur:
-            </p>
+            <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>{t.arbitrageIntro}</p>
 
             <div className="tax-breakdown-box">
               <div className="tax-row">
@@ -1986,6 +2255,7 @@ export default function AurumDashboard() {
                 className="audio-play-btn"
                 onClick={handlePlayVoicePreview}
                 title="Listen to Hindi voice briefing"
+                aria-label="Listen to Hindi voice briefing"
                 id="btn-play-voice-demo"
               >
                 {isPlayingAudio ? "⏸" : "▶"}
@@ -1998,8 +2268,8 @@ export default function AurumDashboard() {
         <div className="card sandbox-card" id="chat-sandbox">
           <div className="card-header">
             <div className="card-title-group">
-              <h3>Web Conversation Sandbox</h3>
-              <p>Test the Hindi Persona &amp; Safety Guardrails</p>
+              <h3>{t.sandboxTitle}</h3>
+              <p>{t.sandboxSub}</p>
             </div>
             <span className="brand-badge">Gemini 3.8 Flash</span>
           </div>
@@ -2110,7 +2380,7 @@ export default function AurumDashboard() {
           <div className="footer-story-info">
             <div className="footer-story-icon">📜</div>
             <div className="footer-story-text">
-              <h4>The Chronicle of Aurum AI — Written with Ink &amp; Feather</h4>
+              <h4>{t.footerChronicleTitle}</h4>
               <p>
                 An engineering memoir &amp; econometric whitepaper by Lead AI/ML Engineer Harsh Kumar Gupta. Experience the full story from a kitchen table household dilemma to 781-day cross-asset econometrics, full-year 2026 supercycle analysis, and the physical bullion friction invariant.
               </p>
@@ -2123,7 +2393,7 @@ export default function AurumDashboard() {
               onClick={() => setIsJournalOpen(true)}
               id="btn-open-journal-popup"
             >
-              <span>📜 Read The Story (Vintage Pop-Up)</span>
+              <span>{t.footerStoryPopupBtn}</span>
             </button>
             <a
               href="/journal"
@@ -2131,7 +2401,7 @@ export default function AurumDashboard() {
               title="Open dedicated standalone story page"
               id="link-journal-standalone-page"
             >
-              <span>Dedicated Page ↗</span>
+              <span>{t.footerStoryPageBtn}</span>
             </a>
           </div>
         </div>
@@ -2223,7 +2493,7 @@ export default function AurumDashboard() {
           </div>
 
           <div className="footer-meta-links">
-            <span className="footer-version-tag">Release v3.5 (Installable PWA, Offline Vault &amp; Elder Voice UX)</span>
+            <span className="footer-version-tag">Release v3.7 (EN/हिंदी Toggle, VAPID Push Alerts &amp; Ex-GST Parity)</span>
             <a
               href="https://github.com/HarshkumarG007/AurumAI"
               target="_blank"
@@ -2262,7 +2532,15 @@ export default function AurumDashboard() {
           className={`elder-voice-cta-btn ${isPlayingAudio ? "playing" : ""}`}
           onClick={handlePlayVoicePreview}
         >
-          {isPlayingAudio ? "⏹ रोकें" : "🔊 भाव सुनें"}
+          {isPlayingAudio ? t.mobileVoicePlaying : t.mobileVoiceIdle}
+        </button>
+        <button
+          type="button"
+          className={`lang-toggle-pill ${uiLang === "hi" ? "active" : ""}`}
+          onClick={toggleUiLang}
+          aria-label="Toggle Language English or Hindi"
+        >
+          {uiLang === "hi" ? "EN" : "हिंदी"}
         </button>
         <button
           type="button"
@@ -2270,7 +2548,7 @@ export default function AurumDashboard() {
           onClick={toggleElderMode}
           aria-label="Toggle Simple Elder View"
         >
-          {elderMode ? "Full" : "👵 सरल"}
+          {elderMode ? t.mobileElderOn : t.mobileElderOff}
         </button>
       </div>
     </div>

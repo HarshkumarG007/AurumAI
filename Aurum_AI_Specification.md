@@ -1,6 +1,6 @@
 # Aurum AI — Voice-Native Gold & Silver Market Agent: Specification
 
-**Version:** 3.5 — 2026-12-13 (Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion; v3.4 Inline UX/OTP; v3.3 Shocks/STT)
+**Version:** 3.7 — 2026-12-16 (EN/हिंदी Devanagari Toggle, VAPID Web Push Alerts, Ex-GST Parity & Lighthouse CI Gate; v3.6 15m Self-Heal; v3.5 Chrome PWA)
 **Supersedes:** `PRD.md`, `architecture.md`, `design.md` from the prior round — where they conflict, this document is authoritative. `rules.md`/`task.md` are superseded by the companion `Aurum_AI_Build_Rules_and_Prompt.md`.
 **Maps to the requested 17-section format:** §1–13 and §16–17 below; engineering rules and the build prompt live in the companion document (their requested §14–15).
 
@@ -147,6 +147,12 @@ alert_history (
 chat_log (
     id, chat_id, message_type, content, model_used, used_tts, created_at
 )  -- retention: 90 days, then purged; this is a personal-use bot, not a data product
+
+push_subscriptions (
+    endpoint_hash PRIMARY KEY, endpoint, p256dh, auth,
+    preferred_metal, target_price_inr, shock_alerts_enabled, custom_shock_pct,
+    last_notified_at, created_at, updated_at
+)  -- RLS enabled (service role only); CWE-918 push endpoint allowlisted
 ```
 
 `trend_signal_validated` defaulting to `FALSE` means a freshly-added, unvalidated model can never accidentally surface to the user just by existing in the table — the default is silence, not confidence.
@@ -229,9 +235,12 @@ Same table as the prior round's `architecture.md`, extended:
 |---|---|---|
 | `POST` | `/api/telegram/webhook` | Telegram secret token header (`X-Telegram-Bot-Api-Secret-Token`) |
 | `POST` | `/api/alerts/create` | IP rate-limited; demo IDs / admin secret / one-time Telegram `/web_link` OTP |
+| `GET` | `/api/push/vapid-key` | Public VAPID key probe (`never` exposes `VAPID_PRIVATE_KEY`) |
+| `POST` / `DELETE` | `/api/push/subscribe` | IP rate-limited; CWE-918 HTTPS push gateway allowlist validation |
+| `GET` | `/api/market/live` | Public rate snapshot with `15m` Yahoo self-heal, `?force=1` & `ex_gst_price_inr` (`1.15×`) |
 | `GET` | `/api/health` | Public non-secret health & migration readiness probe |
 | `POST` | `/api/cron/update-prices` | Shared secret, invoked only by the GitHub Actions workflow, never public |
-| `POST` | `/api/cron/process-alerts` | Same |
+| `POST` | `/api/cron/process-alerts` | Shared secret (`CRON_SECRET`); evaluates both Telegram `users` & PWA `push_subscriptions` |
 
 ---
 

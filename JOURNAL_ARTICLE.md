@@ -372,6 +372,15 @@ After shipping the 2026 Supercycle Observatory and 18K Gold support in v3.1, one
 
 ---
 
+## 9C. Addendum (Releases v3.6–v3.7 — December 16, 2026): Ex-GST Wholesale/City Parity, EN/हिंदी Devanagari UI, VAPID Web Push & Lighthouse CI Gate
+
+On **December 16, 2026**, comparing Aurum AI's statutory tax-inclusive counter rate (`₹1,29,119.69/10g` at `1.18×`) against Varanasi city bullion aggregator quotes (`₹1,27,900/10g`) illuminated a classic retail pricing asymmetry: city aggregators typically quote **Ex-GST rates** (`3%` GST excluded) plus a ~`1.5%` regional bullion dealer premium over MCX duty parity (`1.15×`), while our 2-hour Supabase cache lag delayed intraday COMEX dip reflection.
+
+- **Ex-GST Parity & 15-Minute Runtime Self-Heal (`v3.6`):** Tightened `STALE_AFTER_MS` to **15 minutes**, implemented concurrent Yahoo fetch deduplication (`inflightSyncPromise`) with a 60-second anti-429 guard plus manual `?force=1` / `X-Aurum-Force-Sync: 1` sync bypass, and surfaced deterministic `ex_gst_price_inr` (`1.15×`) and `est_city_ex_gst_inr` (`+1.5%` domestic spread) across `/api/market/live`, Telegram `/rates`, the daily digest, `#calculator` (`Tax-Inclusive 1.18x` vs `Ex-GST 1.15x` mode), all four bullion ticker cards, and the dynamic COMEX/FX Arbitrage Explorer.
+- **Full Devanagari `EN / हिंदी` Interface, Zero-Cost VAPID Web Push & CI Accessibility Gate (`v3.7`):** Added a persistent `EN / हिंदी` switch ([`app/lib/i18n.ts`](./app/lib/i18n.ts)) translating every visible UI card, calculator row, and elder button into pure Devanagari; wired **$0 VAPID Web Push shock alerts** (`web-push` + CWE-918 push host allowlist + RLS-locked `push_subscriptions` + 48h cooldown + `410 Gone` pruning inside [`agent/alerts/push_service.ts`](./agent/alerts/push_service.ts) and [`public/sw.js`](./public/sw.js)) so installed PWA users receive phone lock-screen shock alerts without Telegram; fixed WCAG AA contrast badges (`#FCA5A5` / `#B91C1C`) and SSR timestamp hydration (`Error #418`); and gated GitHub Actions CI with [`scripts/ci_pwa_lighthouse_gate.mjs`](./scripts/ci_pwa_lighthouse_gate.mjs) achieving **84 / 84 passing tests** (`24 Py + 60 TS`) alongside Lighthouse **100 Accessibility / 97+ Performance / 100 Best Practices / 100 SEO**.
+
+---
+
 ## 10. Reflections of an AI/ML Systems Engineer
 
 Building Aurum AI demonstrated that **the hallmark of responsible AI engineering is not the complexity of the models we deploy, but the rigor of the safeguards we enforce.**

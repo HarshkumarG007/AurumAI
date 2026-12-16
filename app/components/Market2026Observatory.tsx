@@ -169,9 +169,10 @@ export interface Yearly2026Data {
 interface Market2026ObservatoryProps {
   data: Yearly2026Data;
   formatINR: (val: number | undefined | null) => string;
+  lang?: "en" | "hi";
 }
 
-export default function Market2026Observatory({ data, formatINR }: Market2026ObservatoryProps) {
+export default function Market2026Observatory({ data, formatINR, lang = "en" }: Market2026ObservatoryProps) {
   const [metalView, setMetalView] = useState<"gold_24k" | "gold_22k" | "gold_18k" | "silver_1kg">("gold_24k");
   const [activeTab, setActiveTab] = useState<"recent" | "extremes" | "monthly">("recent");
   const [sessionFilter, setSessionFilter] = useState<"recent15" | "shocks">("recent15");
@@ -305,13 +306,19 @@ export default function Market2026Observatory({ data, formatINR }: Market2026Obs
       <div className="card-header">
         <div className="card-title-group">
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <h3>2026 Bullion Supercycle: Rises, Drops, Peaks &amp; Troughs</h3>
+            <h3>
+              {lang === "hi"
+                ? "2026 बुुलियन सुपरसाइकल: उच्चतम, न्यूनतम और अचानक झटके"
+                : "2026 Bullion Supercycle: Rises, Drops, Peaks & Troughs"}
+            </h3>
             <span className="brand-badge" style={{ background: "rgba(212, 175, 55, 0.16)", borderColor: "var(--gold-primary)", color: "var(--gold-light)" }}>
-              Full-Year 2026 Audit ({meta.trading_days} Sessions)
+              {lang === "hi" ? `पूरा 2026 डेटा (${meta.trading_days} दिन)` : `Full-Year 2026 Audit (${meta.trading_days} Sessions)`}
             </span>
           </div>
           <p>
-            Verified COMEX &amp; Indian Landed (1.18×) Market History for 24K, 22K, 18K Gold &amp; Silver from {meta.start_date} through {meta.end_date}
+            {lang === "hi"
+              ? `${meta.start_date} से ${meta.end_date} तक 24K, 22K, 18K सोना और चांदी का प्रमाणित भारतीय इतिहास (1.18× टैक्स सहित)`
+              : `Verified COMEX & Indian Landed (1.18×) Market History for 24K, 22K, 18K Gold & Silver from ${meta.start_date} through ${meta.end_date}`}
           </p>
         </div>
 

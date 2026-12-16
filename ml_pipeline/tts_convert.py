@@ -99,6 +99,7 @@ def build_daily_briefing_payload(cache_json_path: str | Path | None = None) -> t
         "fetched_at": fetched_at,
         "voice": DEFAULT_VOICE,
         "gold_24k_inr": g24,
+        "ex_gst_24k_inr": round((g24 / (1.0 + duty + gst)) * (1.0 + duty), 2),
         "gold_22k_inr": g22,
         "gold_18k_inr": g18,
         "silver_10g_inr": silver_10g,

@@ -1,6 +1,6 @@
 # Aurum AI — Engineering Rules & AI Agent Build Prompt
 
-**Version:** 3.5 — 2026-12-13 (Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion; v3.4 2026-12-13; v2.0 2026-09-27)
+**Version:** 3.7 — 2026-12-16 (EN/हिंदी Devanagari Toggle, VAPID Web Push, Ex-GST Parity & CI Lighthouse Gate; v3.6 15m Self-Heal; v3.5 Chrome PWA)
 **Companion to:** `Aurum_AI_Specification.md` — read that first; this document assumes it.
 **Maps to the source master prompt's §24–26** (implementation phases, engineering rules, and the build prompt to hand to an agent).
 
@@ -73,7 +73,7 @@ RULE-030: CI/CD Runner Provisioning: Provision system-level binaries (FFmpeg) wi
 
 ---
 
-## Part 2 — Implementation Roadmap (Phases 1–19 Overview & Acceptance Criteria)
+## Part 2 — Implementation Roadmap (Phases 1–21 Overview & Acceptance Criteria)
 
 | Phase | Objective | Acceptance Criteria |
 |---|---|---|
@@ -89,6 +89,8 @@ RULE-030: CI/CD Runner Provisioning: Provision system-level binaries (FFmpeg) wi
 | **16–17. Autonomous Self-Refresh & Voice STT** | Twice-daily `[skip ci]` workflow, runtime Yahoo self-heal, `/rates`, `/shocks`, `/2026`, `/alerts`, STT | **63/63 tests green** (`23 Py + 40 TS`); live self-sustaining bot commits active Dec 11–12 |
 | **18. Inline Bot UX, Jewelry Estimator & OTP Sync** | Inline Telegram keyboards, `0–35%` making-charge calculator (`RULE-001`), `/web_link` HMAC OTP, `/api/health` | **68/68 tests green** (`23 Py + 45 TS`); live autonomous cron synced through Dec 12 |
 | **19. Installable Chrome PWA, Offline Cache & Elder Voice** | `app/manifest.ts`, `public/sw.js`, `localStorage` snapshot vault, Hero/Sticky Voice Dock + `SwaraNeural` MP3, Elder Mode | **74/74 tests green** (`24 Py + 50 TS`); offline Playwright reload + `0px` mobile/desktop overflow |
+| **20. Ex-GST Parity & 15m Live Self-Heal (`v3.6`)** | Tighten `STALE_AFTER_MS` to 15m, add `?force=1` / `X-Aurum-Force-Sync` + inflight dedup, deterministic `ex_gst_price_inr` (`1.15×`) & Est. City (`+1.5%`) | **78/78 tests green** (`24 Py + 54 TS`); live production `/api/market/live?force=1` verified green |
+| **21. EN/हिंदी Toggle, VAPID Push & Lighthouse CI (`v3.7`)** | Full Devanagari UI (`app/lib/i18n.ts`), zero-cost VAPID Web Push (`/api/push/*`, `push_subscriptions`), Calculator/Telegram Ex-GST parity, Chrome Lighthouse CI gate | **84/84 tests green** (`24 Py + 60 TS`); Lighthouse **Accessibility 100**, **Perf 97**, **0px overflow** |
 
 ---
 

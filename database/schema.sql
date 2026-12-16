@@ -1,5 +1,5 @@
 -- Aurum AI Database Schema
--- Version: 3.3 (2026-12-10 — Added 18K Gold + customizable sudden shock alert preferences)
+-- Version: 3.7 (2026-12-16 — Added 18K Gold, customizable sudden shock preferences & PWA Web Push)
 -- Compliant with Aurum_AI_Specification.md §7 and RULE-017
 
 -- 1. Users table
@@ -62,3 +62,21 @@ CREATE TABLE IF NOT EXISTS chat_log (
 
 CREATE INDEX IF NOT EXISTS idx_chat_log_created_at ON chat_log (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_chat_log_chat_id ON chat_log (chat_id);
+
+-- 5. PWA Web Push Subscriptions table (No Telegram Required; RLS locked to service role)
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+    endpoint_hash TEXT PRIMARY KEY,
+    endpoint TEXT NOT NULL,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    preferred_metal TEXT NOT NULL DEFAULT 'gold_24k' CHECK (preferred_metal IN ('gold_24k', 'gold_22k', 'gold_18k', 'silver')),
+    target_price_inr NUMERIC(12, 2),
+    shock_alerts_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    custom_shock_pct NUMERIC(5, 2) CHECK (custom_shock_pct IS NULL OR (custom_shock_pct >= 0.5 AND custom_shock_pct <= 15.0)),
+    last_notified_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_metal ON push_subscriptions (preferred_metal);
+-- Note: On Supabase Postgres, also run database/migrations/20261216_push_subscriptions.sql to enforce ROW LEVEL SECURITY.

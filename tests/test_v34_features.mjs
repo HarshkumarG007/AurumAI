@@ -220,7 +220,7 @@ describe("v3.4 Phase 18: Making Estimator, Inline Keyboards, OTP Link & Health",
     assert.strictEqual(res.status, 200);
     const json = await res.json();
     assert.strictEqual(json.ok, true);
-    assert.strictEqual(json.version, "3.5.0");
+    assert.strictEqual(json.version, "3.7.0");
     assert.strictEqual(json.market_feed.trend_signal_validated, false);
     assert.ok(json.datasets.yearly_2026_sessions >= 240);
     const rawStr = JSON.stringify(json);

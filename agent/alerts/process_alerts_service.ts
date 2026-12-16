@@ -7,6 +7,7 @@
 import { getMarketSnapshot, type MarketSnapshot, type MetalType } from "@/agent/tools/market_tools";
 import { classifyShockStatus, SHOCK_THRESHOLDS } from "@/agent/tools/live_market_sync";
 import { sendTelegramTextMessage } from "@/agent/telegram/sender";
+import { dispatchWebPushAlerts, type PushSubscriptionPayload } from "@/agent/alerts/push_service";
 import { MANDATORY_DISCLAIMER_HINDI } from "@/agent/utils/disclaimer";
 import { createClient } from "@supabase/supabase-js";
 
@@ -14,12 +15,19 @@ export interface ProcessAlertsDeps {
   supabaseClient?: any;
   snapshotProvider?: (metal: MetalType) => Promise<MarketSnapshot>;
   sendTelegram?: (chatId: number | string, text: string, forceDisclaimer?: boolean) => Promise<boolean>;
+  sendPushNotification?: (
+    subscription: PushSubscriptionPayload,
+    payloadJson: string
+  ) => Promise<{ ok: boolean; statusCode?: number }>;
 }
 
 export interface ProcessAlertsSummary {
   status: "ok" | "skipped";
   processedUsers?: number;
   firedAlerts?: number;
+  pushProcessed?: number;
+  pushFired?: number;
+  pushPruned?: number;
   thresholds?: typeof SHOCK_THRESHOLDS;
   alerts?: Array<Record<string, unknown>>;
   note?: string;
@@ -54,21 +62,18 @@ export async function runProcessAlertsJob(deps: ProcessAlertsDeps = {}): Promise
     const { data: baseUsers, error: baseUserErr } = await supabase
       .from("users")
       .select("chat_id, preferred_metal, target_price_inr");
-    if (baseUserErr) {
-      return { status: "ok", processedUsers: 0, firedAlerts: 0, alerts: [] };
+    if (!baseUserErr) {
+      users = baseUsers;
+    } else {
+      users = [];
     }
-    users = baseUsers;
-  }
-
-  if (!users || users.length === 0) {
-    return { status: "ok", processedUsers: 0, firedAlerts: 0, alerts: [] };
   }
 
   const firedAlerts: Array<Record<string, unknown>> = [];
   const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
   const snapshotCache = new Map<MetalType, MarketSnapshot>();
 
-  for (const user of users) {
+  for (const user of users || []) {
     const metal = ((user.preferred_metal as MetalType) || "gold_24k");
     let snapshot = snapshotCache.get(metal);
     if (!snapshot) {
@@ -198,10 +203,26 @@ export async function runProcessAlertsJob(deps: ProcessAlertsDeps = {}): Promise
     }
   }
 
+  const pushSummary = await dispatchWebPushAlerts({
+    supabaseClient: supabase,
+    snapshotProvider: async (metal) => {
+      let cached = snapshotCache.get(metal);
+      if (!cached) {
+        cached = await getSnap(metal);
+        snapshotCache.set(metal, cached);
+      }
+      return cached;
+    },
+    sendPushNotification: deps.sendPushNotification,
+  });
+
   return {
     status: "ok",
-    processedUsers: users.length,
+    processedUsers: (users || []).length,
     firedAlerts: firedAlerts.length,
+    pushProcessed: pushSummary.pushProcessed,
+    pushFired: pushSummary.pushFired,
+    pushPruned: pushSummary.pushPruned,
     thresholds: SHOCK_THRESHOLDS,
     alerts: firedAlerts,
   };

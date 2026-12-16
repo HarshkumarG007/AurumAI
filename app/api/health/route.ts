@@ -16,13 +16,14 @@ export async function GET() {
   let supabaseReachable = false;
   let gold18kReady = false;
   let alertPrefsReady = false;
+  let pushAlertsReady = false;
   let latestDbFetchedAt: string | null = null;
 
   if (supabaseConfigured && supabaseUrl && supabaseKey) {
     try {
       const supabase = createClient(supabaseUrl, supabaseKey);
 
-      const [{ data: latestRow, error: latestErr }, { data: g18Row, error: g18Err }, { error: prefErr }] =
+      const [{ data: latestRow, error: latestErr }, { data: g18Row, error: g18Err }, { error: prefErr }, { error: pushErr }] =
         await Promise.all([
           supabase
             .from("market_data")
@@ -32,6 +33,7 @@ export async function GET() {
             .maybeSingle(),
           supabase.from("market_data").select("id").eq("metal", "gold_18k").limit(1),
           supabase.from("users").select("shock_alerts_enabled, custom_shock_pct").limit(1),
+          supabase.from("push_subscriptions").select("endpoint_hash").limit(1),
         ]);
 
       if (!latestErr) {
@@ -43,6 +45,9 @@ export async function GET() {
       }
       if (!prefErr) {
         alertPrefsReady = true;
+      }
+      if (!pushErr) {
+        pushAlertsReady = true;
       }
     } catch {
       supabaseReachable = false;
@@ -73,7 +78,7 @@ export async function GET() {
     {
       ok: true,
       status: isHealthy ? "healthy" : "degraded",
-      version: "3.5.0",
+      version: "3.7.0",
       checked_at: checkedAt,
       supabase: {
         configured: supabaseConfigured,
@@ -82,6 +87,7 @@ export async function GET() {
         migrations: {
           gold_18k_rows_detected: gold18kReady,
           alert_preferences_ready: alertPrefsReady,
+          push_alerts_ready: pushAlertsReady,
         },
       },
       market_feed: {

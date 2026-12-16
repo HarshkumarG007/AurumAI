@@ -1,4 +1,5 @@
 # Dependencies & Build artifacts
+.vercel/
 node_modules/
 .next/
 out/
@@ -34,3 +35,4 @@ desktop.ini
 Screenshot_*.jpg
 Screenshot_*.png
 
+.vercel

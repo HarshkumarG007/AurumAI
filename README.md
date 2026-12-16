@@ -244,13 +244,14 @@ The Web Command Center is built with vanilla CSS glassmorphism and fluid typogra
 
 **Live Deployment URL:** [https://aurumai-opal.vercel.app](https://aurumai-opal.vercel.app)
 
-#### Feature 1: Live Bullion Tickers, Elder One-Tap Voice & Offline PWA Shortcut (`v3.5`)
+#### Feature 1: Live Bullion Tickers, EN/हिंदी Toggle, Ex-GST Parity, Elder Voice & Offline PWA (`v3.7`)
 ![Web Command Center Desktop Hero](docs/screenshots/web_command_center_hero.png)
-![Elder Simple Mode, Offline Cached Rate Vault & Devanagari Transcript](docs/screenshots/web_elder_simple_offline.png)
+![Devanagari Hindi Interface, Elder Simple Mode & Ex-GST Parity Cards](docs/screenshots/web_elder_simple_offline.png)
 
-1. **One-Tap Elder Voice Companion (`#elder-voice-bar` & Sticky Mobile Dock):** Prominent `🔊 आज का भाव सुनें (Tap to Listen)` gold button right above the ticker cards (plus thumb-accessible bottom dock on `<768px` mobile) plays twice-daily **`hi-IN-SwaraNeural` Studio MP3** (`public/audio/daily_briefing.mp3`) or slows-down (`rate: 0.88`) OS Hindi speech reading exact live `24K`, `22K`, `18K`, and `Silver` prices + 15-day benchmark + disclaimer, alongside an expandable **large-font Devanagari script** box.
-2. **Installable Chrome PWA & Offline Rate Vault (`app/manifest.ts` + `public/sw.js`):** Click **`📲 Install App Shortcut`** in Chrome (Android/Desktop) or *Share → Add to Home Screen* on iOS Safari to launch Aurum AI directly from your home screen. Every online sync saves the latest snapshot to `localStorage` and Service Worker cache so opening offline displays an honest amber **Offline Mode Active** banner with your last synced prices and resumes live syncing automatically upon reconnect.
-3. **👵 सरल व्यू (Elder Simple Mode) & 4 Live Tickers:** 1-tap toggle switches to enlarged price typography and hides dense ML/econometric panels for non-technical family users while preserving **24K**, **22K (916)**, **18K (750)** Gold and **999 Silver** landed quotes ($1.18\times$ duty/GST), MA7/15/30 badges, and 5-minute auto-polling.
+1. **Full Devanagari `EN / हिंदी` Toggle & 👵 सरल व्यू (`app/lib/i18n.ts`):** One-tap topbar/mobile toggle switches the entire interface cleanly between English and Devanagari (`24K शुद्ध सोना`, `22K गहना सोना`, `18K हीरा-गहना सोना`, `999 शुद्ध चांदी`, `बजट कैलकुलेटर`), auto-activating in Elder Simple Mode with accessible high-contrast tags (**Lighthouse Accessibility = 100**).
+2. **Ex-GST Wholesale (`1.15×`) & Est. City Reference + 15m Live Self-Heal:** Every bullion card displays statutory Landed (`1.18×`) alongside a 2-line `.ticker-parity-pill` showing **Ex-GST (`1.15×`)** and **Est. City Retail (`+1.5%`)** for direct comparison with city aggregators (Groww/IBJA), backed by a **15-minute Yahoo Chart self-heal threshold** and instant manual `?force=1` / `X-Aurum-Force-Sync: 1` live sync.
+3. **One-Tap Elder Voice Companion & Studio Freshness Indicator (`#elder-voice-bar` + Sticky Mobile Dock):** Prominent gold button plays twice-daily **`hi-IN-SwaraNeural` Studio MP3** (`public/audio/daily_briefing.mp3`) or slows-down (`rate: 0.88`) live OS Hindi speech with transparent studio sync vs. intraday readout badges and expandable Devanagari text.
+4. **Installable Chrome PWA & Offline Rate Vault (`app/manifest.ts` + `public/sw.js`):** Launches fullscreen from Chrome/iOS home screens, caches shell + rates offline (`localStorage` + `aurum-market-data-v37`), displays an honest amber **Offline Mode Active** banner, and auto-revalidates online.
 
 ---
 
@@ -356,14 +357,12 @@ Generated deterministically and date-agnostically by [`ml_pipeline/data_engineer
 
 ---
 
-#### Feature 6: Web Conversation Sandbox, Telegram Bridge, Vintage Monograph & Release v3.4 Footer
-![Web Conversation Sandbox, Automated Telegram Bridge & Release v3.4 Footer](docs/screenshots/web_alerts_sandbox.png)
+#### Feature 6: Alerts Console, Zero-Telegram VAPID Web Push, Arbitrage Breakdown & Release v3.7
+![Alerts Console, Phone VAPID Push & Dynamic COMEX Arbitrage Breakdown](docs/screenshots/web_alerts_sandbox.png)
 ![Vintage Manuscript Monograph Modal — Chapter IX & Deep Blur Backdrop](docs/screenshots/web_journal_v31_modal.png)
 
-1. **Web Conversation Sandbox & Automated Telegram Bridge (`v3.4`):**
-   - Test live Hindi/Hinglish Q&A across **24K**, **22K**, **18K (`"18k"` / `"750"`)**, Silver, jewelry making-charge queries, **`2026 High/Low & Shock`** quick chips, and directive refusal guardrails (*"Should I buy today?"*, `RULE-003`), paired with the 24/7 Telegram Bridge documenting **Inline Tap Buttons**, **`/web_link` OTP Sync**, **Bidirectional Shocks**, and ephemeral **Voice STT** (`RULE-021`).
-2. **Burned-Edge Ink & Feather Monograph (`Chapter IX`):** Accessible both as a deep-blurred pop-up modal (`backdrop-filter: blur(22px)`) directly from the dashboard footer and as a standalone SEO route (`/journal`), rendering **all 9 chapters** including `IX. Autonomous v3.3–v3.4`.
-3. **Release v3.4 Attribution & Network Bar:** Highlights verified LinkedIn, GitHub, Telegram bot links, SEBI compliance notices, `/api/health` readiness, and live release metadata (`Release v3.4 (Inline Bot UX, Jewelry Estimator & OTP Sync) • CC AurumAI 2026`).
+1. **Phone Lock-Screen PWA Push Alerts *(No Telegram Needed)* (`v3.7`):** Directly inside `#alerts`, Chrome/PWA users can arm encrypted zero-cost **VAPID Web Push notifications** (`POST /api/push/subscribe`, `GET /api/push/vapid-key`, `public/sw.js`), secured by CWE-918 push-service allowlisting, SHA-256 endpoint hashing, RLS-locked Supabase storage (`push_subscriptions`), 48-hour cooldowns, and automatic `404`/`410` endpoint pruning.
+2. **Web Conversation Sandbox, Dynamic Arbitrage & Vintage Monograph:** Interactive Arbitrage Explorer dynamically pulls live COMEX USD/oz and USD/INR FX alongside **Ex-GST (`1.15×`)**, **Est. City Retail**, and **Tax-Inclusive (`1.18×`)** steps; footer links to both the blurred parchment modal and `/journal` standalone story (`CC AurumAI 2026`).
 
 ---
 
@@ -1512,7 +1511,7 @@ Previously, Telegram users could view current prices or set a flat price target�
 
 ---
 
-### Engineering Evolution & Release Progression (v1.0 → v3.6)
+### Engineering Evolution & Release Progression (v1.0 → v3.7)
 
 | Release | Core Milestone | Engineering Problem Solved ("Why") | Implementation Mechanism ("How") | Quantified Result / Proof |
 |---|---|---|---|---|
@@ -1525,6 +1524,7 @@ Previously, Telegram users could view current prices or set a flat price target�
 | **v3.4** | **Inline Keyboards, Jewelry Estimator, `/web_link` OTP & Health API** (Phase 18) | Elders need single-tap buttons & real jeweler making-charge transparency, while web alert users need safe personal linking without relaxing IDOR protection. | Added inline Telegram keyboards & callbacks, `0–35%` making-charge calculator (`RULE-001`), HMAC-SHA256 `/web_link` OTP persistence, and `/api/health` diagnostics. | **68/68 tests green** (`23 Py + 45 TS`); live autonomous cron synced through **Dec 12 (`247` sessions)**. |
 | **v3.5** | **Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion** (Phase 19) | Family elders want a 1-tap homescreen app icon, instant spoken Hindi prices (`24K/22K/18K/Silver`), and offline rate access without network errors. | Added `app/manifest.ts`, `public/sw.js`, `localStorage` rate vault, Hero + Mobile sticky voice dock, twice-daily `SwaraNeural` studio MP3, & *सरल व्यू* Elder Mode. | **74/74 tests green** (`24 Py + 50 TS`); Playwright verified offline reload & `0px` overflow. |
 | **v3.6** | **Ex-GST Wholesale/City Parity & 15m Self-Heal Live Sync** (Phase 20) | Comparing tax-inclusive (`1.18×`) bullion against Ex-GST city portals (e.g., Varanasi Groww/IBJA) created confusion, and `2h` DB staleness delayed intraday Yahoo syncs. | Tightened `STALE_AFTER_MS` to `15m`, added `?force=1` / `X-Aurum-Force-Sync` + inflight Yahoo dedup, deterministic `ex_gst_price_inr` (`1.15×`) & `est_city_ex_gst_inr` (`+1.5%`), live spot/FX Arbitrage rows, and ticker parity badges. | **78/78 tests green** (`24 Py + 54 TS`), verified next build & `0px` overflow. |
+| **v3.7** | **Devanagari EN/हिंदी UI, VAPID Web Push & Lighthouse CI Gate** (Phase 21) | Non-English-reading elders need full Devanagari labels & lock-screen PWA push alerts without Telegram, plus regression gating on Accessibility/Performance. | Built persisted `EN / हिंदी` i18n dictionary, zero-cost VAPID Web Push (`push_subscriptions`, CWE-918 allowlist, `sw.js`), Telegram/Calc Ex-GST parity, contrast/SSR hydration fixes, & Lighthouse CI gate. | **84/84 tests green** (`24 Py + 60 TS`), Lighthouse **100 A11y / 97+ Perf / 100 BP / 100 SEO**, `0px` overflow. |
 
 ---
 
@@ -1713,23 +1713,24 @@ aurum-ai/
 ├── database/
 │   ├── migrations/
 │   │   ├── 20261204_add_gold_18k.sql      # Idempotent CHECK constraint migration adding gold_18k
-│   │   └── 20261210_alert_preferences.sql # Per-user sudden shock enable/mute & custom % sensitivity columns
-│   └── schema.sql                         # PostgreSQL schema supporting 24K/22K/18K Gold, Silver & shock prefs
+│   │   ├── 20261210_alert_preferences.sql # Per-user sudden shock enable/mute & custom % sensitivity columns
+│   │   └── 20261216_push_subscriptions.sql # RLS-locked VAPID Web Push table (zero Telegram needed)
+│   └── schema.sql                         # PostgreSQL schema supporting 24K/22K/18K Gold, Silver, shocks & push
 ├── docs/
 │   └── screenshots/
 │       ├── telegram_voice_start.jpg       # Telegram /start and native voice waveform (Exif scrubbed)
 │       ├── telegram_affordability_query.jpg # Telegram affordability calculation (Exif scrubbed)
 │       ├── telegram_silver_query.jpg      # Telegram silver price & MA comparison (Exif scrubbed)
-│       ├── web_command_center_hero.png    # 4-card desktop hero with Elder Voice Bar & Install Pill (v3.5 scrubbed)
-│       ├── web_elder_simple_offline.png   # Elder Simple Mode, Offline Vault Banner & Hindi Transcript (scrubbed)
-│       ├── web_chart_calculator.png       # 30-Day SVG chart & 4-metal 18K affordability math (scrubbed)
-│       ├── web_2026_supercycle_recent.png # 2026 Supercycle Radar, Sudden Shocks toggle & Dec 10 moves (scrubbed)
+│       ├── web_command_center_hero.png    # 4-card desktop hero, Ex-GST parity, EN/हिंदी & Voice Bar (v3.7 scrubbed)
+│       ├── web_elder_simple_offline.png   # Full Devanagari Hindi + Elder Simple Mode + Ex-GST cards (v3.7 scrubbed)
+│       ├── web_chart_calculator.png       # 30-Day SVG chart & Ex-GST / Tax-Inclusive Calculator (v3.7 scrubbed)
+│       ├── web_2026_supercycle_recent.png # 2026 Supercycle Radar, Sudden Shocks toggle & Dec moves (scrubbed)
 │       ├── web_2026_supercycle_18k_ledger.png # 18K 2026 trajectory & Full 12-Month Ledger (scrubbed)
 │       ├── web_ml_gating_lab.png          # Walk-forward Random Forest (47.96%) & ADF table (scrubbed)
 │       ├── web_alerts_console.png         # 18K Alert Console, OTP field & COMEX Arbitrage (scrubbed)
-│       ├── web_alerts_sandbox.png         # Web conversation sandbox & Release v3.5 footer (scrubbed)
-│       ├── web_journal_v31_modal.png      # Vintage Manuscript Chapter IX modal with blur backdrop (scrubbed)
-│       └── web_mobile_responsive.png      # Mobile iPhone (390x844) with sticky voice dock (0px overflow)
+│       ├── web_alerts_sandbox.png         # VAPID Phone Push Alerts, Live Arbitrage Breakdown & Sandbox (v3.7 scrubbed)
+│       ├── web_journal_v31_modal.png      # Vintage Manuscript modal with deep blur backdrop (scrubbed)
+│       └── web_mobile_responsive.png      # Mobile iPhone (390x844) with sticky voice + EN/हिंदी dock (0px overflow)
 ├── ml_pipeline/
 │   ├── data/
 │   │   └── EDA_REPORT.md                  # Econometric profiling & stationarity report (580 aligned rows)

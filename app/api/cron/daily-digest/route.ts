@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { getMarketSnapshot, MetalType } from "@/agent/tools/market_tools";
+import { computeExGstBreakdown, getMarketSnapshot, MetalType } from "@/agent/tools/market_tools";
 import { sendTelegramTextMessage } from "@/agent/telegram/sender";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
@@ -78,9 +78,15 @@ async function executeDailyDigest(req: NextRequest) {
           }
         }
 
+        const parity =
+          snapshot.ex_gst_price_inr && snapshot.est_city_ex_gst_inr
+            ? { ex_gst_price_inr: snapshot.ex_gst_price_inr, est_city_ex_gst_inr: snapshot.est_city_ex_gst_inr }
+            : computeExGstBreakdown(snapshot.price_inr);
+
         const digestMessage =
           `Namaste! Kaise hain aap?\n\n` +
-          `Aaj ${metalLabel} ka taaza landed bhav ₹${snapshot.price_inr.toLocaleString("en-IN")} (per 10g) chal raha hai.\n` +
+          `Aaj ${metalLabel} ka taaza landed bhav ₹${snapshot.price_inr.toLocaleString("en-IN")} (per 10g, 1.18x) chal raha hai ` +
+          `(Ex-GST 1.15x: ₹${parity.ex_gst_price_inr.toLocaleString("en-IN")} • Est. City: ~₹${parity.est_city_ex_gst_inr.toLocaleString("en-IN")}).\n` +
           `${maContext ? maContext + "\n" : ""}` +
           `Aap mujhse din bhar mein kabhi bhi taaza rate ya affordability pooch sakte hain!`;
 
