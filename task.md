@@ -169,6 +169,12 @@
 - [x] Extended `ml_pipeline/tts_convert.py` & `.github/workflows/daily_autonomous_refresh.yml` to synthesize and commit twice-daily studio `hi-IN-SwaraNeural` MP3 audio (`public/audio/daily_briefing.mp3` + `briefing_meta.json`)
 - [x] Added browser `localStorage` last-online snapshot vault, auto-sync on reconnection, transparent Offline Honesty Banner (`#offline-status-banner`), prominent Hero + Mobile Sticky One-Press Hindi Voice Companion (`🔊 आज का भाव सुनें` with live Devanagari readout & OS `hi-IN` fallback), `👵 सरल व्यू (Elder Mode)`, and Chrome `beforeinstallprompt` / iOS Home Screen installer (`74/74` tests: `24 Py + 50 TS`)
 
+## Phase 20 — Ex-GST Wholesale/City Parity & 15m Self-Heal Live Sync (Release v3.6, Dec 16, 2026)
+- [x] Tightened `STALE_AFTER_MS` in `agent/tools/market_tools.ts` from 2 hours to 15 minutes (`15 * 60 * 1000`) and added `forceLive` / `getLiveMarketSync(forceRefresh)` with 60s Yahoo `HTTP 429` burst guard and concurrent `inflightSyncPromise` deduplication (`agent/tools/live_market_sync.ts`)
+- [x] Added `?force=1` / `X-Aurum-Force-Sync: 1` bypass in `app/api/market/live/route.ts` and wired `⟳ Sync Live Rates` in `app/page.tsx` to send `X-Aurum-Force-Sync: 1` (keeping `/api/market/live` URL normalized for `public/sw.js` `aurum-market-data-v36` caching)
+- [x] Implemented deterministic `computeExGstBreakdown` (`RULE-001`) returning `ex_gst_price_inr` (`1.15×` Duty Only) and `est_city_ex_gst_inr` (`+1.5%` domestic bullion spread reference) plus `spot_reference` (`gold_usd_oz`, `fx_rate_inr`) across `/api/market/live`, all 4 ticker cards (`.ticker-parity-pill`), and dynamic Arbitrage Explorer waterfall (`app/page.tsx`)
+- [x] Added `tests/test_v36_parity_and_sync.mjs` (4 tests) and registered it in `.github/workflows/ml_pipeline_eval.yml`; verified **78/78 tests passing** (`24 Py + 54 TS`), clean `npx tsc --noEmit`, `npm run build`, and Playwright `0px` desktop/mobile overflow
+
 
 
 

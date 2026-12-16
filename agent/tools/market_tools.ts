@@ -14,11 +14,15 @@ export type MetalType = "gold_24k" | "gold_22k" | "gold_18k" | "silver";
 export interface MarketSnapshot {
   metal: MetalType;
   price_inr: number;
+  ex_gst_price_inr?: number;
+  est_city_ex_gst_inr?: number;
   prev_close_inr?: number | null;
   change_1d_pct?: number | null;
   ma7: number | null;
   ma15: number | null;
   ma30: number | null;
+  price_usd?: number | null;
+  fx_rate?: number | null;
   trend_signal_validated: boolean;
   trend_signal_value?: number | null;
   source: string;
@@ -93,8 +97,25 @@ function getSupabaseClient(): SupabaseClient | null {
   return null;
 }
 
-const STALE_AFTER_MS = 2 * 60 * 60 * 1000; // Self-heal if DB/cache exceeds 2 hours
+export const STALE_AFTER_MS = 15 * 60 * 1000; // Self-heal if DB/cache exceeds 15 minutes
+const AUTO_PERSIST_MIN_MS = 60 * 1000;
 let lastAutoPersistMs = 0;
+
+/**
+ * Deterministic ex-GST Wholesale Parity (Duty 15% only, excluding 3% GST)
+ * and Est. Domestic City Dealer Reference (~+1.5% assayer/city spread above MCX).
+ */
+export function computeExGstBreakdown(
+  landedPriceInr: number,
+  dutyPct = 0.15,
+  gstPct = 0.03,
+  cityDealerSpreadPct = 0.015
+): { ex_gst_price_inr: number; est_city_ex_gst_inr: number } {
+  const safeLanded = Number.isFinite(landedPriceInr) && landedPriceInr > 0 ? landedPriceInr : 0;
+  const exGst = Math.round((safeLanded / (1 + dutyPct + gstPct)) * (1 + dutyPct) * 100) / 100;
+  const estCityExGst = Math.round(exGst * (1 + cityDealerSpreadPct) * 100) / 100;
+  return { ex_gst_price_inr: exGst, est_city_ex_gst_inr: estCityExGst };
+}
 
 function getCacheSnapshotData(metal: MetalType): MarketSnapshot | null {
   const cachePath = path.resolve(process.cwd(), "ml_pipeline", "cache.json");
@@ -134,14 +155,20 @@ function getCacheSnapshotData(metal: MetalType): MarketSnapshot | null {
     const change1dPct =
       prevClose && prevClose > 0 ? Math.round(((currClose - prevClose) / prevClose) * 10000) / 100 : null;
 
+    const parityRefs = computeExGstBreakdown(priceInr, duty, gst);
+
     return {
       metal,
       price_inr: priceInr,
+      ex_gst_price_inr: parityRefs.ex_gst_price_inr,
+      est_city_ex_gst_inr: parityRefs.est_city_ex_gst_inr,
       prev_close_inr: prevClose,
       change_1d_pct: change1dPct,
       ma7: computeWindowAvg(inrSeries, 7),
       ma15: computeWindowAvg(inrSeries, 15),
       ma30: computeWindowAvg(inrSeries, 30),
+      price_usd: Math.round(baseSpot * scale * 100) / 100,
+      fx_rate: Math.round(fxRate * 10000) / 10000,
       trend_signal_validated: false, // Default FALSE (RULE-017)
       trend_signal_value: null,
       source: "cache_fallback",
@@ -154,11 +181,11 @@ function getCacheSnapshotData(metal: MetalType): MarketSnapshot | null {
 }
 
 /**
- * Tool 1: get_market_snapshot(metal)
- * Returns current landed price, 1D change, MA7/MA15/MA30, and trend_signal_validated flag.
- * Self-heals via live Yahoo Chart sync whenever DB/cache records are older than 2 hours.
+ * Tool 1: get_market_snapshot(metal, forceLive)
+ * Returns current landed price, ex-GST parity, 1D change, MA7/MA15/MA30, and trend_signal_validated flag.
+ * Self-heals via live Yahoo Chart sync whenever DB/cache records exceed 15 minutes (or on manual forceLive).
  */
-export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapshot> {
+export async function getMarketSnapshot(metal: MetalType, forceLive = false): Promise<MarketSnapshot> {
   const supabase = getSupabaseClient();
   const cachedSnap = getCacheSnapshotData(metal);
 
@@ -192,16 +219,19 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
         const latest = rows[0];
         const ageMs = Date.now() - new Date(latest.fetched_at).getTime();
 
-        // Self-heal stale Supabase rows with live Yahoo Chart quotes
-        if (ageMs > STALE_AFTER_MS) {
-          const liveSync = await getLiveMarketSync();
+        // Self-heal stale Supabase rows (>15m) or honor manual forceLive refresh with live Yahoo Chart quotes
+        if (forceLive || ageMs > STALE_AFTER_MS) {
+          const liveSync = await getLiveMarketSync(forceLive);
           if (liveSync?.metals[metal]) {
-            if (Date.now() - lastAutoPersistMs > STALE_AFTER_MS) {
+            const persistWindow = forceLive ? AUTO_PERSIST_MIN_MS : STALE_AFTER_MS;
+            if (Date.now() - lastAutoPersistMs > persistWindow) {
               lastAutoPersistMs = Date.now();
               await persistLiveSyncToSupabase(supabase, liveSync);
             }
+            const m = liveSync.metals[metal];
             return {
-              ...liveSync.metals[metal],
+              ...m,
+              ...computeExGstBreakdown(m.price_inr),
               trend_signal_validated: false,
               trend_signal_value: null,
             };
@@ -225,11 +255,14 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
         return {
           metal,
           price_inr: currPrice,
+          ...computeExGstBreakdown(currPrice, Number(latest.duty_pct || 0.15), Number(latest.gst_pct || 0.03)),
           prev_close_inr: prevClose,
           change_1d_pct: change1dPct,
           ma7: latest.ma7 ? Math.round(Number(latest.ma7) * scale * 100) / 100 : null,
           ma15: latest.ma15 ? Math.round(Number(latest.ma15) * scale * 100) / 100 : null,
           ma30: latest.ma30 ? Math.round(Number(latest.ma30) * scale * 100) / 100 : null,
+          price_usd: latest.price_usd ? Math.round(Number(latest.price_usd) * scale * 100) / 100 : null,
+          fx_rate: latest.fx_rate ? Number(latest.fx_rate) : null,
           trend_signal_validated: Boolean(latest.trend_signal_validated),
           trend_signal_value: latest.trend_signal_value ? Number(latest.trend_signal_value) : null,
           source: derivedFrom24k ? `${latest.source || "supabase"}_derived_18k` : latest.source || "supabase",
@@ -241,14 +274,16 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
     }
   }
 
-  // Fallback to local cache.json, auto-refreshing if cache is >2h stale
+  // Fallback to local cache.json, auto-refreshing if cache is >15m stale or manual forceLive
   if (cachedSnap) {
     const cacheAgeMs = Date.now() - new Date(cachedSnap.fetched_at).getTime();
-    if (cacheAgeMs > STALE_AFTER_MS) {
-      const liveSync = await getLiveMarketSync();
+    if (forceLive || cacheAgeMs > STALE_AFTER_MS) {
+      const liveSync = await getLiveMarketSync(forceLive);
       if (liveSync?.metals[metal]) {
+        const m = liveSync.metals[metal];
         return {
-          ...liveSync.metals[metal],
+          ...m,
+          ...computeExGstBreakdown(m.price_inr),
           trend_signal_validated: false,
           trend_signal_value: null,
         };
@@ -258,10 +293,12 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
   }
 
   // Try live Yahoo sync before ultimate static baseline
-  const liveSync = await getLiveMarketSync();
+  const liveSync = await getLiveMarketSync(forceLive);
   if (liveSync?.metals[metal]) {
+    const m = liveSync.metals[metal];
     return {
-      ...liveSync.metals[metal],
+      ...m,
+      ...computeExGstBreakdown(m.price_inr),
       trend_signal_validated: false,
       trend_signal_value: null,
     };
@@ -278,6 +315,7 @@ export async function getMarketSnapshot(metal: MetalType): Promise<MarketSnapsho
   return {
     metal,
     price_inr: fb.price,
+    ...computeExGstBreakdown(fb.price),
     prev_close_inr: fb.prev,
     change_1d_pct: Math.round(((fb.price - fb.prev) / fb.prev) * 10000) / 100,
     ma7: fb.ma7,

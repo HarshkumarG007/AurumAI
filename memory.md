@@ -255,6 +255,14 @@
 - **Verified**:
   - **74/74 tests passing** (`24/24` Python pytest + `50/50` TypeScript `tsx` via `tests/test_v35_pwa_offline_elder.mjs` + `tests/test_phase4_voice.py`), `aurum-ai@3.5.0` production `next build` (`0` errors across all 10 routes including `/manifest.webmanifest`), Playwright offline mode verification, and `0px` desktop/mobile overflow.
 
+### Phase 20: Ex-GST Wholesale/City Parity & 15m Self-Heal Live Sync (Release v3.6, Dec 16, 2026) — VERIFIED COMPLETE
+- **Diagnosed & Built**:
+  - Audited live Varanasi Dec 16 portal comparison (`₹1,27,900/10g` ex-GST city retail vs Aurum `₹1,29,119.69/10g` `1.18×` tax-inclusive): explained exact 3% GST + ~1.5% dealer spread vs `1.15×` wholesale parity (`₹1,25,836.99`), plus eliminated `2h` Supabase staleness lag.
+  - Lowered `STALE_AFTER_MS` to `15m` (`900000ms`), added concurrent `inflightSyncPromise` deduplication + `60s` force-click anti-429 guard in `agent/tools/live_market_sync.ts`, and wired `GET /api/market/live?force=1` / `X-Aurum-Force-Sync: 1` from `⟳ Sync Live Rates` (`app/page.tsx`) cleanly alongside bumped Service Worker caches (`aurum-shell-v36` / `aurum-market-data-v36`).
+  - Added deterministic `computeExGstBreakdown` (`ex_gst_price_inr` `1.15×` & `est_city_ex_gst_inr` `+1.5%` domestic spread) and live `spot_reference` (`gold_usd_oz`, `fx_rate_inr`) across `/api/market/live`, `.ticker-parity-pill` across all 4 cards, and dynamic Arbitrage Explorer waterfall (`app/page.tsx`, `app/globals.css`).
+- **Verified**:
+  - Added `tests/test_v36_parity_and_sync.mjs` (4 tests) and registered in `.github/workflows/ml_pipeline_eval.yml`; **78/78 tests passing** (`24/24` Python pytest + `54/54` TypeScript `tsx`), `npx tsc --noEmit` (`0` errors), `npm run build` (`0` errors), and Playwright live verification (`0px` overflow at `1440×900` & `375×812`, `X-Aurum-Force-Sync: 1` header, live Yahoo sync).
+
 
 
 

@@ -145,7 +145,7 @@ describe("v3.3 Integration: Cron Alerts, Live API, 2026 Extremes & Voice STT", (
   });
 
   test("GET /api/market/live returns 4 metals, 1D shock fields, and market_pulse telemetry", async () => {
-    const res = await liveMarketGet();
+    const res = await liveMarketGet(new NextRequest("http://localhost/api/market/live"));
     assert.strictEqual(res.status, 200);
     const json = await res.json();
     assert.strictEqual(json.ok, true);

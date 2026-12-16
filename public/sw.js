@@ -4,8 +4,8 @@
  * without ever caching mutating or authenticated endpoints (RULE-027 OPSEC).
  */
 
-const SHELL_CACHE = "aurum-shell-v35";
-const DATA_CACHE = "aurum-market-data-v35";
+const SHELL_CACHE = "aurum-shell-v36";
+const DATA_CACHE = "aurum-market-data-v36";
 
 const PRECACHE_URLS = [
   "/",

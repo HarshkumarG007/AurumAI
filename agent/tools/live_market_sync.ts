@@ -58,7 +58,9 @@ export const SHOCK_THRESHOLDS = {
 } as const;
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes in-memory guard
+const FORCE_COOLDOWN_MS = 60 * 1000; // 60s Yahoo HTTP 429 burst guard on manual force-sync
 let cachedBundle: { timestamp: number; data: LiveMarketSyncBundle } | null = null;
+let inflightSyncPromise: Promise<LiveMarketSyncBundle | null> | null = null;
 
 function isTestExecutionContext(): boolean {
   if (process.env.AURUM_ENABLE_LIVE_FETCH === "true") return false;
@@ -170,15 +172,21 @@ function compute1dChangePct(curr: number, prev: number | null): number | null {
  * Uses a 5-minute in-memory cache and safely skips network in unit-test contexts.
  */
 export async function getLiveMarketSync(forceRefresh = false): Promise<LiveMarketSyncBundle | null> {
-  if (isTestExecutionContext() && !forceRefresh) {
+  if (isTestExecutionContext()) {
     return null;
   }
 
-  if (!forceRefresh && cachedBundle && Date.now() - cachedBundle.timestamp < CACHE_TTL_MS) {
+  const cacheAge = cachedBundle ? Date.now() - cachedBundle.timestamp : Infinity;
+  if (cachedBundle && cacheAge < (forceRefresh ? FORCE_COOLDOWN_MS : CACHE_TTL_MS)) {
     return cachedBundle.data;
   }
 
-  try {
+  if (inflightSyncPromise) {
+    return inflightSyncPromise;
+  }
+
+  inflightSyncPromise = (async () => {
+    try {
     const [goldData, silverData, fxData] = await Promise.all([
       fetchYahooChartDailySeries("GC=F"),
       fetchYahooChartDailySeries("SI=F"),
@@ -274,12 +282,17 @@ export async function getLiveMarketSync(forceRefresh = false): Promise<LiveMarke
       daily_history: dailyHistory,
     };
 
-    cachedBundle = { timestamp: Date.now(), data: bundle };
-    return bundle;
-  } catch (err) {
-    console.warn("Live Yahoo market sync skipped/unavailable:", err);
-    return null;
-  }
+      cachedBundle = { timestamp: Date.now(), data: bundle };
+      return bundle;
+    } catch (err) {
+      console.warn("Live Yahoo market sync skipped/unavailable:", err);
+      return cachedBundle?.data ?? null;
+    } finally {
+      inflightSyncPromise = null;
+    }
+  })();
+
+  return inflightSyncPromise;
 }
 
 /**

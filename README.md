@@ -1448,7 +1448,7 @@ flowchart TD
     AUTO["Daily Autonomous GitHub Actions<br/>07:00 IST & 19:00 IST"] -->|Rebuild CSV/EDA/2026 JSON| COMMIT["Auto-Commit [skip ci] -> main"]
     HOURLY["Hourly Quote Fetch<br/>0 * * * *"] --> FETCH_PY["ml_pipeline/fetch.py<br/>Compute prev_close & 1D %"]
     FETCH_PY --> SUPA["Supabase market_data"]
-    LIVE_API["/api/market/live & /history"] -->|If DB/Cache > 2h Stale| YSYNC["agent/tools/live_market_sync.ts<br/>Yahoo v8 Chart Self-Heal"]
+    LIVE_API["/api/market/live & /history"] -->|If DB/Cache > 15m Stale or ?force=1| YSYNC["agent/tools/live_market_sync.ts<br/>Yahoo v8 Chart Self-Heal"]
     YSYNC --> UI["5m Client Poll + Focus Revalidation<br/>1D Shock Badges & Radar"]
     CRON_ALERTS["/api/cron/process-alerts"] -->|All Users - Bidir| SHOCK{"Sudden Rise/Fall?<br/>Gold ±1.5% | Silver ±2.5%"}
     SHOCK -->|First Crossing in 48h| TG["Telegram Volatile Shock Alert<br/>(trend_anomaly + Disclaimer)"]
@@ -1463,8 +1463,8 @@ flowchart TD
    ├── Executes fetch.py -> miner -> features -> eda -> yearly_2026 -> benchmark
    └── Auto-commits refreshed ml_pipeline/data/ to main ([skip ci]) on changes
  [2. Runtime Serverless Self-Healer (agent/tools/live_market_sync.ts)]
-   ├── Intercepts stale Supabase/cache rows (>2h) on /api/market/live & /history
-   ├── Queries Yahoo Finance Chart JSON (GC=F, SI=F, INR=X) with 5-min TTL guard
+   ├── Intercepts stale Supabase/cache rows (>15m) or manual ?force=1 / X-Aurum-Force-Sync
+   ├── Queries Yahoo Finance Chart JSON (GC=F, SI=F, INR=X) with inflight dedup & TTL guard
    └── Merges newer trading bars into yearly_2026_cycles runtime payload
  [3. Bidirectional Sudden Rise & Fall Engine (alert_engine.py & process-alerts)]
    ├── Gold: |1D %| >= 1.5% or MA15 Upside Surge > +2.0%  -> trend_anomaly (48h CD)
@@ -1475,7 +1475,7 @@ flowchart TD
 
 #### 3. Engineering Justifications ("Why & How" of Phase 16)
 1. **Why Combine GitHub Auto-Commits with Runtime Serverless Self-Healing (`live_market_sync.ts`)?**
-   Vercel static JSON imports update on redeploy, whereas GitHub Actions without `contents: write` auto-commits leaves repository datasets frozen if nobody pushes code for weeks. Pairing `daily_autonomous_refresh.yml` (`[skip ci]` commits twice daily) with runtime stale detection (`>2h -> getLiveMarketSync()`) guarantees fresh rates instantaneously in memory even between commits.
+   Vercel static JSON imports update on redeploy, whereas GitHub Actions without `contents: write` auto-commits leaves repository datasets frozen if nobody pushes code for weeks. Pairing `daily_autonomous_refresh.yml` (`[skip ci]` commits twice daily) with runtime stale detection (`>15m` or `?force=1` `-> getLiveMarketSync()`) guarantees fresh rates instantaneously in memory even between commits.
 2. **Why Lift `.not("target_price_inr", "is", null)` and Map Shocks to `trend_anomaly`?**
    Previously, users who only used `/start` without `/set_target` received zero volatility warnings, and only downward moves (`< -1.5%` MA15) were monitored. Evaluating all registered users on both sharp 1-day drops and sudden surges—and mapping sudden shocks onto the existing SQL `CHECK` enum value `trend_anomaly` (`alert_history`)—ships full bidirectional volatility radar with zero downtime against existing Postgres DDL.
 3. **Why Date-Agnostic Catalyst & Shock Extraction (`yearly_2026_cycles.py`)?**
@@ -1512,7 +1512,7 @@ Previously, Telegram users could view current prices or set a flat price target�
 
 ---
 
-### Engineering Evolution & Release Progression (v1.0 → v3.5)
+### Engineering Evolution & Release Progression (v1.0 → v3.6)
 
 | Release | Core Milestone | Engineering Problem Solved ("Why") | Implementation Mechanism ("How") | Quantified Result / Proof |
 |---|---|---|---|---|
@@ -1524,6 +1524,7 @@ Previously, Telegram users could view current prices or set a flat price target�
 | **v3.3** | **Voice STT, Telegram Extremes & Custom Shocks** (Phase 17) | Voice-first family users need spoken query understanding & personal shock muting/sensitivity controls; daily cron script path needed repair. | Fixed `daily_autonomous_refresh.yml`, added `transcribeTelegramVoiceAudio`, `/rates`/`/shocks`/`/2026`/`/alerts`, custom thresholds (`20261210_alert_preferences.sql`), web Alert/Sandbox shock UI, and `Aurum_AI_Specification` / `architecture` v3.3 sync. | **63/63 tests green** (`23 Py + 40 TS`), `245` sessions through Dec 10 (`-1.50%` live drop verified). |
 | **v3.4** | **Inline Keyboards, Jewelry Estimator, `/web_link` OTP & Health API** (Phase 18) | Elders need single-tap buttons & real jeweler making-charge transparency, while web alert users need safe personal linking without relaxing IDOR protection. | Added inline Telegram keyboards & callbacks, `0–35%` making-charge calculator (`RULE-001`), HMAC-SHA256 `/web_link` OTP persistence, and `/api/health` diagnostics. | **68/68 tests green** (`23 Py + 45 TS`); live autonomous cron synced through **Dec 12 (`247` sessions)**. |
 | **v3.5** | **Installable Chrome PWA, Offline Rate Vault & Elder Voice Companion** (Phase 19) | Family elders want a 1-tap homescreen app icon, instant spoken Hindi prices (`24K/22K/18K/Silver`), and offline rate access without network errors. | Added `app/manifest.ts`, `public/sw.js`, `localStorage` rate vault, Hero + Mobile sticky voice dock, twice-daily `SwaraNeural` studio MP3, & *सरल व्यू* Elder Mode. | **74/74 tests green** (`24 Py + 50 TS`); Playwright verified offline reload & `0px` overflow. |
+| **v3.6** | **Ex-GST Wholesale/City Parity & 15m Self-Heal Live Sync** (Phase 20) | Comparing tax-inclusive (`1.18×`) bullion against Ex-GST city portals (e.g., Varanasi Groww/IBJA) created confusion, and `2h` DB staleness delayed intraday Yahoo syncs. | Tightened `STALE_AFTER_MS` to `15m`, added `?force=1` / `X-Aurum-Force-Sync` + inflight Yahoo dedup, deterministic `ex_gst_price_inr` (`1.15×`) & `est_city_ex_gst_inr` (`+1.5%`), live spot/FX Arbitrage rows, and ticker parity badges. | **78/78 tests green** (`24 Py + 54 TS`), verified next build & `0px` overflow. |
 
 ---
 

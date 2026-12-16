@@ -10,6 +10,10 @@ interface MetalData {
   name: string;
   unit: string;
   price_inr: number;
+  ex_gst_price_inr?: number;
+  ex_gst_per_gram?: number;
+  est_city_ex_gst_inr?: number;
+  est_city_per_gram?: number;
   prev_close_inr?: number | null;
   change_1d_pct?: number | null;
   price_per_gram: number;
@@ -20,6 +24,8 @@ interface MetalData {
   dev_ma7: number;
   dev_ma15: number;
   dev_ma30: number;
+  price_usd?: number | null;
+  fx_rate?: number | null;
   shock_status?: "SURGE" | "DROP" | "NORMAL";
   shock_reason?: string | null;
   trend_validated: boolean;
@@ -46,7 +52,16 @@ interface MarketPayload {
     }>;
     last_synced_at: string;
     auto_refresh_seconds: number;
+    stale_self_heal_minutes?: number;
+    force_synced?: boolean;
     thresholds: { gold_1d_pct: number; silver_1d_pct: number };
+  };
+  spot_reference?: {
+    gold_usd_oz: number | null;
+    silver_usd_oz: number | null;
+    fx_rate_inr: number | null;
+    ex_gst_duty_multiplier: number;
+    est_city_spread_pct: number;
   };
   taxes: {
     import_duty_pct: number;
@@ -137,6 +152,10 @@ const DEFAULT_MARKET_DATA: MarketPayload = {
       name: "24K Fine Gold (99.9% Pure)",
       unit: "10 Grams",
       price_inr: 131472.38,
+      ex_gst_price_inr: 128129.86,
+      ex_gst_per_gram: 12812.99,
+      est_city_ex_gst_inr: 130051.81,
+      est_city_per_gram: 13005.18,
       prev_close_inr: 133475.83,
       change_1d_pct: -1.5,
       price_per_gram: 13147.24,
@@ -156,6 +175,10 @@ const DEFAULT_MARKET_DATA: MarketPayload = {
       name: "22K Standard Gold (Jewelry 91.6%)",
       unit: "10 Grams",
       price_inr: 120516.35,
+      ex_gst_price_inr: 117452.38,
+      ex_gst_per_gram: 11745.24,
+      est_city_ex_gst_inr: 119214.17,
+      est_city_per_gram: 11921.42,
       prev_close_inr: 122352.84,
       change_1d_pct: -1.5,
       price_per_gram: 12051.64,
@@ -175,6 +198,10 @@ const DEFAULT_MARKET_DATA: MarketPayload = {
       name: "18K Jewelry Gold (75.0% Pure / 750)",
       unit: "10 Grams",
       price_inr: 98604.29,
+      ex_gst_price_inr: 96097.4,
+      ex_gst_per_gram: 9609.74,
+      est_city_ex_gst_inr: 97538.86,
+      est_city_per_gram: 9753.89,
       prev_close_inr: 100106.87,
       change_1d_pct: -1.5,
       price_per_gram: 9860.43,
@@ -194,6 +221,10 @@ const DEFAULT_MARKET_DATA: MarketPayload = {
       name: "999 Fine Silver (99.9% Pure)",
       unit: "10 Grams (Scalable to 1 KG)",
       price_inr: 1559.35,
+      ex_gst_price_inr: 1519.71,
+      ex_gst_per_gram: 151.97,
+      est_city_ex_gst_inr: 1542.51,
+      est_city_per_gram: 154.25,
       prev_close_inr: 1596.28,
       change_1d_pct: -2.31,
       price_per_gram: 155.94,
@@ -218,7 +249,15 @@ const DEFAULT_MARKET_DATA: MarketPayload = {
     ],
     last_synced_at: "2026-12-10T17:40:00Z",
     auto_refresh_seconds: 300,
+    stale_self_heal_minutes: 15,
     thresholds: { gold_1d_pct: 1.5, silver_1d_pct: 2.5 },
+  },
+  spot_reference: {
+    gold_usd_oz: 3698.9,
+    silver_usd_oz: 42.49,
+    fx_rate_inr: 92.0125,
+    ex_gst_duty_multiplier: 1.15,
+    est_city_spread_pct: 1.5,
   },
   taxes: {
     import_duty_pct: 15.0,
@@ -536,7 +575,10 @@ export default function AurumDashboard() {
     let gotFreshLive = false;
     try {
       const [liveRes, histRes] = await Promise.allSettled([
-        fetch("/api/market/live", { cache: "no-store" }),
+        fetch("/api/market/live", {
+          cache: "no-store",
+          headers: isManual ? { "X-Aurum-Force-Sync": "1" } : undefined,
+        }),
         fetch("/api/market/history", { cache: "no-store" }),
       ]);
 
@@ -942,6 +984,34 @@ export default function AurumDashboard() {
     return defaultStats[selectedModel];
   }, [historyData, selectedModel]);
 
+  const resolveExGst = (m?: MetalData) => {
+    if (!m) return { exGst: 0, estCity: 0 };
+    const exGst = m.ex_gst_price_inr ?? Math.round(((m.price_inr / 1.18) * 1.15) * 100) / 100;
+    const estCity = m.est_city_ex_gst_inr ?? Math.round(exGst * 1.015 * 100) / 100;
+    return { exGst, estCity };
+  };
+
+  const renderParityLine = (m?: MetalData, isSilver = false) => {
+    if (!m) return null;
+    const { exGst, estCity } = resolveExGst(m);
+    if (isSilver) {
+      return (
+        <div className="ticker-parity-pill" title="Compare Ex-GST MCX wholesale (1.15x) vs ~1.5% city dealer spread (no 3% GST)">
+          <span>Ex-GST (1.15x): {formatINR(exGst)}/10g</span>
+          <span>•</span>
+          <span>Est. City: ~{formatINR(estCity)}/10g</span>
+        </div>
+      );
+    }
+    return (
+      <div className="ticker-parity-pill" title="Ex-GST MCX Wholesale (1.15x Duty Only) vs Est. Domestic City Portal Ex-GST (+~1.5%)">
+        <span>Ex-GST (1.15x): {formatINR(exGst)}</span>
+        <span>•</span>
+        <span>Est. City: ~{formatINR(estCity)}</span>
+      </div>
+    );
+  };
+
   const renderShockBadge = (metal?: MetalData) => {
     if (!metal) return null;
     const pct = metal.change_1d_pct;
@@ -1048,7 +1118,7 @@ export default function AurumDashboard() {
           <span>Formula: <strong className="telemetry-val">Spot × FX × 1.18 (15% Duty + 3% GST)</strong></span>
         </div>
         <div className="telemetry-item">
-          <span>Synced: <strong className="telemetry-val">{new Date(lastOfflineSyncAt || liveData?.metals?.gold_24k?.fetched_at || liveData?.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} {isOnline ? "(5m Auto)" : "(Cached Offline)"}</strong></span>
+          <span>Synced: <strong className="telemetry-val">{new Date(lastOfflineSyncAt || liveData?.metals?.gold_24k?.fetched_at || liveData?.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} {isOnline ? `(${liveData?.market_pulse?.stale_self_heal_minutes || 15}m Self-Heal)` : "(Cached Offline)"}</strong></span>
         </div>
         <div className="telemetry-item">
           <button
@@ -1150,6 +1220,7 @@ export default function AurumDashboard() {
             <span>•</span>
             <span>Tax Inclusive (1.18x)</span>
           </div>
+          {renderParityLine(liveData?.metals.gold_24k)}
           {renderShockBadge(liveData?.metals.gold_24k)}
 
           <div className="ma-meters">
@@ -1198,6 +1269,7 @@ export default function AurumDashboard() {
             <span>•</span>
             <span>24K × (22/24) Factor</span>
           </div>
+          {renderParityLine(liveData?.metals.gold_22k)}
           {renderShockBadge(liveData?.metals.gold_22k)}
 
           <div className="ma-meters">
@@ -1246,6 +1318,7 @@ export default function AurumDashboard() {
             <span>•</span>
             <span>24K × (18/24) Factor</span>
           </div>
+          {renderParityLine(liveData?.metals.gold_18k)}
           {renderShockBadge(liveData?.metals.gold_18k)}
 
           <div className="ma-meters">
@@ -1294,6 +1367,7 @@ export default function AurumDashboard() {
             <span>•</span>
             <span>Landed INR</span>
           </div>
+          {renderParityLine(liveData?.metals.silver, true)}
           {renderShockBadge(liveData?.metals.silver)}
 
           <div className="ma-meters">
@@ -1838,38 +1912,62 @@ export default function AurumDashboard() {
             <div className="tax-breakdown-box">
               <div className="tax-row">
                 <span>1. International COMEX Spot (Per Troy Oz):</span>
-                <span style={{ fontFamily: "var(--font-mono)" }}>$3,680.50</span>
+                <span style={{ fontFamily: "var(--font-mono)" }}>
+                  ${(
+                    liveData?.spot_reference?.gold_usd_oz ??
+                    liveData?.metals?.gold_24k?.price_usd ??
+                    3698.9
+                  ).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
               </div>
               <div className="tax-row">
                 <span>2. USD to INR Reference Rate:</span>
-                <span style={{ fontFamily: "var(--font-mono)" }}>₹92.97 / USD</span>
+                <span style={{ fontFamily: "var(--font-mono)" }}>
+                  ₹{(
+                    liveData?.spot_reference?.fx_rate_inr ??
+                    liveData?.metals?.gold_24k?.fx_rate ??
+                    92.0125
+                  ).toFixed(2)} / USD
+                </span>
               </div>
               <div className="tax-row">
-                <span>3. Pure Unrefined Bullion (Per 10g):</span>
-                <span>{formatINR((liveData ? liveData.metals.gold_24k.price_inr : 129814.36) / 1.18)}</span>
+                <span>3. Pure Unrefined Bullion CIF (Per 10g):</span>
+                <span>{formatINR((liveData ? liveData.metals.gold_24k.price_inr : 129119.69) / 1.18)}</span>
               </div>
               <div className="tax-row">
                 <span>4. Indian Customs Import Duty (15%):</span>
                 <span style={{ color: "var(--gold-bright)" }}>
-                  + {formatINR(((liveData ? liveData.metals.gold_24k.price_inr : 129814.36) / 1.18) * 0.15)}
+                  + {formatINR(((liveData ? liveData.metals.gold_24k.price_inr : 129119.69) / 1.18) * 0.15)}
+                </span>
+              </div>
+              <div className="tax-row" style={{ color: "var(--text-main)", fontWeight: 600 }}>
+                <span>Ex-GST Wholesale MCX Parity (1.15x Duty Only):</span>
+                <span style={{ fontFamily: "var(--font-mono)" }}>
+                  {formatINR(resolveExGst(liveData?.metals.gold_24k).exGst || 125836.99)}
+                </span>
+              </div>
+              <div className="tax-row" style={{ color: "var(--silver-muted)", fontSize: 11.5 }}>
+                <span>Est. City Retail Ex-GST (~+1.5% Dealer Spread):</span>
+                <span style={{ fontFamily: "var(--font-mono)" }}>
+                  ~{formatINR(resolveExGst(liveData?.metals.gold_24k).estCity || 127724.54)}
                 </span>
               </div>
               <div className="tax-row">
                 <span>5. Physical Bullion GST (3%):</span>
                 <span style={{ color: "var(--gold-bright)" }}>
-                  + {formatINR(((liveData ? liveData.metals.gold_24k.price_inr : 129814.36) / 1.18) * 0.03)}
+                  + {formatINR(((liveData ? liveData.metals.gold_24k.price_inr : 129119.69) / 1.18) * 0.03)}
                 </span>
               </div>
               <div className="tax-row total">
-                <span>Domestic Landed 24K / 22K / 18K (Per 10g):</span>
+                <span>Domestic Landed Tax-Inclusive 24K (1.18x):</span>
                 <span style={{ color: "var(--gold-light)" }}>
-                  {formatINR(liveData ? liveData.metals.gold_24k.price_inr : 129814.36)}
+                  {formatINR(liveData ? liveData.metals.gold_24k.price_inr : 129119.69)}
                 </span>
               </div>
               <div className="tax-row" style={{ fontSize: 12, color: "var(--text-muted)", borderTop: "1px dashed var(--border-subtle)", paddingTop: 6, marginTop: 4 }}>
                 <span>Derived Hallmarked Benchmarks (22K 916 / 18K 750):</span>
                 <span style={{ fontFamily: "var(--font-mono)" }}>
-                  {formatINR(liveData ? liveData.metals.gold_22k.price_inr : 118996.5)} / {formatINR(liveData ? liveData.metals.gold_18k.price_inr : 97360.77)}
+                  {formatINR(liveData ? liveData.metals.gold_22k.price_inr : 118359.72)} / {formatINR(liveData ? liveData.metals.gold_18k.price_inr : 96839.77)}
                 </span>
               </div>
             </div>

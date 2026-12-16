@@ -1,16 +1,20 @@
-import { NextResponse } from "next/server";
-import { getMarketSnapshot, type MarketSnapshot, type MetalType } from "@/agent/tools/market_tools";
+import { NextRequest, NextResponse } from "next/server";
+import { computeExGstBreakdown, getMarketSnapshot, STALE_AFTER_MS, type MarketSnapshot, type MetalType } from "@/agent/tools/market_tools";
 import { classifyShockStatus, SHOCK_THRESHOLDS } from "@/agent/tools/live_market_sync";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const forceLive =
+      req?.nextUrl?.searchParams?.get("force") === "1" ||
+      req?.headers?.get("x-aurum-force-sync") === "1";
+
     const [gold24, gold22, gold18, silver] = await Promise.all([
-      getMarketSnapshot("gold_24k"),
-      getMarketSnapshot("gold_22k"),
-      getMarketSnapshot("gold_18k"),
-      getMarketSnapshot("silver"),
+      getMarketSnapshot("gold_24k", forceLive),
+      getMarketSnapshot("gold_22k", forceLive),
+      getMarketSnapshot("gold_18k", forceLive),
+      getMarketSnapshot("silver", forceLive),
     ]);
 
     const computeDeviation = (price: number, ma: number | null) => {
@@ -30,10 +34,17 @@ export async function GET() {
       const change1d = snap.change_1d_pct ?? null;
       const shock = classifyShockStatus(snap.metal as MetalType, change1d, devMa15);
 
+      const exGst = snap.ex_gst_price_inr ?? computeExGstBreakdown(snap.price_inr).ex_gst_price_inr;
+      const estCity = snap.est_city_ex_gst_inr ?? computeExGstBreakdown(snap.price_inr).est_city_ex_gst_inr;
+
       return {
         name,
         unit,
         price_inr: snap.price_inr,
+        ex_gst_price_inr: exGst,
+        ex_gst_per_gram: Math.round((exGst / 10) * 100) / 100,
+        est_city_ex_gst_inr: estCity,
+        est_city_per_gram: Math.round((estCity / 10) * 100) / 100,
         prev_close_inr: snap.prev_close_inr ?? null,
         change_1d_pct: change1d,
         price_per_gram: Math.round((snap.price_inr / 10) * 100) / 100,
@@ -44,6 +55,8 @@ export async function GET() {
         dev_ma7: devMa7,
         dev_ma15: devMa15,
         dev_ma30: devMa30,
+        price_usd: snap.price_usd ?? null,
+        fx_rate: snap.fx_rate ?? null,
         shock_status: shock.status,
         shock_reason: shock.reason,
         trend_validated: snap.trend_signal_validated,
@@ -88,10 +101,19 @@ export async function GET() {
         active_shocks: activeShocks,
         last_synced_at: gold24.fetched_at,
         auto_refresh_seconds: 300,
+        stale_self_heal_minutes: Math.round(STALE_AFTER_MS / 60000),
+        force_synced: forceLive,
         thresholds: {
           gold_1d_pct: SHOCK_THRESHOLDS.gold.dayPct,
           silver_1d_pct: SHOCK_THRESHOLDS.silver.dayPct,
         },
+      },
+      spot_reference: {
+        gold_usd_oz: gold24.price_usd ?? null,
+        silver_usd_oz: silver.price_usd ?? null,
+        fx_rate_inr: gold24.fx_rate ?? silver.fx_rate ?? null,
+        ex_gst_duty_multiplier: 1.15,
+        est_city_spread_pct: 1.5,
       },
       taxes: {
         import_duty_pct: 15.0,
