@@ -5,15 +5,15 @@
   "gold_price_summary_inr": {
     "min": 82365.46,
     "median": 133486.62,
-    "mean": 129522.68,
+    "mean": 129524.99,
     "max": 185709.64,
-    "latest": 129519.39
+    "latest": 130857.67
   },
   "daily_returns_distribution": {
-    "annualized_mean_return_pct": 21.93,
-    "annualized_volatility_pct": 24.71,
-    "skewness": -0.941,
-    "kurtosis": 4.955,
+    "annualized_mean_return_pct": 22.39,
+    "annualized_volatility_pct": 24.76,
+    "skewness": -0.931,
+    "kurtosis": 4.92,
     "max_single_day_gain_pct": 4.59,
     "max_single_day_drop_pct": -11.03
   },
@@ -24,35 +24,35 @@
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
     "daily_log_returns": {
-      "t_statistic": -25.809,
+      "t_statistic": -25.82,
       "is_stationary_5pct": true,
       "interpretation": "Stationary (mean-reverting)"
     },
     "gold_silver_ratio": {
-      "t_statistic": -1.419,
+      "t_statistic": -1.417,
       "is_stationary_5pct": false,
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
     "rsi_14": {
-      "t_statistic": -4.76,
+      "t_statistic": -4.786,
       "is_stationary_5pct": true,
       "interpretation": "Stationary (mean-reverting)"
     }
   },
   "predictive_correlations": {
     "top_positive_features_5d": {
-      "gold_silver_ratio_ma30": 0.141,
-      "golden_cross": 0.1388,
-      "gold_silver_ratio": 0.1214,
-      "gold_oil_ratio": 0.0975,
-      "price_to_ma_200": 0.0785
+      "gold_silver_ratio_ma30": 0.1412,
+      "golden_cross": 0.1377,
+      "gold_silver_ratio": 0.1217,
+      "gold_oil_ratio": 0.0972,
+      "price_to_ma_200": 0.0773
     },
     "top_negative_features_5d": {
-      "ma_200": -0.1855,
-      "yield_10y": -0.1774,
+      "ma_200": -0.1849,
+      "yield_10y": -0.1766,
       "landed_gold_24k": -0.1612,
-      "ma_50": -0.1601,
-      "ma_30": -0.1548
+      "ma_50": -0.1599,
+      "ma_30": -0.1547
     },
     "observation": "Linear correlations between technical features and 5-day forward return are very weak (|r| < 0.15), empirically corroborating why unconstrained linear forecasting fails to outperform a naive majority baseline."
   }
