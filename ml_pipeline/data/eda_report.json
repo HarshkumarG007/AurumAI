@@ -5,9 +5,9 @@
   "gold_price_summary_inr": {
     "min": 82365.46,
     "median": 133394.29,
-    "mean": 129521.82,
+    "mean": 129521.79,
     "max": 185709.64,
-    "latest": 128801.74
+    "latest": 128780.81
   },
   "daily_returns_distribution": {
     "annualized_mean_return_pct": 21.62,
@@ -41,7 +41,7 @@
   },
   "predictive_correlations": {
     "top_positive_features_5d": {
-      "golden_cross": 0.1406,
+      "golden_cross": 0.1407,
       "gold_silver_ratio_ma30": 0.1404,
       "gold_silver_ratio": 0.1203,
       "gold_oil_ratio": 0.0978,

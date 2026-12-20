@@ -1,6 +1,6 @@
 # Aurum AI — Exploratory Data Analysis (EDA) Report
 
-**Generated:** 2026-12-20 06:41:36  
+**Generated:** 2026-12-20 17:54:25  
 **Sample Period:** 2024-09-23 to 2026-12-20 (582 trading days)
 
 ---
@@ -8,9 +8,9 @@
 ## 1. Domestic Gold Price Summary (Landed INR / 10g)
 - **Minimum Observed:** ₹82,365.46
 - **Median:** ₹133,394.29
-- **Mean:** ₹129,521.82
+- **Mean:** ₹129,521.79
 - **Maximum Observed:** ₹185,709.64
-- **Latest Close:** ₹128,801.74
+- **Latest Close:** ₹128,780.81
 
 ## 2. Return Distribution & Risk Characteristics
 - **Annualized Return:** 21.62%
