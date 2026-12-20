@@ -1,7 +1,7 @@
 # Aurum AI — Exploratory Data Analysis (EDA) Report
 
-**Generated:** 2026-12-19 17:49:35  
-**Sample Period:** 2024-09-23 to 2026-12-19 (582 trading days)
+**Generated:** 2026-12-20 06:41:36  
+**Sample Period:** 2024-09-23 to 2026-12-20 (582 trading days)
 
 ---
 
@@ -24,7 +24,7 @@
 - **Raw Price Level:** Non-Stationary (random walk / unit root) (t-stat: -1.557)
 - **Daily Returns:** Stationary (mean-reverting) (t-stat: -25.982)
 - **RSI 14-Day:** Stationary (mean-reverting) (t-stat: -4.761)
-- **Gold-to-Silver Ratio:** Non-Stationary (random walk / unit root) (t-stat: -1.408)
+- **Gold-to-Silver Ratio:** Non-Stationary (random walk / unit root) (t-stat: -1.42)
 
 ## 4. Key Predictive Finding
 Linear correlations between technical features and 5-day forward return are very weak (|r| < 0.15), empirically corroborating why unconstrained linear forecasting fails to outperform a naive majority baseline.
