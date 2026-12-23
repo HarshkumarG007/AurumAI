@@ -4,38 +4,38 @@
   "test_window_days": 42,
   "models_performance": {
     "naive_majority": {
-      "mean_out_of_sample_accuracy_pct": 53.74,
-      "mean_precision_pct": 53.74,
+      "mean_out_of_sample_accuracy_pct": 53.4,
+      "mean_precision_pct": 53.4,
       "mean_recall_pct": 100.0,
-      "mean_brier_score": 0.4626,
-      "worst_fold_accuracy_pct": 33.33
+      "mean_brier_score": 0.466,
+      "worst_fold_accuracy_pct": 35.71
     },
     "regularized_logistic": {
-      "mean_out_of_sample_accuracy_pct": 47.96,
-      "mean_precision_pct": 54.04,
-      "mean_recall_pct": 48.98,
-      "mean_brier_score": 0.3109,
-      "worst_fold_accuracy_pct": 33.33
+      "mean_out_of_sample_accuracy_pct": 50.34,
+      "mean_precision_pct": 52.98,
+      "mean_recall_pct": 49.95,
+      "mean_brier_score": 0.3013,
+      "worst_fold_accuracy_pct": 35.71
     },
     "random_forest": {
-      "mean_out_of_sample_accuracy_pct": 49.32,
-      "mean_precision_pct": 54.97,
-      "mean_recall_pct": 79.85,
-      "mean_brier_score": 0.2827,
-      "worst_fold_accuracy_pct": 33.33
+      "mean_out_of_sample_accuracy_pct": 50.0,
+      "mean_precision_pct": 54.21,
+      "mean_recall_pct": 81.45,
+      "mean_brier_score": 0.2746,
+      "worst_fold_accuracy_pct": 35.71
     },
     "hist_gradient_boosting": {
-      "mean_out_of_sample_accuracy_pct": 43.88,
-      "mean_precision_pct": 49.04,
-      "mean_recall_pct": 73.27,
-      "mean_brier_score": 0.384,
-      "worst_fold_accuracy_pct": 16.67
+      "mean_out_of_sample_accuracy_pct": 45.58,
+      "mean_precision_pct": 53.43,
+      "mean_recall_pct": 74.68,
+      "mean_brier_score": 0.3817,
+      "worst_fold_accuracy_pct": 23.81
     }
   },
   "gating_verdict": {
-    "naive_majority_baseline_pct": 53.74,
-    "best_candidate_accuracy_pct": 49.32,
-    "statistical_edge_pct": -4.42,
+    "naive_majority_baseline_pct": 53.4,
+    "best_candidate_accuracy_pct": 50.34,
+    "statistical_edge_pct": -3.06,
     "hurdle_required_pct": 3.0,
     "gating_result": "FAIL (Feature Does Not Ship)",
     "action": "Enforce RULE-016 and RULE-017: trend_signal_validated strictly FALSE. Agent maintains complete silence on price direction."
