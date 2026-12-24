@@ -5,52 +5,52 @@
   "gold_price_summary_inr": {
     "min": 82365.46,
     "median": 133486.62,
-    "mean": 129894.92,
+    "mean": 129893.56,
     "max": 185709.64,
-    "latest": 129210.52
+    "latest": 128424.37
   },
   "daily_returns_distribution": {
-    "annualized_mean_return_pct": 21.48,
-    "annualized_volatility_pct": 24.78,
+    "annualized_mean_return_pct": 21.21,
+    "annualized_volatility_pct": 24.77,
     "skewness": -0.926,
-    "kurtosis": 4.878,
+    "kurtosis": 4.89,
     "max_single_day_gain_pct": 4.59,
     "max_single_day_drop_pct": -11.03
   },
   "stationarity_tests": {
     "raw_gold_price": {
-      "t_statistic": -1.568,
+      "t_statistic": -1.567,
       "is_stationary_5pct": false,
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
     "daily_log_returns": {
-      "t_statistic": -25.87,
+      "t_statistic": -25.889,
       "is_stationary_5pct": true,
       "interpretation": "Stationary (mean-reverting)"
     },
     "gold_silver_ratio": {
-      "t_statistic": -1.39,
+      "t_statistic": -1.401,
       "is_stationary_5pct": false,
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
     "rsi_14": {
-      "t_statistic": -4.741,
+      "t_statistic": -4.726,
       "is_stationary_5pct": true,
       "interpretation": "Stationary (mean-reverting)"
     }
   },
   "predictive_correlations": {
     "top_positive_features_5d": {
-      "golden_cross": 0.1461,
-      "gold_silver_ratio_ma30": 0.1395,
-      "gold_silver_ratio": 0.1181,
-      "gold_oil_ratio": 0.0989,
-      "price_to_ma_200": 0.0874
+      "golden_cross": 0.1467,
+      "gold_silver_ratio_ma30": 0.1393,
+      "gold_silver_ratio": 0.1179,
+      "gold_oil_ratio": 0.099,
+      "price_to_ma_200": 0.0881
     },
     "top_negative_features_5d": {
-      "ma_200": -0.192,
-      "yield_10y": -0.1867,
-      "ma_50": -0.1638,
+      "ma_200": -0.1924,
+      "yield_10y": -0.1872,
+      "ma_50": -0.1639,
       "landed_gold_24k": -0.1632,
       "ma_30": -0.1575
     },
