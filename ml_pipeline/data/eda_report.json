@@ -1,56 +1,56 @@
 {
   "dataset_date_start": "2024-09-30",
-  "dataset_date_end": "2026-12-24",
-  "total_trading_days": 580,
+  "dataset_date_end": "2026-12-25",
+  "total_trading_days": 581,
   "gold_price_summary_inr": {
     "min": 82365.46,
-    "median": 133486.62,
-    "mean": 129893.56,
+    "median": 133475.83,
+    "mean": 129891.33,
     "max": 185709.64,
-    "latest": 128424.37
+    "latest": 128566.86
   },
   "daily_returns_distribution": {
-    "annualized_mean_return_pct": 21.21,
-    "annualized_volatility_pct": 24.77,
-    "skewness": -0.926,
-    "kurtosis": 4.89,
+    "annualized_mean_return_pct": 21.22,
+    "annualized_volatility_pct": 24.74,
+    "skewness": -0.927,
+    "kurtosis": 4.903,
     "max_single_day_gain_pct": 4.59,
     "max_single_day_drop_pct": -11.03
   },
   "stationarity_tests": {
     "raw_gold_price": {
-      "t_statistic": -1.567,
+      "t_statistic": -1.568,
       "is_stationary_5pct": false,
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
     "daily_log_returns": {
-      "t_statistic": -25.889,
+      "t_statistic": -25.916,
       "is_stationary_5pct": true,
       "interpretation": "Stationary (mean-reverting)"
     },
     "gold_silver_ratio": {
-      "t_statistic": -1.401,
+      "t_statistic": -1.391,
       "is_stationary_5pct": false,
       "interpretation": "Non-Stationary (random walk / unit root)"
     },
     "rsi_14": {
-      "t_statistic": -4.726,
+      "t_statistic": -4.73,
       "is_stationary_5pct": true,
       "interpretation": "Stationary (mean-reverting)"
     }
   },
   "predictive_correlations": {
     "top_positive_features_5d": {
-      "golden_cross": 0.1467,
-      "gold_silver_ratio_ma30": 0.1393,
-      "gold_silver_ratio": 0.1179,
-      "gold_oil_ratio": 0.099,
-      "price_to_ma_200": 0.0881
+      "golden_cross": 0.1468,
+      "gold_silver_ratio_ma30": 0.1392,
+      "gold_silver_ratio": 0.1177,
+      "gold_oil_ratio": 0.0992,
+      "price_to_ma_200": 0.0884
     },
     "top_negative_features_5d": {
-      "ma_200": -0.1924,
+      "ma_200": -0.1925,
       "yield_10y": -0.1872,
-      "ma_50": -0.1639,
+      "ma_50": -0.164,
       "landed_gold_24k": -0.1632,
       "ma_30": -0.1575
     },

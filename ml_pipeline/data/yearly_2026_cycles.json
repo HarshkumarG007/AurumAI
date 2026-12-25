@@ -2,35 +2,35 @@
   "metadata": {
     "year": 2026,
     "start_date": "2026-01-02",
-    "end_date": "2026-12-24",
-    "trading_days": 255,
-    "latest_gold_24k_inr": 128424.37,
-    "latest_gold_22k_inr": 117722.34,
-    "latest_gold_18k_inr": 96318.28,
-    "latest_silver_10g_inr": 1505.62,
-    "latest_silver_1kg_inr": 150562.0,
+    "end_date": "2026-12-25",
+    "trading_days": 256,
+    "latest_gold_24k_inr": 128566.86,
+    "latest_gold_22k_inr": 117852.96,
+    "latest_gold_18k_inr": 96425.14,
+    "latest_silver_10g_inr": 1495.69,
+    "latest_silver_1kg_inr": 149569.0,
     "latest_gold_usd": 3646.7,
-    "latest_silver_usd": 42.75,
-    "latest_fx_rate": 92.83,
-    "ytd_gold_pct": -13.13,
-    "ytd_silver_pct": -36.96
+    "latest_silver_usd": 42.42,
+    "latest_fx_rate": 92.93,
+    "ytd_gold_pct": -13.04,
+    "ytd_silver_pct": -37.38
   },
   "market_regime": {
-    "latest_date": "2026-12-24",
-    "gold_1d_pct": 0.86,
-    "silver_1d_pct": 3.2,
-    "gold_7d_pct": -1.58,
-    "silver_7d_pct": -0.53,
+    "latest_date": "2026-12-25",
+    "gold_1d_pct": 0.09,
+    "silver_1d_pct": 0.09,
+    "gold_7d_pct": -0.17,
+    "silver_7d_pct": -0.07,
     "gold_shock_state": "NORMAL",
-    "silver_shock_state": "SURGE",
-    "regime_label": "Sudden Rise Alert",
+    "silver_shock_state": "NORMAL",
+    "regime_label": "Active Two-Way Range",
     "thresholds": {
       "gold_1d_pct": 1.5,
       "silver_1d_pct": 2.5
     },
-    "total_sudden_rises_2026": 67,
+    "total_sudden_rises_2026": 66,
     "total_sudden_drops_2026": 63,
-    "total_shocks_2026": 130
+    "total_shocks_2026": 129
   },
   "extremes": {
     "gold_24k": {
@@ -60,9 +60,9 @@
       },
       "peak_to_trough_close_drop_pct": -33.38,
       "peak_to_trough_intraday_drop_pct": -38.68,
-      "drawdown_from_peak_close_pct": -30.85,
-      "recovery_from_trough_close_pct": 3.8,
-      "recovery_from_trough_intraday_pct": 6.49
+      "drawdown_from_peak_close_pct": -30.77,
+      "recovery_from_trough_close_pct": 3.91,
+      "recovery_from_trough_intraday_pct": 6.61
     },
     "gold_22k": {
       "peak_close_inr": 170233.84,
@@ -103,8 +103,8 @@
       },
       "peak_to_trough_close_drop_pct": -64.92,
       "peak_to_trough_intraday_drop_pct": -66.98,
-      "drawdown_from_peak_close_pct": -62.31,
-      "recovery_from_trough_close_pct": 7.43
+      "drawdown_from_peak_close_pct": -62.56,
+      "recovery_from_trough_close_pct": 6.72
     }
   },
   "monthly_timeline": [
@@ -330,23 +330,23 @@
     },
     {
       "month_key": "2026-12",
-      "month_label": "Dec 2026 (to Dec 24)",
+      "month_label": "Dec 2026 (to Dec 25)",
       "regime": "Volatile Rebound & Fed/RBI Crosscurrents",
-      "catalyst": "Post-Nov rebound lifted Gold toward \u20b91.33L before RBI's 50 bps rate hike (Dec 4), DXY volatility, weak US payrolls, and sustained PBoC bullion buying drove two-way swings through December. Latest close (2026-12-24): Gold \u20b9128,424/10g (-0.69% MTD) | Silver \u20b9150,562/kg (-0.56% MTD).",
-      "gold_close_inr": 128424.37,
-      "gold_22k_close_inr": 117722.34,
-      "gold_18k_close_inr": 96318.28,
+      "catalyst": "Post-Nov rebound lifted Gold toward \u20b91.33L before RBI's 50 bps rate hike (Dec 4), DXY volatility, weak US payrolls, and sustained PBoC bullion buying drove two-way swings through December. Latest close (2026-12-25): Gold \u20b9128,567/10g (-0.58% MTD) | Silver \u20b9149,569/kg (-1.21% MTD).",
+      "gold_close_inr": 128566.86,
+      "gold_22k_close_inr": 117852.96,
+      "gold_18k_close_inr": 96425.15,
       "gold_high_inr": 136263.44,
       "gold_low_inr": 125600.1,
       "gold_close_usd": 3646.7,
       "gold_high_usd": 3881.2,
       "gold_low_usd": 3581.6,
-      "gold_change_pct": -0.69,
-      "silver_close_1kg_inr": 150562.0,
+      "gold_change_pct": -0.58,
+      "silver_close_1kg_inr": 149569.0,
       "silver_high_1kg_inr": 163738.0,
       "silver_low_1kg_inr": 143232.0,
-      "silver_close_usd": 42.75,
-      "silver_change_pct": -0.56
+      "silver_close_usd": 42.42,
+      "silver_change_pct": -1.21
     }
   ],
   "top_single_day_drops_gold": [
@@ -558,18 +558,6 @@
     }
   ],
   "sudden_shocks_2026": [
-    {
-      "date": "2026-12-24",
-      "asset": "Silver",
-      "direction": "rise",
-      "severity": "ALERT",
-      "gold_1d_pct": 0.86,
-      "silver_1d_pct": 3.2,
-      "gold_24k_inr": 128424.37,
-      "silver_1kg_inr": 150562.0,
-      "gold_usd": 3646.7,
-      "silver_usd": 42.75
-    },
     {
       "date": "2026-12-17",
       "asset": "Gold & Silver",
@@ -917,20 +905,44 @@
       "silver_1kg_inr": 240076.0,
       "gold_usd": 4539.9,
       "silver_usd": 66.97
+    },
+    {
+      "date": "2026-09-01",
+      "asset": "Gold & Silver",
+      "direction": "drop",
+      "severity": "HIGH",
+      "gold_1d_pct": -2.17,
+      "silver_1d_pct": -2.69,
+      "gold_24k_inr": 158641.4,
+      "silver_1kg_inr": 233170.0,
+      "gold_usd": 4396.4,
+      "silver_usd": 64.62
     }
   ],
   "recent_rises_and_drops": [
     {
-      "date": "2026-12-24",
-      "gold_24k_inr": 128424.37,
-      "gold_22k_inr": 117722.34,
-      "gold_18k_inr": 96318.28,
+      "date": "2026-12-25",
+      "gold_24k_inr": 128566.86,
+      "gold_22k_inr": 117852.96,
+      "gold_18k_inr": 96425.14,
       "gold_usd": 3646.7,
-      "gold_1d_pct": 0.86,
-      "silver_1kg_inr": 150562.0,
-      "silver_usd": 42.75,
-      "silver_1d_pct": 3.2,
-      "fx_rate": 92.83
+      "gold_1d_pct": 0.09,
+      "silver_1kg_inr": 149569.0,
+      "silver_usd": 42.42,
+      "silver_1d_pct": 0.09,
+      "fx_rate": 92.93
+    },
+    {
+      "date": "2026-12-24",
+      "gold_24k_inr": 128454.8,
+      "gold_22k_inr": 117750.23,
+      "gold_18k_inr": 96341.1,
+      "gold_usd": 3646.7,
+      "gold_1d_pct": 0.89,
+      "silver_1kg_inr": 149438.0,
+      "silver_usd": 42.42,
+      "silver_1d_pct": 2.43,
+      "fx_rate": 92.85
     },
     {
       "date": "2026-12-23",
@@ -1087,25 +1099,13 @@
       "silver_usd": 44.63,
       "silver_1d_pct": -1.53,
       "fx_rate": 92.97
-    },
-    {
-      "date": "2026-12-04",
-      "gold_24k_inr": 132406.78,
-      "gold_22k_inr": 121372.88,
-      "gold_18k_inr": 99305.08,
-      "gold_usd": 3783.3,
-      "gold_1d_pct": -0.47,
-      "silver_1kg_inr": 159880.0,
-      "silver_usd": 45.68,
-      "silver_1d_pct": -1.32,
-      "fx_rate": 92.25
     }
   ],
   "recent_catalysts": [
     {
-      "date": "2026-12-24",
-      "title": "Sudden Surge / Rebound (+0.86% Gold / +3.20% Silver)",
-      "detail": "Automated market shock detected: Gold closed at \u20b9128,424.37/10g ($3,646.70/oz) and Silver at \u20b9150,562.00/kg.",
+      "date": "2026-12-25",
+      "title": "Latest Close Tracking (+0.09% Gold / +0.09% Silver)",
+      "detail": "Automated market shock detected: Gold closed at \u20b9128,566.86/10g ($3,646.70/oz) and Silver at \u20b9149,569.00/kg.",
       "type": "rise"
     },
     {
@@ -1981,13 +1981,13 @@
       "silver_usd": 40.98
     },
     {
-      "date": "2026-12-24",
-      "gold_24k_inr": 128424.37,
-      "gold_22k_inr": 117722.34,
-      "gold_18k_inr": 96318.28,
-      "silver_1kg_inr": 150562.0,
+      "date": "2026-12-25",
+      "gold_24k_inr": 128566.86,
+      "gold_22k_inr": 117852.96,
+      "gold_18k_inr": 96425.14,
+      "silver_1kg_inr": 149569.0,
       "gold_usd": 3646.7,
-      "silver_usd": 42.75
+      "silver_usd": 42.42
     }
   ]
 }
