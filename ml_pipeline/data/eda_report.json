@@ -1,6 +1,6 @@
 {
   "dataset_date_start": "2024-09-30",
-  "dataset_date_end": "2026-12-25",
+  "dataset_date_end": "2026-12-26",
   "total_trading_days": 581,
   "gold_price_summary_inr": {
     "min": 82365.46,

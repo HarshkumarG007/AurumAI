@@ -2,7 +2,7 @@
   "metadata": {
     "year": 2026,
     "start_date": "2026-01-02",
-    "end_date": "2026-12-25",
+    "end_date": "2026-12-26",
     "trading_days": 256,
     "latest_gold_24k_inr": 128566.86,
     "latest_gold_22k_inr": 117852.96,
@@ -16,7 +16,7 @@
     "ytd_silver_pct": -37.38
   },
   "market_regime": {
-    "latest_date": "2026-12-25",
+    "latest_date": "2026-12-26",
     "gold_1d_pct": 0.09,
     "silver_1d_pct": 0.09,
     "gold_7d_pct": -0.17,
@@ -330,9 +330,9 @@
     },
     {
       "month_key": "2026-12",
-      "month_label": "Dec 2026 (to Dec 25)",
+      "month_label": "Dec 2026 (to Dec 26)",
       "regime": "Volatile Rebound & Fed/RBI Crosscurrents",
-      "catalyst": "Post-Nov rebound lifted Gold toward \u20b91.33L before RBI's 50 bps rate hike (Dec 4), DXY volatility, weak US payrolls, and sustained PBoC bullion buying drove two-way swings through December. Latest close (2026-12-25): Gold \u20b9128,567/10g (-0.58% MTD) | Silver \u20b9149,569/kg (-1.21% MTD).",
+      "catalyst": "Post-Nov rebound lifted Gold toward \u20b91.33L before RBI's 50 bps rate hike (Dec 4), DXY volatility, weak US payrolls, and sustained PBoC bullion buying drove two-way swings through December. Latest close (2026-12-26): Gold \u20b9128,567/10g (-0.58% MTD) | Silver \u20b9149,569/kg (-1.21% MTD).",
       "gold_close_inr": 128566.86,
       "gold_22k_close_inr": 117852.96,
       "gold_18k_close_inr": 96425.15,
@@ -921,7 +921,7 @@
   ],
   "recent_rises_and_drops": [
     {
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "gold_24k_inr": 128566.86,
       "gold_22k_inr": 117852.96,
       "gold_18k_inr": 96425.14,
@@ -1103,7 +1103,7 @@
   ],
   "recent_catalysts": [
     {
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "title": "Latest Close Tracking (+0.09% Gold / +0.09% Silver)",
       "detail": "Automated market shock detected: Gold closed at \u20b9128,566.86/10g ($3,646.70/oz) and Silver at \u20b9149,569.00/kg.",
       "type": "rise"
@@ -1981,7 +1981,7 @@
       "silver_usd": 40.98
     },
     {
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "gold_24k_inr": 128566.86,
       "gold_22k_inr": 117852.96,
       "gold_18k_inr": 96425.14,
