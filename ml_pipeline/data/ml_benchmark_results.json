@@ -25,10 +25,10 @@
       "worst_fold_accuracy_pct": 35.71
     },
     "hist_gradient_boosting": {
-      "mean_out_of_sample_accuracy_pct": 45.58,
-      "mean_precision_pct": 53.43,
-      "mean_recall_pct": 74.68,
-      "mean_brier_score": 0.3817,
+      "mean_out_of_sample_accuracy_pct": 45.92,
+      "mean_precision_pct": 54.34,
+      "mean_recall_pct": 73.03,
+      "mean_brier_score": 0.3806,
       "worst_fold_accuracy_pct": 23.81
     }
   },
