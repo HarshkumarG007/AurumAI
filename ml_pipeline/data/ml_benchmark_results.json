@@ -4,38 +4,38 @@
   "test_window_days": 42,
   "models_performance": {
     "naive_majority": {
-      "mean_out_of_sample_accuracy_pct": 52.38,
-      "mean_precision_pct": 52.38,
+      "mean_out_of_sample_accuracy_pct": 52.04,
+      "mean_precision_pct": 52.04,
       "mean_recall_pct": 100.0,
-      "mean_brier_score": 0.4762,
-      "worst_fold_accuracy_pct": 28.57
+      "mean_brier_score": 0.4796,
+      "worst_fold_accuracy_pct": 26.19
     },
     "regularized_logistic": {
-      "mean_out_of_sample_accuracy_pct": 51.02,
-      "mean_precision_pct": 57.68,
-      "mean_recall_pct": 73.74,
-      "mean_brier_score": 0.305,
-      "worst_fold_accuracy_pct": 40.48
+      "mean_out_of_sample_accuracy_pct": 50.0,
+      "mean_precision_pct": 55.54,
+      "mean_recall_pct": 76.31,
+      "mean_brier_score": 0.3099,
+      "worst_fold_accuracy_pct": 30.95
     },
     "random_forest": {
-      "mean_out_of_sample_accuracy_pct": 45.58,
-      "mean_precision_pct": 50.82,
-      "mean_recall_pct": 79.1,
-      "mean_brier_score": 0.2907,
-      "worst_fold_accuracy_pct": 28.57
+      "mean_out_of_sample_accuracy_pct": 45.92,
+      "mean_precision_pct": 50.92,
+      "mean_recall_pct": 82.08,
+      "mean_brier_score": 0.2876,
+      "worst_fold_accuracy_pct": 26.19
     },
     "hist_gradient_boosting": {
-      "mean_out_of_sample_accuracy_pct": 41.5,
-      "mean_precision_pct": 47.23,
-      "mean_recall_pct": 77.0,
-      "mean_brier_score": 0.4033,
+      "mean_out_of_sample_accuracy_pct": 42.18,
+      "mean_precision_pct": 47.51,
+      "mean_recall_pct": 80.13,
+      "mean_brier_score": 0.4071,
       "worst_fold_accuracy_pct": 16.67
     }
   },
   "gating_verdict": {
-    "naive_majority_baseline_pct": 52.38,
-    "best_candidate_accuracy_pct": 51.02,
-    "statistical_edge_pct": -1.36,
+    "naive_majority_baseline_pct": 52.04,
+    "best_candidate_accuracy_pct": 50.0,
+    "statistical_edge_pct": -2.04,
     "hurdle_required_pct": 3.0,
     "gating_result": "FAIL (Feature Does Not Ship)",
     "action": "Enforce RULE-016 and RULE-017: trend_signal_validated strictly FALSE. Agent maintains complete silence on price direction."
